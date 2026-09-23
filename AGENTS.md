@@ -63,12 +63,36 @@ A combinação entre uma fonte serifada nos títulos e uma fonte sans-serif nas 
 A interface deve evitar a aparência excessivamente corporativa tradicional de ERPs antigos.
 Ao mesmo tempo, não deve assumir aparência excessivamente experimental ou de aplicativo de marketing.
 ---
-# 3. Cores
+# 3. Difinições
 
-As cores devem obedecer o style.css com primary e secudary colors
+## 3.1 cores
+
+sempre utilizar as cores por hirarquia no style.css:
+- primary
+- secundary
+
+## 3.2 espaçamento
+
+a tela deve conter um spacamento suavel na horizontal, a ideal é sempre utilizar o máximo de espaço possível.
+
+sempre utilizar das variavéis para padding/margim:
+- sm
+- md
+- lg
+- xl
+
+## 3.3 topografia
+
+sempre utilizar do h1 ao h6 em ordem, junto com:
+- sm
+- md
+- lg
+- xl
+
 ---
 # 4. Stack
 
 o projeto deve se basear:
 - componentes do shadcn antes de criar os próprios
 - para tabela, utilizar shadcn + tanstack table
+- priorizar tags semânticas no html antes de div
