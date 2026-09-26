@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
-import { Route as AppCrmClientesIndexRouteImport } from './routes/_app/_crm/clientes/index'
-import { Route as AppCrmClientesCadastrarRouteImport } from './routes/_app/_crm/clientes/cadastrar'
+import { Route as AppCrmColaboradorIndexRouteImport } from './routes/_app/_crm/colaborador/index'
+import { Route as AppCrmColaboradorCadastrarRouteImport } from './routes/_app/_crm/colaborador/cadastrar'
 import { Route as AppStockProdutosIndexRouteImport } from './routes/_app/_stock/produtos/index'
 import { Route as AppStockProdutosCadastrarRouteImport } from './routes/_app/_stock/produtos/cadastrar'
 
@@ -31,16 +31,17 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppCrmClientesIndexRoute = AppCrmClientesIndexRouteImport.update({
-  id: '/_crm/clientes/',
-  path: '/clientes/',
+const AppCrmColaboradorIndexRoute = AppCrmColaboradorIndexRouteImport.update({
+  id: '/_crm/colaborador/',
+  path: '/colaborador/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppCrmClientesCadastrarRoute = AppCrmClientesCadastrarRouteImport.update({
-  id: '/_crm/clientes/cadastrar',
-  path: '/clientes/cadastrar',
-  getParentRoute: () => AppRouteRoute,
-} as any)
+const AppCrmColaboradorCadastrarRoute =
+  AppCrmColaboradorCadastrarRouteImport.update({
+    id: '/_crm/colaborador/cadastrar',
+    path: '/colaborador/cadastrar',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppStockProdutosIndexRoute = AppStockProdutosIndexRouteImport.update({
   id: '/_stock/produtos/',
   path: '/produtos/',
@@ -56,17 +57,17 @@ const AppStockProdutosCadastrarRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
+  '/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/clientes/': typeof AppCrmClientesIndexRoute
+  '/colaborador/': typeof AppCrmColaboradorIndexRoute
   '/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
+  '/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/clientes': typeof AppCrmClientesIndexRoute
+  '/colaborador': typeof AppCrmColaboradorIndexRoute
   '/produtos': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesById {
@@ -74,9 +75,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/home': typeof AppHomeRoute
-  '/_app/_crm/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
+  '/_app/_crm/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
   '/_app/_stock/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/_app/_crm/clientes/': typeof AppCrmClientesIndexRoute
+  '/_app/_crm/colaborador/': typeof AppCrmColaboradorIndexRoute
   '/_app/_stock/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRouteTypes {
@@ -84,26 +85,26 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/home'
-    | '/clientes/cadastrar'
+    | '/colaborador/cadastrar'
     | '/produtos/cadastrar'
-    | '/clientes/'
+    | '/colaborador/'
     | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/home'
-    | '/clientes/cadastrar'
+    | '/colaborador/cadastrar'
     | '/produtos/cadastrar'
-    | '/clientes'
+    | '/colaborador'
     | '/produtos'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_app/home'
-    | '/_app/_crm/clientes/cadastrar'
+    | '/_app/_crm/colaborador/cadastrar'
     | '/_app/_stock/produtos/cadastrar'
-    | '/_app/_crm/clientes/'
+    | '/_app/_crm/colaborador/'
     | '/_app/_stock/produtos/'
   fileRoutesById: FileRoutesById
 }
@@ -135,18 +136,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_crm/clientes/': {
-      id: '/_app/_crm/clientes/'
-      path: '/clientes'
-      fullPath: '/clientes/'
-      preLoaderRoute: typeof AppCrmClientesIndexRouteImport
+    '/_app/_crm/colaborador/': {
+      id: '/_app/_crm/colaborador/'
+      path: '/colaborador'
+      fullPath: '/colaborador/'
+      preLoaderRoute: typeof AppCrmColaboradorIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_crm/clientes/cadastrar': {
-      id: '/_app/_crm/clientes/cadastrar'
-      path: '/clientes/cadastrar'
-      fullPath: '/clientes/cadastrar'
-      preLoaderRoute: typeof AppCrmClientesCadastrarRouteImport
+    '/_app/_crm/colaborador/cadastrar': {
+      id: '/_app/_crm/colaborador/cadastrar'
+      path: '/colaborador/cadastrar'
+      fullPath: '/colaborador/cadastrar'
+      preLoaderRoute: typeof AppCrmColaboradorCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/_stock/produtos/': {
@@ -168,17 +169,17 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
-  AppCrmClientesCadastrarRoute: typeof AppCrmClientesCadastrarRoute
+  AppCrmColaboradorCadastrarRoute: typeof AppCrmColaboradorCadastrarRoute
   AppStockProdutosCadastrarRoute: typeof AppStockProdutosCadastrarRoute
-  AppCrmClientesIndexRoute: typeof AppCrmClientesIndexRoute
+  AppCrmColaboradorIndexRoute: typeof AppCrmColaboradorIndexRoute
   AppStockProdutosIndexRoute: typeof AppStockProdutosIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppHomeRoute: AppHomeRoute,
-  AppCrmClientesCadastrarRoute: AppCrmClientesCadastrarRoute,
+  AppCrmColaboradorCadastrarRoute: AppCrmColaboradorCadastrarRoute,
   AppStockProdutosCadastrarRoute: AppStockProdutosCadastrarRoute,
-  AppCrmClientesIndexRoute: AppCrmClientesIndexRoute,
+  AppCrmColaboradorIndexRoute: AppCrmColaboradorIndexRoute,
   AppStockProdutosIndexRoute: AppStockProdutosIndexRoute,
 }
 

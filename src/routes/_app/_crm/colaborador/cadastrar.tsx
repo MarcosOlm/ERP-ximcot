@@ -11,7 +11,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_app/_crm/clientes/cadastrar")({
+export const Route = createFileRoute("/_app/_crm/colaborador/cadastrar")({
   component: RouteComponent,
 });
 
@@ -78,6 +78,14 @@ function RouteComponent() {
                         />
                       </Field>
                     </div>
+                    <Field>
+                      <FieldLabel>Tipo</FieldLabel>
+                      <Input
+                        type="text"
+                        placeholder="Cliente, Forncedor, Transportador"
+                        className="rounded"
+                      />
+                    </Field>
                   </FieldGroup>
                 </FieldSet>
                 <FieldSeparator className="h-0.5 mt-0.5" />
@@ -124,11 +132,7 @@ function RouteComponent() {
                     </Field>
                     <Field className="basis-1/3">
                       <FieldLabel>Estado</FieldLabel>
-                      <Input
-                        type="text"
-                        placeholder="PB"
-                        className="rounded"
-                      />
+                      <Input type="text" placeholder="PB" className="rounded" />
                     </Field>
                   </div>
                   <Field>

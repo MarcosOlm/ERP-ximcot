@@ -1,10 +1,10 @@
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { ClientsDataTable } from '#/features/clients/components/client-data-table';
+import { PartnersDataTable } from '#/features/clients/components/partner-data-table';
 import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/_app/_crm/clientes/')({
+export const Route = createFileRoute('/_app/_crm/colaborador/')({
   component: RouteComponent,
 })
 
@@ -16,7 +16,7 @@ function RouteComponent() {
       <div className="mx-auto w-full px-lg pt-xl pb-[calc(var(--space-xl)*2)] sm:px-xl lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
         <header className="flex items-start gap-sm mb-5">
           <div>
-            <h1 className="text-xl-display">Clientes</h1>
+            <h1 className="text-xl-display">Colaborador</h1>
             <p className="text-sm-body text-muted-foreground/60">
               Catalógo de pesquisa.
             </p>
@@ -36,14 +36,14 @@ function RouteComponent() {
             <Button
               className="rounded"
               onClick={() => {
-                navigate({ to: "/clientes/cadastrar" });
+                navigate({ to: "/colaborador/cadastrar" });
               }}
             >
               Cadastrar cliente
               <PlusCircleIcon />
             </Button>
           </form>
-          <ClientsDataTable />
+          <PartnersDataTable />
         </section>
       </div>
     </main>

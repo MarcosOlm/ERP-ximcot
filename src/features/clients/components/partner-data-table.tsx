@@ -35,36 +35,41 @@ const features = tableFeatures({
 
 type DataTableFeatures = typeof features;
 
-type Clients = {
+type Partner = {
 	name: string;
 	document: string;
-	city: string;
+  city: string;
+  type: string[];
 };
 
-const clients: Clients[] = [
+const partner: Partner[] = [
 	{
 		name: "Bagre Guimarães",
 		document: "778.889.991-00",
-		city: "Belo horizonte",
+    city: "Belo horizonte",
+		type: ["cliente"],
 	},
 	{
 		name: "Neymar JR",
 		document: "123.654.789-10",
-		city: "Santos",
+    city: "Santos",
+    type: ["cliente", "fornecedor"],
 	},
 	{
 		name: "Vini gentileza",
 		document: "007.887.998-07",
-		city: "Rio de Janeiro",
+    city: "Rio de Janeiro",
+    type: ["cliente"],
 	},
 	{
 		name: "Mini Leo Pessi",
 		document: "999.999.999-99",
 		city: "Bueno Ares",
+		type: ["cliente", "transportador"],
 	},
 ];
 
-const columnHelper = createColumnHelper<DataTableFeatures, Clients>();
+const columnHelper = createColumnHelper<DataTableFeatures, Partner>();
 
 const columns = columnHelper.columns([
 	columnHelper.accessor("name", {
@@ -75,17 +80,20 @@ const columns = columnHelper.columns([
 	}),
 	columnHelper.accessor("city", {
 		header: "Cidade",
-	}),
+  }),
+  columnHelper.accessor("type", {
+    header: "Tipo"
+	})
 ]);
 
-export function ClientsDataTable() {
+export function PartnersDataTable() {
 	const [copiedCellId, setCopiedCellId] = useState<string | null>(null);
 
 	const table = useTable({
 		features,
-		data: clients,
+		data: partner,
 		columns,
-		getRowId: (Client) => Client.document,
+		getRowId: (partner) => partner.document,
 		enableMultiCellRangeSelection: false,
 		enableMultiRowSelection: false,
 		enableRowRangeSelection: false,
@@ -274,7 +282,7 @@ export function ClientsDataTable() {
 	);
 }
 
-function getRowClassName(row: Row<DataTableFeatures, Clients>) {
+function getRowClassName(row: Row<DataTableFeatures, Partner>) {
 	return row.getIsSelected() ? "row-selected" : undefined;
 }
 
@@ -285,7 +293,7 @@ function getCellClassName(
 			rowSelectionFeature: TableFeature;
 			columnVisibilityFeature: TableFeature;
 		},
-		Clients,
+		Partner,
 		unknown
 	>,
 	isCopied: boolean,
