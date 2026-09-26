@@ -12,7 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
-import { Route as AppStockProdutosRouteImport } from './routes/_app/_stock/produtos'
+import { Route as AppStockProdutosIndexRouteImport } from './routes/_app/_stock/produtos/index'
+import { Route as AppStockProdutosCadastrarRouteImport } from './routes/_app/_stock/produtos/cadastrar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,50 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppStockProdutosRoute = AppStockProdutosRouteImport.update({
-  id: '/_stock/produtos',
-  path: '/produtos',
+const AppStockProdutosIndexRoute = AppStockProdutosIndexRouteImport.update({
+  id: '/_stock/produtos/',
+  path: '/produtos/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppStockProdutosCadastrarRoute =
+  AppStockProdutosCadastrarRouteImport.update({
+    id: '/_stock/produtos/cadastrar',
+    path: '/produtos/cadastrar',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/produtos': typeof AppStockProdutosRoute
+  '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/produtos': typeof AppStockProdutosRoute
+  '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/produtos': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/home': typeof AppHomeRoute
-  '/_app/_stock/produtos': typeof AppStockProdutosRoute
+  '/_app/_stock/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/_app/_stock/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/produtos'
+  fullPaths: '/' | '/home' | '/produtos/cadastrar' | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/produtos'
-  id: '__root__' | '/' | '/_app' | '/_app/home' | '/_app/_stock/produtos'
+  to: '/' | '/home' | '/produtos/cadastrar' | '/produtos'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/_app/home'
+    | '/_app/_stock/produtos/cadastrar'
+    | '/_app/_stock/produtos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -87,11 +103,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_stock/produtos': {
-      id: '/_app/_stock/produtos'
+    '/_app/_stock/produtos/': {
+      id: '/_app/_stock/produtos/'
       path: '/produtos'
-      fullPath: '/produtos'
-      preLoaderRoute: typeof AppStockProdutosRouteImport
+      fullPath: '/produtos/'
+      preLoaderRoute: typeof AppStockProdutosIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/_stock/produtos/cadastrar': {
+      id: '/_app/_stock/produtos/cadastrar'
+      path: '/produtos/cadastrar'
+      fullPath: '/produtos/cadastrar'
+      preLoaderRoute: typeof AppStockProdutosCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
   }
@@ -99,12 +122,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
-  AppStockProdutosRoute: typeof AppStockProdutosRoute
+  AppStockProdutosCadastrarRoute: typeof AppStockProdutosCadastrarRoute
+  AppStockProdutosIndexRoute: typeof AppStockProdutosIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppHomeRoute: AppHomeRoute,
-  AppStockProdutosRoute: AppStockProdutosRoute,
+  AppStockProdutosCadastrarRoute: AppStockProdutosCadastrarRoute,
+  AppStockProdutosIndexRoute: AppStockProdutosIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
