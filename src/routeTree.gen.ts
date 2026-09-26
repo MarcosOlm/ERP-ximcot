@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppCrmClientesIndexRouteImport } from './routes/_app/_crm/clientes/index'
+import { Route as AppCrmClientesCadastrarRouteImport } from './routes/_app/_crm/clientes/cadastrar'
 import { Route as AppStockProdutosIndexRouteImport } from './routes/_app/_stock/produtos/index'
 import { Route as AppStockProdutosCadastrarRouteImport } from './routes/_app/_stock/produtos/cadastrar'
 
@@ -29,6 +31,16 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppCrmClientesIndexRoute = AppCrmClientesIndexRouteImport.update({
+  id: '/_crm/clientes/',
+  path: '/clientes/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppCrmClientesCadastrarRoute = AppCrmClientesCadastrarRouteImport.update({
+  id: '/_crm/clientes/cadastrar',
+  path: '/clientes/cadastrar',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppStockProdutosIndexRoute = AppStockProdutosIndexRouteImport.update({
   id: '/_stock/produtos/',
   path: '/produtos/',
@@ -44,13 +56,17 @@ const AppStockProdutosCadastrarRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
+  '/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/clientes/': typeof AppCrmClientesIndexRoute
   '/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
+  '/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/clientes': typeof AppCrmClientesIndexRoute
   '/produtos': typeof AppStockProdutosIndexRoute
 }
 export interface FileRoutesById {
@@ -58,20 +74,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/home': typeof AppHomeRoute
+  '/_app/_crm/clientes/cadastrar': typeof AppCrmClientesCadastrarRoute
   '/_app/_stock/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
+  '/_app/_crm/clientes/': typeof AppCrmClientesIndexRoute
   '/_app/_stock/produtos/': typeof AppStockProdutosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/produtos/cadastrar' | '/produtos/'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/clientes/cadastrar'
+    | '/produtos/cadastrar'
+    | '/clientes/'
+    | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/produtos/cadastrar' | '/produtos'
+  to:
+    | '/'
+    | '/home'
+    | '/clientes/cadastrar'
+    | '/produtos/cadastrar'
+    | '/clientes'
+    | '/produtos'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_app/home'
+    | '/_app/_crm/clientes/cadastrar'
     | '/_app/_stock/produtos/cadastrar'
+    | '/_app/_crm/clientes/'
     | '/_app/_stock/produtos/'
   fileRoutesById: FileRoutesById
 }
@@ -103,6 +135,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/_crm/clientes/': {
+      id: '/_app/_crm/clientes/'
+      path: '/clientes'
+      fullPath: '/clientes/'
+      preLoaderRoute: typeof AppCrmClientesIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/_crm/clientes/cadastrar': {
+      id: '/_app/_crm/clientes/cadastrar'
+      path: '/clientes/cadastrar'
+      fullPath: '/clientes/cadastrar'
+      preLoaderRoute: typeof AppCrmClientesCadastrarRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/_stock/produtos/': {
       id: '/_app/_stock/produtos/'
       path: '/produtos'
@@ -122,13 +168,17 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
+  AppCrmClientesCadastrarRoute: typeof AppCrmClientesCadastrarRoute
   AppStockProdutosCadastrarRoute: typeof AppStockProdutosCadastrarRoute
+  AppCrmClientesIndexRoute: typeof AppCrmClientesIndexRoute
   AppStockProdutosIndexRoute: typeof AppStockProdutosIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppHomeRoute: AppHomeRoute,
+  AppCrmClientesCadastrarRoute: AppCrmClientesCadastrarRoute,
   AppStockProdutosCadastrarRoute: AppStockProdutosCadastrarRoute,
+  AppCrmClientesIndexRoute: AppCrmClientesIndexRoute,
   AppStockProdutosIndexRoute: AppStockProdutosIndexRoute,
 }
 

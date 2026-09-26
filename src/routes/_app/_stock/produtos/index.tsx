@@ -37,7 +37,7 @@ function RouteComponent() {
             <Button
               className="rounded"
               onClick={() => {
-                navigate({ to: "/produtos/criar" });
+                navigate({ to: "/produtos/cadastrar" });
               }}
             >
               Cadastrar produto
