@@ -81,6 +81,8 @@ sempre utilizar das variavéis para padding/margim:
 - lg
 - xl
 
+prefira e utilize sempre rounded que é mais suave do que rounded-2xl que é muito grande
+
 ## 3.3 topografia
 
 sempre utilizar do h1 ao h6 em ordem, junto com:
