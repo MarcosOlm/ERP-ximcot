@@ -21,9 +21,9 @@ function RouteComponent() {
       <div className="mx-auto w-full px-lg pt-xl pb-0 sm:px-xl lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
         <header className="flex items-start gap-sm mb-5">
           <div>
-            <h1 className="text-xl-display">Cadastrar cliente</h1>
+            <h1 className="text-xl-display">Cadastrar colaborador</h1>
             <p className="text-sm-body text-muted-foreground/60">
-              novo cliente
+              novo colaborador
             </p>
           </div>
         </header>
@@ -32,7 +32,7 @@ function RouteComponent() {
             <form>
               <FieldGroup>
                 <FieldSet>
-                  <FieldLegend>Informações do cliente</FieldLegend>
+                  <FieldLegend>Informações do colaborador</FieldLegend>
                   <FieldGroup>
                     <div className="flex items-center gap-1.5">
                       <Field className="basis-1/2">
@@ -82,7 +82,7 @@ function RouteComponent() {
                       <FieldLabel>Tipo</FieldLabel>
                       <Input
                         type="text"
-                        placeholder="Cliente, Forncedor, Transportador"
+                        placeholder="Cliente, Forncedor, Transportador, Vendedor"
                         className="rounded"
                       />
                     </Field>

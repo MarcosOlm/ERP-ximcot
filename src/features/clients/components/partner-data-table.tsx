@@ -59,7 +59,7 @@ const partner: Partner[] = [
 		name: "Vini gentileza",
 		document: "007.887.998-07",
     city: "Rio de Janeiro",
-    type: ["cliente"],
+    type: ["vendedor"],
 	},
 	{
 		name: "Mini Leo Pessi",
