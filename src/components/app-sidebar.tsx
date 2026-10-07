@@ -126,11 +126,10 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border p-md">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              className="h-auto min-h-xl gap-md p-0 pr-xl hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground"
-              size="lg"
+            <div
+              className="flex items-center h-auto min-h-xl gap-md p-0 pr-xl hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground"
             >
-              <span className="flex size-xl shrink-0 items-center justify-center bg-sidebar-accent text-sidebar-foreground">
+              <span className="flex size-xl shrink-0 items-center justify-center bg-sidebar-accent text-sidebar-foreground rounded">
                 <UserIcon className="size-md" weight="duotone" />
               </span>
               <span className="min-w-0 flex-1 leading-tight">
@@ -141,11 +140,11 @@ export function AppSidebar() {
                   MUSICPRO JP
                 </span>
               </span>
-            </SidebarMenuButton>
+            </div>
             <ChangeCompanyDrawer>
               <SidebarMenuAction
                 aria-label="Trocar empresa"
-                className="top-1/2 right-0 size-xl w-xl -translate-y-1/2 text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                className="top-1/2 right-0 size-xl w-xl -translate-y-1/2 rounded text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
               >
                 <BuildingsIcon className="w-2xs h-2xs" weight="duotone" />
               </SidebarMenuAction>

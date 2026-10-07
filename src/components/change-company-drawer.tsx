@@ -51,7 +51,7 @@ export function ChangeCompanyDrawer({ children }: { children: ReactElement }) {
 					</div>
 
 					<div className="flex items-center gap-md rounded border border-sidebar-border bg-sidebar-accent/50 p-md">
-						<span className="flex size-xl shrink-0 items-center justify-center bg-primary text-primary-foreground">
+						<span className="flex size-xl shrink-0 items-center justify-center bg-primary text-primary-foreground rounded">
 							<BuildingsIcon className="size-md" weight="duotone" />
 						</span>
 						<span className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export function ChangeCompanyDrawer({ children }: { children: ReactElement }) {
 									className="group flex w-full items-center gap-md py-md text-left outline-none transition-colors hover:text-primary focus-visible:text-primary"
 									type="button"
 								>
-									<span className="flex size-xl shrink-0 items-center justify-center border border-sidebar-border text-sidebar-foreground/50 transition-colors group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary">
+									<span className="flex size-xl shrink-0 items-center justify-center border border-sidebar-border rounded text-sidebar-foreground/50 transition-colors group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary">
 										<BuildingsIcon className="size-md" weight="duotone" />
 									</span>
 									<span className="min-w-0 flex-1 truncate text-sm-body font-medium">
