@@ -1,4 +1,5 @@
 import { BuildingsIcon, UserIcon } from "@phosphor-icons/react";
+import { Link, type ToOptions } from "@tanstack/react-router";
 import { ChangeCompanyDrawer } from "./change-company-drawer";
 import {
 	Sidebar,
@@ -14,7 +15,70 @@ import {
 	SidebarMenuItem,
 } from "./ui/sidebar";
 
-const navigation = ["Visão geral", "Produtos", "Vendas", "Clientes"];
+type SidebarItems = {
+	link: string;
+	nav: ToOptions;
+};
+
+type SidebarNavigationGroup = {
+	title: string;
+	items: SidebarItems[];
+};
+
+const navigation: SidebarNavigationGroup[] = [
+	{
+		title: "CRM",
+		items: [
+			{
+				link: "Colaborador",
+				nav: {
+					to: "/colaborador",
+				},
+			},
+			{
+				link: "Empresas",
+				nav: {
+					to: "/empresas",
+				},
+      },
+      {
+        link: "Conta Bancaria",
+        nav: {
+          to: "/conta-bancaria"
+        }
+			}
+		],
+	},
+	{
+		title: "Estoque",
+		items: [
+			{
+				link: "Lançamentos",
+				nav: {
+					to: "/lancamentos",
+				},
+			},
+			{
+				link: "Produtos",
+				nav: {
+					to: "/produtos",
+				},
+			},
+			{
+				link: "Depósitos",
+				nav: {
+					to: "/depositos",
+				},
+			},
+			{
+				link: "Operações",
+				nav: {
+					to: "/operacoes",
+				},
+			},
+		],
+	},
+];
 
 export function AppSidebar() {
 	return (
@@ -25,23 +89,26 @@ export function AppSidebar() {
 
 			<SidebarContent className="pt-xl">
 				<SidebarGroup className="px-xl py-0">
-					<SidebarGroupLabel className="h-auto px-0 pb-md text-md-body font-medium tracking-[0.04em] text-sidebar-foreground/45 uppercase">
-						Gestão
-					</SidebarGroupLabel>
-					<SidebarGroupContent>
-						<SidebarMenu className="gap-sm">
-							{navigation.map((item, index) => (
-								<SidebarMenuItem key={item}>
-									<SidebarMenuButton
-										className="h-xl px-0 text-sm-body font-normal text-sidebar-foreground/55 hover:bg-transparent hover:text-sidebar-foreground data-active:bg-transparent data-active:font-normal data-active:text-sidebar-foreground"
-										isActive={index === 0}
-									>
-										<span>{item}</span>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
-							))}
-						</SidebarMenu>
-					</SidebarGroupContent>
+					{navigation.map((sidebarGroup) => (
+						<div className="flex flex-col mb-5" key={sidebarGroup.title}>
+							<SidebarGroupLabel className="h-auto px-0 pb-sm text-md-body font-medium tracking-[0.04em] text-sidebar-foreground/45 uppercase">
+								{sidebarGroup.title}
+							</SidebarGroupLabel>
+							<SidebarGroupContent>
+								<SidebarMenu className="gap-xs">
+									{sidebarGroup.items.map((sidebarItem) => (
+										<Link key={sidebarItem.link} {...sidebarItem.nav}>
+											<SidebarMenuItem>
+												<SidebarMenuButton className="h-xl px-1 text-sm-body font-normal text-sidebar-foreground/55 hover:bg-transparent hover:text-sidebar-foreground data-active:bg-transparent data-active:font-normal data-active:text-sidebar-foreground">
+                          <span>{sidebarItem.link}</span>
+												</SidebarMenuButton>
+											</SidebarMenuItem>
+										</Link>
+									))}
+								</SidebarMenu>
+							</SidebarGroupContent>
+						</div>
+					))}
 				</SidebarGroup>
 			</SidebarContent>
 
