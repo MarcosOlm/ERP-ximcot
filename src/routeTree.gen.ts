@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
-import { Route as AppCrmColaboradorIndexRouteImport } from './routes/_app/_crm/colaborador/index'
-import { Route as AppCrmColaboradorCadastrarRouteImport } from './routes/_app/_crm/colaborador/cadastrar'
+import { Route as AppCrmColaboradoresIndexRouteImport } from './routes/_app/_crm/colaboradores/index'
+import { Route as AppCrmColaboradoresCadastrarRouteImport } from './routes/_app/_crm/colaboradores/cadastrar'
 import { Route as AppCrmContaBancariaIndexRouteImport } from './routes/_app/_crm/conta-bancaria/index'
 import { Route as AppCrmContaBancariaCadastrarRouteImport } from './routes/_app/_crm/conta-bancaria/cadastrar'
 import { Route as AppCrmEmpresasIndexRouteImport } from './routes/_app/_crm/empresas/index'
@@ -41,15 +41,16 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppCrmColaboradorIndexRoute = AppCrmColaboradorIndexRouteImport.update({
-  id: '/_crm/colaborador/',
-  path: '/colaborador/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmColaboradorCadastrarRoute =
-  AppCrmColaboradorCadastrarRouteImport.update({
-    id: '/_crm/colaborador/cadastrar',
-    path: '/colaborador/cadastrar',
+const AppCrmColaboradoresIndexRoute =
+  AppCrmColaboradoresIndexRouteImport.update({
+    id: '/_crm/colaboradores/',
+    path: '/colaboradores/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppCrmColaboradoresCadastrarRoute =
+  AppCrmColaboradoresCadastrarRouteImport.update({
+    id: '/_crm/colaboradores/cadastrar',
+    path: '/colaboradores/cadastrar',
     getParentRoute: () => AppRouteRoute,
   } as any)
 const AppCrmContaBancariaIndexRoute =
@@ -123,14 +124,14 @@ const AppStockProdutosCadastrarRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
+  '/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/lancamentos/cadastrar': typeof AppStockLancamentosCadastrarRoute
   '/operacoes/cadastrar': typeof AppStockOperacoesCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/colaborador/': typeof AppCrmColaboradorIndexRoute
+  '/colaboradores/': typeof AppCrmColaboradoresIndexRoute
   '/conta-bancaria/': typeof AppCrmContaBancariaIndexRoute
   '/empresas/': typeof AppCrmEmpresasIndexRoute
   '/depositos/': typeof AppStockDepositosIndexRoute
@@ -141,14 +142,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
-  '/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
+  '/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/lancamentos/cadastrar': typeof AppStockLancamentosCadastrarRoute
   '/operacoes/cadastrar': typeof AppStockOperacoesCadastrarRoute
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/colaborador': typeof AppCrmColaboradorIndexRoute
+  '/colaboradores': typeof AppCrmColaboradoresIndexRoute
   '/conta-bancaria': typeof AppCrmContaBancariaIndexRoute
   '/empresas': typeof AppCrmEmpresasIndexRoute
   '/depositos': typeof AppStockDepositosIndexRoute
@@ -161,14 +162,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/home': typeof AppHomeRoute
-  '/_app/_crm/colaborador/cadastrar': typeof AppCrmColaboradorCadastrarRoute
+  '/_app/_crm/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/_app/_crm/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/_app/_crm/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/_app/_stock/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/_app/_stock/lancamentos/cadastrar': typeof AppStockLancamentosCadastrarRoute
   '/_app/_stock/operacoes/cadastrar': typeof AppStockOperacoesCadastrarRoute
   '/_app/_stock/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
-  '/_app/_crm/colaborador/': typeof AppCrmColaboradorIndexRoute
+  '/_app/_crm/colaboradores/': typeof AppCrmColaboradoresIndexRoute
   '/_app/_crm/conta-bancaria/': typeof AppCrmContaBancariaIndexRoute
   '/_app/_crm/empresas/': typeof AppCrmEmpresasIndexRoute
   '/_app/_stock/depositos/': typeof AppStockDepositosIndexRoute
@@ -181,14 +182,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/home'
-    | '/colaborador/cadastrar'
+    | '/colaboradores/cadastrar'
     | '/conta-bancaria/cadastrar'
     | '/empresas/cadastrar'
     | '/depositos/cadastrar'
     | '/lancamentos/cadastrar'
     | '/operacoes/cadastrar'
     | '/produtos/cadastrar'
-    | '/colaborador/'
+    | '/colaboradores/'
     | '/conta-bancaria/'
     | '/empresas/'
     | '/depositos/'
@@ -199,14 +200,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/home'
-    | '/colaborador/cadastrar'
+    | '/colaboradores/cadastrar'
     | '/conta-bancaria/cadastrar'
     | '/empresas/cadastrar'
     | '/depositos/cadastrar'
     | '/lancamentos/cadastrar'
     | '/operacoes/cadastrar'
     | '/produtos/cadastrar'
-    | '/colaborador'
+    | '/colaboradores'
     | '/conta-bancaria'
     | '/empresas'
     | '/depositos'
@@ -218,14 +219,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_app/home'
-    | '/_app/_crm/colaborador/cadastrar'
+    | '/_app/_crm/colaboradores/cadastrar'
     | '/_app/_crm/conta-bancaria/cadastrar'
     | '/_app/_crm/empresas/cadastrar'
     | '/_app/_stock/depositos/cadastrar'
     | '/_app/_stock/lancamentos/cadastrar'
     | '/_app/_stock/operacoes/cadastrar'
     | '/_app/_stock/produtos/cadastrar'
-    | '/_app/_crm/colaborador/'
+    | '/_app/_crm/colaboradores/'
     | '/_app/_crm/conta-bancaria/'
     | '/_app/_crm/empresas/'
     | '/_app/_stock/depositos/'
@@ -262,18 +263,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_crm/colaborador/': {
-      id: '/_app/_crm/colaborador/'
-      path: '/colaborador'
-      fullPath: '/colaborador/'
-      preLoaderRoute: typeof AppCrmColaboradorIndexRouteImport
+    '/_app/_crm/colaboradores/': {
+      id: '/_app/_crm/colaboradores/'
+      path: '/colaboradores'
+      fullPath: '/colaboradores/'
+      preLoaderRoute: typeof AppCrmColaboradoresIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_crm/colaborador/cadastrar': {
-      id: '/_app/_crm/colaborador/cadastrar'
-      path: '/colaborador/cadastrar'
-      fullPath: '/colaborador/cadastrar'
-      preLoaderRoute: typeof AppCrmColaboradorCadastrarRouteImport
+    '/_app/_crm/colaboradores/cadastrar': {
+      id: '/_app/_crm/colaboradores/cadastrar'
+      path: '/colaboradores/cadastrar'
+      fullPath: '/colaboradores/cadastrar'
+      preLoaderRoute: typeof AppCrmColaboradoresCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/_crm/conta-bancaria/': {
@@ -365,14 +366,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppHomeRoute: typeof AppHomeRoute
-  AppCrmColaboradorCadastrarRoute: typeof AppCrmColaboradorCadastrarRoute
+  AppCrmColaboradoresCadastrarRoute: typeof AppCrmColaboradoresCadastrarRoute
   AppCrmContaBancariaCadastrarRoute: typeof AppCrmContaBancariaCadastrarRoute
   AppCrmEmpresasCadastrarRoute: typeof AppCrmEmpresasCadastrarRoute
   AppStockDepositosCadastrarRoute: typeof AppStockDepositosCadastrarRoute
   AppStockLancamentosCadastrarRoute: typeof AppStockLancamentosCadastrarRoute
   AppStockOperacoesCadastrarRoute: typeof AppStockOperacoesCadastrarRoute
   AppStockProdutosCadastrarRoute: typeof AppStockProdutosCadastrarRoute
-  AppCrmColaboradorIndexRoute: typeof AppCrmColaboradorIndexRoute
+  AppCrmColaboradoresIndexRoute: typeof AppCrmColaboradoresIndexRoute
   AppCrmContaBancariaIndexRoute: typeof AppCrmContaBancariaIndexRoute
   AppCrmEmpresasIndexRoute: typeof AppCrmEmpresasIndexRoute
   AppStockDepositosIndexRoute: typeof AppStockDepositosIndexRoute
@@ -383,14 +384,14 @@ interface AppRouteRouteChildren {
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppHomeRoute: AppHomeRoute,
-  AppCrmColaboradorCadastrarRoute: AppCrmColaboradorCadastrarRoute,
+  AppCrmColaboradoresCadastrarRoute: AppCrmColaboradoresCadastrarRoute,
   AppCrmContaBancariaCadastrarRoute: AppCrmContaBancariaCadastrarRoute,
   AppCrmEmpresasCadastrarRoute: AppCrmEmpresasCadastrarRoute,
   AppStockDepositosCadastrarRoute: AppStockDepositosCadastrarRoute,
   AppStockLancamentosCadastrarRoute: AppStockLancamentosCadastrarRoute,
   AppStockOperacoesCadastrarRoute: AppStockOperacoesCadastrarRoute,
   AppStockProdutosCadastrarRoute: AppStockProdutosCadastrarRoute,
-  AppCrmColaboradorIndexRoute: AppCrmColaboradorIndexRoute,
+  AppCrmColaboradoresIndexRoute: AppCrmColaboradoresIndexRoute,
   AppCrmContaBancariaIndexRoute: AppCrmContaBancariaIndexRoute,
   AppCrmEmpresasIndexRoute: AppCrmEmpresasIndexRoute,
   AppStockDepositosIndexRoute: AppStockDepositosIndexRoute,

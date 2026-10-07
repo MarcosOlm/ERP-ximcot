@@ -32,7 +32,7 @@ const navigation: SidebarNavigationGroup[] = [
 			{
 				link: "Colaborador",
 				nav: {
-					to: "/colaborador",
+					to: "/colaboradores",
 				},
 			},
 			{

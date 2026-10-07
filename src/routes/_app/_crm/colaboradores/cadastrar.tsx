@@ -11,7 +11,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_app/_crm/colaborador/cadastrar")({
+export const Route = createFileRoute("/_app/_crm/colaboradores/cadastrar")({
   component: RouteComponent,
 });
 
