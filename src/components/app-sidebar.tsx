@@ -30,15 +30,33 @@ const navigation: SidebarNavigationGroup[] = [
     title: "CRM",
     items: [
       {
+        link: "Usuários",
+        nav: {
+          to: "/usuarios",
+        },
+      },
+      {
         link: "Colaborador",
         nav: {
           to: "/colaboradores",
         },
       },
       {
+        link: "Vendedores",
+        nav: {
+          to: "/vendedor",
+        },
+      },
+      {
         link: "Empresas",
         nav: {
           to: "/empresas",
+        },
+      },
+      {
+        link: "Filiais",
+        nav: {
+          to: "/filiais",
         },
       },
       {
@@ -65,6 +83,12 @@ const navigation: SidebarNavigationGroup[] = [
         },
       },
       {
+        link: "Tipo de produto",
+        nav: {
+          to: "/tipo-produto",
+        },
+      },
+      {
         link: "Depósitos",
         nav: {
           to: "/depositos",
@@ -85,6 +109,29 @@ const navigation: SidebarNavigationGroup[] = [
         link: "Orçamentos",
         nav: {
           to: "/orcamentos",
+        },
+      },
+      {
+        link: "Frente de caixa",
+        nav: {
+          to: "/frente-caixa",
+        },
+      },
+    ],
+  },
+  {
+    title: "Financeiro",
+    items: [
+      {
+        link: "Contas a pagar",
+        nav: {
+          to: "/contas-pagar",
+        },
+      },
+      {
+        link: "Contas a receber",
+        nav: {
+          to: "/contas-receber",
         },
       },
     ],
@@ -126,9 +173,7 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border p-md">
         <SidebarMenu>
           <SidebarMenuItem>
-            <div
-              className="flex items-center h-auto min-h-xl gap-md p-0 pr-xl hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground"
-            >
+            <div className="flex items-center h-auto min-h-xl gap-md p-0 pr-xl hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground">
               <span className="flex size-xl shrink-0 items-center justify-center bg-sidebar-accent text-sidebar-foreground rounded">
                 <UserIcon className="size-md" weight="duotone" />
               </span>
