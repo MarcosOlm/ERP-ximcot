@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { InvoicesDataTable } from '#/features/invoice/invoice-data-table';
+import { InvoicesDataTable } from '#/features/invoice/components/invoice-data-table';
 import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
