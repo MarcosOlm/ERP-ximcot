@@ -84,7 +84,7 @@ function HeroArtwork({ visual }: { visual: HighlightVisual }) {
 function RouteComponent() {
 	return (
 		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background shadow-[-24px_0_38px_rgba(24,24,22,0.035)]">
-			<div className="mx-auto w-full px-sm pt-xl pb-[calc(var(--space-xl)*2)] sm:px-md lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
+			<div className="mx-auto w-full flex flex-col gap-5 px-sm pt-xl pb-[calc(var(--space-xl)*2)] sm:px-md lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
 				<header className="flex items-start gap-sm">
 					<div>
 						<h1 className="text-xl-display">Visão geral</h1>
@@ -95,11 +95,10 @@ function RouteComponent() {
 				</header>
 
 				<section
-					className="mt-[calc(var(--space-xl)*1.5)]"
 					aria-label="Destaques da visão geral"
 				>
 					<Carousel
-						className="h-[30rem] w-full max-w-[64rem] sm:h-[28rem] lg:h-[24rem]"
+						className="h-fit w-full"
 						opts={{ align: "start", loop: true }}
 					>
 						<CarouselContent className="ml-0 h-full w-full">
@@ -146,10 +145,7 @@ function RouteComponent() {
 					</Carousel>
 				</section>
 
-				<section
-					className="mt-[calc(var(--space-xl)*1.5)]"
-					aria-labelledby="best-sellers-title"
-				>
+				<section aria-labelledby="best-sellers-title">
 					<div>
 						<h2 className="text-md-display" id="best-sellers-title">
 							Produtos mais vendidos
