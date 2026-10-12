@@ -9,6 +9,8 @@ import {
   FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { CreateOrderDataTable } from "#/features/order/components/create-order-data-table";
+import { PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/_sales/orcamentos/cadastrar")({
@@ -56,41 +58,54 @@ function RouteComponent() {
                 <FieldSeparator />
                 <FieldSet>
                   <FieldLegend>Produtos</FieldLegend>
-                  <div className="flex items-center gap-1.5">
-                    <Field className="basis-3/6">
-                      <FieldLabel>Código</FieldLabel>
-                      <Input
-                        className="rounded"
-                        placeholder="1010"
-                        type="text"
-                      />
-                    </Field>
-                    <Field className="basis-1/6">
-                      <FieldLabel>Preço de Venda</FieldLabel>
-                      <Input
-                        className="rounded"
-                        placeholder="1500"
-                        type="text"
-                      />
-                    </Field>
-                    <Field className="basis-1/6">
-                      <FieldLabel>Quantidade</FieldLabel>
-                      <Input
-                        className="rounded"
-                        placeholder="4"
-                        type="text"
-                      />
-                    </Field>
-                    <Field className="basis-1/6">
-                      <FieldLabel>Total</FieldLabel>
-                      <Input
-                        className="rounded"
-                        placeholder="6000"
-                        type="text"
-                        readOnly
-                      />
-                    </Field>
-                  </div>
+                  <FieldGroup>
+                    <div className="flex items-center gap-1.5">
+                      <Field className="basis-3/6">
+                        <FieldLabel>Código</FieldLabel>
+                        <Input
+                          className="rounded"
+                          placeholder="1010"
+                          type="text"
+                        />
+                      </Field>
+                      <Field className="basis-1/6">
+                        <FieldLabel>Preço de Venda</FieldLabel>
+                        <Input
+                          className="rounded"
+                          placeholder="1500"
+                          type="text"
+                        />
+                      </Field>
+                      <Field className="basis-1/6">
+                        <FieldLabel>Quantidade</FieldLabel>
+                        <Input
+                          className="rounded"
+                          placeholder="4"
+                          type="text"
+                        />
+                      </Field>
+                      <Field className="basis-1/6">
+                        <FieldLabel>Total</FieldLabel>
+                        <Input
+                          className="rounded"
+                          placeholder="6000"
+                          type="text"
+                          readOnly
+                        />
+                      </Field>
+                    <Button className="mt-auto rounded" type="button">
+                      Adicionar
+                      <PlusCircleIcon />
+                    </Button>
+                    </div>
+                  </FieldGroup>
+                </FieldSet>
+                <FieldSeparator />
+                <FieldSet>
+                  <FieldLegend>Itens</FieldLegend>
+                  <FieldGroup>
+                    <CreateOrderDataTable />
+                  </FieldGroup>
                 </FieldSet>
               </FieldGroup>
             </CardContent>

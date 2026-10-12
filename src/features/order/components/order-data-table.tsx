@@ -34,21 +34,21 @@ const features = tableFeatures({
 
 type DataTableFeatures = typeof features;
 
-type Operation = {
+type Order = {
 	id: string;
   orderNumber: number;
   seller: string;
   client: string;
 };
 
-const orders: Operation[] = [
+const orders: Order[] = [
 	{ id: "order-1", orderNumber: 10, seller: "Marcos", client: "José Duarte"},
 	{ id: "order-2", orderNumber: 11, seller: "João", client: "Eduarda Gomes"},
 	{ id: "order-3", orderNumber: 12, seller: "Wesley", client: "Vinícius" },
 	{ id: "order-4", orderNumber: 14, seller: "Kleber", client: "João Paulo" },
 ];
 
-const columnHelper = createColumnHelper<DataTableFeatures, Operation>();
+const columnHelper = createColumnHelper<DataTableFeatures, Order>();
 
 const columns = columnHelper.columns([
 	columnHelper.accessor("orderNumber", {
@@ -256,12 +256,12 @@ export function OrderDataTable() {
 	);
 }
 
-function getRowClassName(row: Row<DataTableFeatures, Operation>) {
+function getRowClassName(row: Row<DataTableFeatures, Order>) {
 	return row.getIsSelected() ? "row-selected" : undefined;
 }
 
 function getCellClassName(
-	cell: Cell<DataTableFeatures, Operation, unknown>,
+	cell: Cell<DataTableFeatures, Order, unknown>,
 	isCopied: boolean,
 	isRowSelected: boolean,
 ) {
