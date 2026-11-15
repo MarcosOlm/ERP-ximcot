@@ -1,51 +1,51 @@
-import { Button } from '#/components/ui/button';
-import { Input } from '#/components/ui/input';
-import { InvoicesDataTable } from '#/features/invoice-module/invoice/components/invoice-data-table';
-import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/_app/_stock/lancamentos/')({
-  component: RouteComponent,
-})
-
+import { useState } from "react";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { InvoicesDataTable } from "#/features/invoice-module/invoice/components/invoice-data-table";
+import { invoicesOptions } from "#/features/invoice-module/invoice/invoice-hook";
+import { PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+export const Route = createFileRoute("/_app/_stock/lancamentos/")({
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(invoicesOptions()),
+	component: RouteComponent,
+});
 function RouteComponent() {
-  const navigate = useNavigate();
-  
-  return (
-    <main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background shadow-[-24px_0_38px_rgba(24,24,22,0.035)]">
-      <div className="mx-auto w-full px-lg pt-xl pb-[calc(var(--space-xl)*2)] sm:px-xl lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
-        <header className="flex items-start gap-sm mb-5">
-          <div>
-            <h1 className="text-xl-display">Lançamentos</h1>
-            <p className="text-sm-body text-muted-foreground/60">
-              Catalógo de pesquisa.
-            </p>
-          </div>
-        </header>
-
-        <section className="flex flex-col gap-3">
-          <form className="flex gap-3.5">
-            <Input
-              type="text"
-              placeholder="Pesquise um produto por cód, desc, ref..."
-              className="rounded"
-            />
-            <Button className="rounded">
-              <FunnelIcon />
-            </Button>
-            <Button
-              className="rounded"
-              onClick={() => {
-                navigate({ to: "/lancamentos/cadastrar" });
-              }}
-            >
-              Cadastrar lançamento
-              <PlusCircleIcon />
-            </Button>
-          </form>
-          <InvoicesDataTable />
-        </section>
-      </div>
-    </main>
-  );
+	const invoices = Route.useLoaderData();
+	const navigate = useNavigate();
+	const [search, setSearch] = useState("");
+	const filtered = invoices.filter((item) =>
+		`${item.invoiceNumber} ${item.operation?.name} ${item.manufactor?.name} ${item.transporter?.name}`
+			.toLowerCase()
+			.includes(search.toLowerCase()),
+	);
+	return (
+		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background">
+			<div className="mx-auto w-full px-lg pt-xl pb-xl sm:px-xl lg:px-[calc(var(--space-xl)*2)]">
+				<header className="mb-lg">
+					<h1 className="text-xl-display">Lançamentos</h1>
+					<p className="text-sm-body text-muted-foreground">
+						Consulte e altere lançamentos.
+					</p>
+				</header>
+				<section className="grid gap-md">
+					<div className="flex gap-sm">
+						<Input
+							aria-label="Pesquisar lançamentos"
+							placeholder="Número, operação ou parceiro"
+							value={search}
+							onChange={(e) => setSearch(e.target.value)}
+						/>
+						<Button
+							type="button"
+							onClick={() => navigate({ to: "/lancamentos/cadastrar" })}
+						>
+							Cadastrar lançamento <PlusCircleIcon />
+						</Button>
+					</div>
+					<InvoicesDataTable invoices={filtered} />
+				</section>
+			</div>
+		</main>
+	);
 }

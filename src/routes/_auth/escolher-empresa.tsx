@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_auth/escolher-empresa")({
 
 function RouteComponent() {
 	const navigate = useNavigate();
-	const branchesQuery = useQuery(branchesOptions);
+	const branchesQuery = useQuery(branchesOptions());
 	const selectBranch = useSelectBranch();
 	const setCompanyToken = companyTokenStore((state) => state.setToken);
 	const {
@@ -111,9 +111,9 @@ function RouteComponent() {
 							className="mt-xl grid gap-md"
 							onSubmit={handleSubmit(selectBranchSubmit)}
 						>
-							{branchesQuery.data.branches.length > 0 ? (
+							{branchesQuery.data.length > 0 ? (
 								<ul className="grid gap-sm" aria-label="Filiais disponíveis">
-									{branchesQuery.data.branches.map((branch) => (
+									{branchesQuery.data.map((branch) => (
 										<li key={branch.id}>
 											<label
 												className={cn(
@@ -162,7 +162,7 @@ function RouteComponent() {
 							)}
 							{errors.root && <FieldError>{errors.root.message}</FieldError>}
 
-							{branchesQuery.data.branches.length > 0 && (
+							{branchesQuery.data.length > 0 && (
 								<Button
 									className="h-12 w-full rounded px-lg text-sm-body font-semibold"
 									disabled={selectBranch.isPending}

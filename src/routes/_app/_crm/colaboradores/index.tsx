@@ -1,51 +1,49 @@
-import { Button } from '#/components/ui/button';
-import { Input } from '#/components/ui/input';
-import { PartnersDataTable } from '#/features/partner-module/partner/components/partner-data-table';
-import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/_app/_crm/colaboradores/')({
-  component: RouteComponent,
-})
-
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { PartnersDataTable } from "#/features/partner-module/partner/components/partner-data-table";
+import { partnersOptions } from "#/features/partner-module/partner/partner-hook";
+export const Route = createFileRoute("/_app/_crm/colaboradores/")({
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(partnersOptions()),
+	component: RouteComponent,
+});
 function RouteComponent() {
-  const navigate = useNavigate();
-  
-  return (
-    <main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background shadow-[-24px_0_38px_rgba(24,24,22,0.035)]">
-      <div className="mx-auto w-full px-lg pt-xl pb-[calc(var(--space-xl)*2)] sm:px-xl lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
-        <header className="flex items-start gap-sm mb-5">
-          <div>
-            <h1 className="text-xl-display">Colaboradores</h1>
-            <p className="text-sm-body text-muted-foreground/60">
-              Catalógo de pesquisa.
-            </p>
-          </div>
-        </header>
-
-        <section className="flex flex-col gap-3">
-          <form className="flex gap-3.5">
-            <Input
-              type="text"
-              placeholder="Pesquise um produto por cód, desc, ref..."
-              className="rounded"
-            />
-            <Button className="rounded">
-              <FunnelIcon />
-            </Button>
-            <Button
-              className="rounded"
-              onClick={() => {
-                navigate({ to: "/colaboradores/cadastrar" });
-              }}
-            >
-              Cadastrar cliente
-              <PlusCircleIcon />
-            </Button>
-          </form>
-          <PartnersDataTable />
-        </section>
-      </div>
-    </main>
-  );
+	const items = Route.useLoaderData();
+	const navigate = useNavigate();
+	const [search, setSearch] = useState("");
+	return (
+		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background">
+			<div className="mx-auto w-full px-lg pt-xl pb-xl sm:px-xl lg:px-[calc(var(--space-xl)*2)]">
+				<header className="mb-lg">
+					<h1 className="text-xl-display">Colaboradores e parceiros</h1>
+				</header>
+				<section className="grid gap-md">
+					<div className="flex gap-sm">
+						<Input
+							type="search"
+							aria-label="Pesquisar parceiros"
+							placeholder="Nome ou documento"
+							value={search}
+							onChange={(e) => setSearch(e.target.value)}
+						/>
+						<Button
+							type="button"
+							onClick={() => navigate({ to: "/colaboradores/cadastrar" })}
+						>
+							Cadastrar parceiro
+						</Button>
+					</div>
+					<PartnersDataTable
+						items={items.filter((item) =>
+							`${item.name} ${item.document}`
+								.toLowerCase()
+								.includes(search.toLowerCase()),
+						)}
+					/>
+				</section>
+			</div>
+		</main>
+	);
 }
