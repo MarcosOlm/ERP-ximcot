@@ -9,7 +9,7 @@ import {
   FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { CreateOrderDataTable } from "#/features/order/components/create-order-data-table";
+import { CreateOrderDataTable } from "#/features/order-module/order/components/create-order-data-table";
 import { PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { createFileRoute } from "@tanstack/react-router";
 

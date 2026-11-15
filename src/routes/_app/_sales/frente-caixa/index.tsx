@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { CashierOrderDataTable } from '#/features/cashier/components/cashier-order-data-table';
+import { CashierOrderDataTable } from '#/features/cashier-module/components/cashier-order-data-table';
 import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 

@@ -10,8 +10,8 @@ import {
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { CreateDebitDataTable } from "#/features/debit/components/create-debit-data-table";
-import { CreateInvoicesDataTable } from "#/features/invoice/components/create-invoice-data-table";
+import { CreateDebitDataTable } from "#/features/cashier-module/payment/components/create-debit-data-table";
+import { CreateInvoicesDataTable } from "#/features/invoice-module/invoice/components/create-invoice-data-table";
 import { PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { createFileRoute } from "@tanstack/react-router";
@@ -54,7 +54,6 @@ function RouteComponent() {
           </section>
         </header>
 
-        <form onSubmit={(event) => event.preventDefault()}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList variant={"line"} className="w-full">
               <div className="w-fit">
@@ -346,7 +345,6 @@ function RouteComponent() {
               </Card>
             </TabsContent>
           </Tabs>
-        </form>
       </div>
     </main>
   );

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AuthEscolherEmpresaRouteImport } from './routes/_auth/escolher-empresa'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AppCrmColaboradoresIndexRouteImport } from './routes/_app/_crm/colaboradores/index'
 import { Route as AppCrmColaboradoresCadastrarRouteImport } from './routes/_app/_crm/colaboradores/cadastrar'
 import { Route as AppCrmContaBancariaIndexRouteImport } from './routes/_app/_crm/conta-bancaria/index'
@@ -55,6 +57,16 @@ const AppHomeRoute = AppHomeRouteImport.update({
   id: '/home',
   path: '/home',
   getParentRoute: () => AppRouteRoute,
+} as any)
+const AuthEscolherEmpresaRoute = AuthEscolherEmpresaRouteImport.update({
+  id: '/_auth/escolher-empresa',
+  path: '/escolher-empresa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/_auth/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppCrmColaboradoresIndexRoute =
   AppCrmColaboradoresIndexRouteImport.update({
@@ -222,6 +234,8 @@ const AppStockTipoProdutoCadastrarRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
+  '/escolher-empresa': typeof AuthEscolherEmpresaRoute
+  '/login': typeof AuthLoginRoute
   '/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
@@ -255,6 +269,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof AppHomeRoute
+  '/escolher-empresa': typeof AuthEscolherEmpresaRoute
+  '/login': typeof AuthLoginRoute
   '/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
@@ -290,6 +306,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_app/home': typeof AppHomeRoute
+  '/_auth/escolher-empresa': typeof AuthEscolherEmpresaRoute
+  '/_auth/login': typeof AuthLoginRoute
   '/_app/_crm/colaboradores/cadastrar': typeof AppCrmColaboradoresCadastrarRoute
   '/_app/_crm/conta-bancaria/cadastrar': typeof AppCrmContaBancariaCadastrarRoute
   '/_app/_crm/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
@@ -325,6 +343,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/home'
+    | '/escolher-empresa'
+    | '/login'
     | '/colaboradores/cadastrar'
     | '/conta-bancaria/cadastrar'
     | '/empresas/cadastrar'
@@ -358,6 +378,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/home'
+    | '/escolher-empresa'
+    | '/login'
     | '/colaboradores/cadastrar'
     | '/conta-bancaria/cadastrar'
     | '/empresas/cadastrar'
@@ -392,6 +414,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_app/home'
+    | '/_auth/escolher-empresa'
+    | '/_auth/login'
     | '/_app/_crm/colaboradores/cadastrar'
     | '/_app/_crm/conta-bancaria/cadastrar'
     | '/_app/_crm/empresas/cadastrar'
@@ -426,6 +450,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  AuthEscolherEmpresaRoute: typeof AuthEscolherEmpresaRoute
+  AuthLoginRoute: typeof AuthLoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -450,6 +476,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/home'
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRouteRoute
+    }
+    '/_auth/escolher-empresa': {
+      id: '/_auth/escolher-empresa'
+      path: '/escolher-empresa'
+      fullPath: '/escolher-empresa'
+      preLoaderRoute: typeof AuthEscolherEmpresaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/login': {
+      id: '/_auth/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/_crm/colaboradores/': {
       id: '/_app/_crm/colaboradores/'
@@ -731,6 +771,8 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  AuthEscolherEmpresaRoute: AuthEscolherEmpresaRoute,
+  AuthLoginRoute: AuthLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

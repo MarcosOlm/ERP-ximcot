@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import {
   CreateOrderDataTable,
   type CreateOrderItem,
-} from "#/features/order/components/create-order-data-table";
+} from "#/features/order-module/order/components/create-order-data-table";
 
 const order = {
   id: "order-10",

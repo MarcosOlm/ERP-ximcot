@@ -2,7 +2,7 @@ import { FunnelIcon, PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { DepositDataTable } from "#/features/deposits/components/deposit-data-table";
+import { DepositDataTable } from "#/features/invoice-module/deposit/components/deposit-data-table";
 
 export const Route = createFileRoute("/_app/_stock/depositos/")({
 	component: RouteComponent,

@@ -13,9 +13,9 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { useCreateProductType } from "#/features/product-type/product-type-hook";
-import { createProductTypeRequestSchema } from "#/features/product-type/product-type-schema";
-import type { CreateProductTypeRequestInputDto } from "#/features/product-type/product-type-type";
+import { useCreateProductType } from "#/features/product-module/product-type/product-type-hook";
+import { productTypeCreateSchema as createProductTypeRequestSchema } from "#/features/product-module/product-type/product-type-schema";
+import type { ProductTypeCreateForm as CreateProductTypeRequestInputDto } from "#/features/product-module/product-type/product-type-type";
 
 export const Route = createFileRoute("/_app/_stock/tipo-produto/cadastrar")({
 	component: RouteComponent,
@@ -74,7 +74,6 @@ function RouteComponent() {
 											<Input
 												className="rounded"
 												id="type"
-												name="type"
 												placeholder="Mercadoria para revenda"
 												type="text"
 												aria-invalid={!!errors.type}

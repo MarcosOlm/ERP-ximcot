@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, UserRound } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { useSignIn } from "#/features/auth/auth-hook";
-import type { SignInRequestInputDto } from "#/features/auth/auth-type";
+import { useSignIn } from "#/features/auth-module/auth-hook";
+import type { SignInRequestInputDto } from "#/features/auth-module/auth-type";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInRequestSchema } from "#/features/auth/auth-schema";
+import { signInRequestSchema } from "#/features/auth-module/auth-schema";
 import { useNavigate } from "@tanstack/react-router";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field";
 

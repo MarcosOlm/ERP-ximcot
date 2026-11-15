@@ -2,7 +2,7 @@ import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { FunnelIcon, PlusCircleIcon } from "@phosphor-icons/react/dist/ssr";
-import { OrderDataTable } from '#/features/order/components/order-data-table';
+import { OrderDataTable } from '#/features/order-module/order/components/order-data-table';
 
 export const Route = createFileRoute('/_app/_sales/orcamentos/')({
   component: RouteComponent,

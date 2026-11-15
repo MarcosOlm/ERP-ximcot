@@ -3,7 +3,7 @@ import { FunnelIcon } from "@phosphor-icons/react/dist/ssr";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { ProductDataTable } from "#/features/products/components/product-data-table";
+import { ProductDataTable } from "#/features/product-module/product/components/product-data-table";
 
 export const Route = createFileRoute("/_app/_stock/produtos/")({
   component: RouteComponent,

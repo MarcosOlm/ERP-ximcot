@@ -6,8 +6,8 @@ import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-import { productTypesOptions } from "#/features/product-type/product-type-hook";
-import type { ProductType } from "#/features/product-type/product-type-type";
+import { productTypesOptions } from "#/features/product-module/product-type/product-type-hook";
+import type { ProductType } from "#/features/product-module/product-type/product-type-type";
 
 const columnHelper = createColumnHelper<DataTableFeatures, ProductType>();
 

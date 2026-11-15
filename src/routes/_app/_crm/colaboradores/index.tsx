@@ -1,6 +1,6 @@
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { PartnersDataTable } from '#/features/clients/components/partner-data-table';
+import { PartnersDataTable } from '#/features/partner-module/partner/components/partner-data-table';
 import { FunnelIcon, PlusCircleIcon } from '@phosphor-icons/react/dist/ssr';
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
