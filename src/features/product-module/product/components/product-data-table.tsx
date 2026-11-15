@@ -1,66 +1,44 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "@tanstack/react-router";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-
-type Products = {
-	code: string;
-	description: string;
-	price: number;
-};
-
-const products: Products[] = [
-	{
-		code: "1010",
-		description: "MIC. DYLAN UDX-06",
-		price: 1200,
-	},
-	{
-		code: "2020",
-		description: "CX. YAMAHA DBR 15",
-		price: 4999,
-	},
-	{
-		code: "3030",
-		description: "MESA YAMAHA DM7",
-		price: 189999,
-	},
-	{
-		code: "4040",
-		description: "VIOLINO MARQUES CL500",
-		price: 1199,
-	},
-];
-
-const columnHelper = createColumnHelper<DataTableFeatures, Products>();
-
-const columns = columnHelper.columns([
-	columnHelper.accessor("code", {
-		header: "Código",
+import type { Product } from "../product-type";
+const helper = createColumnHelper<DataTableFeatures, Product>();
+const columns = helper.columns([
+	helper.accessor("code", { header: "Código" }),
+	helper.accessor("description", { header: "Descrição" }),
+	helper.accessor((row) => row.manufactor?.name ?? "—", {
+		id: "manufactor",
+		header: "Fabricante",
 	}),
-	columnHelper.accessor("description", {
-		header: "Descrição",
+	helper.accessor((row) => row.productType?.type ?? "—", {
+		id: "type",
+		header: "Tipo",
 	}),
-	columnHelper.accessor("price", {
-		header: "Preço",
+	helper.accessor("isEnable", {
+		header: "Ativo",
+		cell: (info) => (info.getValue() ? "Sim" : "Não"),
 	}),
 ]);
-
-export function ProductDataTable() {
+export function ProductDataTable({ items }: { items: Product[] }) {
+	const navigate = useNavigate();
 	return (
 		<DataTable
 			columns={columns}
-			data={products}
-			emptyMessage="No results."
-			getRowId={(product) => product.code}
-			renderContextMenu={(_item) => (
+			data={items}
+			getRowId={(item) => item.id}
+			renderContextMenu={(item) => (
 				<ContextMenuGroup>
-					<ContextMenuItem>Alterar produto</ContextMenuItem>
-					<ContextMenuItem>Visulisar estoque integrado</ContextMenuItem>
-					<ContextMenuItem>Histórico do produto</ContextMenuItem>
-					<ContextMenuItem>Calcular preço de venda</ContextMenuItem>
+					<ContextMenuItem
+						onClick={() =>
+							navigate({ to: "/produtos/$id", params: { id: item.id } })
+						}
+					>
+						Alterar produto
+					</ContextMenuItem>
 				</ContextMenuGroup>
 			)}
 		/>

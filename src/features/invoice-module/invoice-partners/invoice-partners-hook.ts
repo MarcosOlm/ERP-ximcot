@@ -1,6 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-
 import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
+
+import { companyTokenStore } from "#/stores/company-token.store";
+import {
+	listInvoicePartners,
 	createInvoicePartners,
 	updateInvoicePartners,
 } from "./invoice-partners-service";
@@ -32,3 +38,12 @@ export function useUpdateInvoicePartners() {
 		},
 	});
 }
+export const invoicePartnersOptions = () =>
+	queryOptions({
+		queryKey: [
+			"invoice-module",
+			"invoice-partners",
+			companyTokenStore.getState().token,
+		],
+		queryFn: listInvoicePartners,
+	});

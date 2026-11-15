@@ -11,6 +11,7 @@ export type PaymentCreateRequest = {
 	bankAccountForeignId: string;
 	cashierSessionForeignId: string | null;
 	invoiceForeignId: string;
+	branchForeignId: string;
 	userForeignId: string;
 };
 export type PaymentUpdateRequest = {
@@ -20,6 +21,7 @@ export type PaymentUpdateRequest = {
 	bankAccountForeignId: string;
 	cashierSessionForeignId: string | null;
 	invoiceForeignId: string;
+	branchForeignId: string;
 	userForeignId: string;
 };
 export type PaymentResponse = {

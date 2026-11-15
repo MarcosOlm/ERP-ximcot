@@ -1,0 +1,166 @@
+import { useState, type FormEvent } from "react";
+import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
+import { Input } from "#/components/ui/input";
+import {
+	useCreateInvoiceItem,
+	useUpdateInvoiceItem,
+} from "../../invoice-item/invoice-item-hook";
+import { invoiceItemCreateSchema } from "../../invoice-item/invoice-item-schema";
+import type { InvoiceItemCreateForm } from "../../invoice-item/invoice-item-type";
+import type { Invoice } from "../invoice-type";
+import { CreateInvoicesDataTable } from "./create-invoice-data-table";
+
+type Props = {
+	invoice: Invoice;
+	products: { id: string; code: string; description: string }[];
+	deposits: { id: string; name: string }[];
+	onSaved: () => Promise<void>;
+};
+export function InvoiceItemForm({
+	invoice,
+	products,
+	deposits,
+	onSaved,
+}: Props) {
+	const [values, setValues] = useState<InvoiceItemCreateForm>({
+		invoiceForeignId: invoice.id,
+		productForeignId: "",
+		depositForeignId: "",
+		quantity: 1,
+		unitPrice: 0,
+		icms: 0,
+		ipi: 0,
+	});
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const [error, setError] = useState("");
+	const create = useCreateInvoiceItem();
+	const update = useUpdateInvoiceItem();
+	const change = (key: keyof InvoiceItemCreateForm, value: string | number) =>
+		setValues((current) => ({ ...current, [key]: value }));
+	async function submit(event: FormEvent) {
+		event.preventDefault();
+		const parsed = invoiceItemCreateSchema.safeParse({
+			...values,
+			invoiceForeignId: invoice.id,
+		});
+		if (!parsed.success) {
+			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
+			return;
+		}
+		try {
+			if (editingId)
+				await update.mutateAsync({
+					input: parsed.data,
+					identity: { id: editingId },
+				});
+			else await create.mutateAsync(parsed.data);
+			setEditingId(null);
+			setValues({
+				invoiceForeignId: invoice.id,
+				productForeignId: "",
+				depositForeignId: "",
+				quantity: 1,
+				unitPrice: 0,
+				icms: 0,
+				ipi: 0,
+			});
+			setError("");
+			await onSaved();
+		} catch {
+			setError("Não foi possível salvar o item.");
+		}
+	}
+	return (
+		<Card className="m-0 rounded">
+			<CardContent className="grid gap-lg">
+				<form onSubmit={submit} className="grid gap-md sm:grid-cols-3">
+					<h2 className="sm:col-span-3 text-lg font-medium">
+						Itens do lançamento
+					</h2>
+					<label className="grid gap-1">
+						Produto
+						<select
+							className="border-input bg-background h-9 rounded border px-3"
+							required
+							value={values.productForeignId}
+							onChange={(e) => change("productForeignId", e.target.value)}
+						>
+							<option value="">Selecione</option>
+							{products.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.code} — {item.description}
+								</option>
+							))}
+						</select>
+					</label>
+					<label className="grid gap-1">
+						Depósito
+						<select
+							className="border-input bg-background h-9 rounded border px-3"
+							required
+							value={values.depositForeignId}
+							onChange={(e) => change("depositForeignId", e.target.value)}
+						>
+							<option value="">Selecione</option>
+							{deposits.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name}
+								</option>
+							))}
+						</select>
+					</label>
+					{(
+						[
+							["quantity", "Quantidade"],
+							["unitPrice", "Preço unitário"],
+							["icms", "ICMS"],
+							["ipi", "IPI"],
+						] as const
+					).map(([key, label]) => (
+						<label key={key} htmlFor={`item-${key}`} className="grid gap-1">
+							{label}
+							<Input
+								id={`item-${key}`}
+								type="number"
+								step="0.01"
+								min="0"
+								required
+								value={values[key]}
+								onChange={(e) => change(key, Number(e.target.value))}
+							/>
+						</label>
+					))}
+					{error && (
+						<p role="alert" className="text-destructive sm:col-span-3">
+							{error}
+						</p>
+					)}
+					<div className="sm:col-span-3">
+						<Button
+							type="submit"
+							disabled={create.isPending || update.isPending}
+						>
+							{editingId ? "Salvar item" : "Adicionar item"}
+						</Button>
+					</div>
+				</form>
+				<CreateInvoicesDataTable
+					items={invoice.invoiceItems}
+					onEdit={(item) => {
+						setEditingId(item.id);
+						setValues({
+							invoiceForeignId: invoice.id,
+							productForeignId: item.product.id,
+							depositForeignId: item.deposit.id,
+							quantity: item.quantity,
+							unitPrice: item.unitPrice,
+							icms: item.icms,
+							ipi: item.ipi,
+						});
+					}}
+				/>
+			</CardContent>
+		</Card>
+	);
+}

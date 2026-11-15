@@ -1,83 +1,60 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "@tanstack/react-router";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-
-type Invoice = {
-	invoiceNumber: string;
-	operation: string;
-	client: string | null;
-	manufactor: string | null;
-	transporter: string | null;
-};
-
-const invoice: Invoice[] = [
-	{
-		invoiceNumber: "100",
-		operation: "Vendas",
-		client: "Bruno vergara",
-		manufactor: null,
-		transporter: "Correios",
-	},
-	{
-		invoiceNumber: "101",
-		operation: "Transf. entre filiais",
-		client: "Filial 02",
-		manufactor: null,
-		transporter: "Latam",
-	},
-	{
-		invoiceNumber: "102",
-		operation: "Compra de mercadoria",
-		client: null,
-		manufactor: "YAMAHA",
-		transporter: "Total via conect",
-	},
-	{
-		invoiceNumber: "103",
-		operation: "Transf. entre depósitos",
-		client: null,
-		manufactor: null,
-		transporter: null,
-	},
-];
-
-const columnHelper = createColumnHelper<DataTableFeatures, Invoice>();
-
-const columns = columnHelper.columns([
-	columnHelper.accessor("invoiceNumber", {
-		header: "Número",
-	}),
-	columnHelper.accessor("operation", {
+import type { Invoice } from "../invoice-type";
+const helper = createColumnHelper<DataTableFeatures, Invoice>();
+const columns = helper.columns([
+	helper.accessor("invoiceNumber", { header: "Número" }),
+	helper.accessor((row) => row.operation?.name ?? "—", {
+		id: "operation",
 		header: "Operação",
 	}),
-	columnHelper.accessor("client", {
-		header: "Cliente",
-		cell: (info) => info.getValue() ?? "N/A",
+	helper.accessor(
+		(row) => row.order?.client?.name ?? row.manufactor?.name ?? "—",
+		{ id: "partner", header: "Cliente/Fornecedor" },
+	),
+	helper.accessor((row) => row.transporter?.name ?? "—", {
+		id: "transporter",
+		header: "Transportadora",
 	}),
-	columnHelper.accessor("manufactor", {
-		header: "Fabricante",
-		cell: (info) => info.getValue() ?? "N/A",
-	}),
-	columnHelper.accessor("transporter", {
-		header: "Transportador",
-		cell: (info) => info.getValue() ?? "N/A",
+	helper.accessor((row) => row.invoiceItems?.length ?? 0, {
+		id: "items",
+		header: "Itens",
 	}),
 ]);
-
-export function InvoicesDataTable() {
+export function InvoicesDataTable({ invoices }: { invoices: Invoice[] }) {
+	const navigate = useNavigate();
 	return (
 		<DataTable
 			columns={columns}
-			data={invoice}
-			emptyMessage="No results."
-			getRowId={(invoiceItem) => invoiceItem.invoiceNumber}
-			renderContextMenu={(_item) => (
+			data={invoices}
+			getRowId={(item) => item.id}
+			renderContextMenu={(item) => (
 				<ContextMenuGroup>
-					<ContextMenuItem>Alterar lançamento</ContextMenuItem>
-					<ContextMenuItem>Visulisar pedido</ContextMenuItem>
+					<ContextMenuItem
+						onClick={() =>
+							navigate({ to: "/lancamentos/$id", params: { id: item.id } })
+						}
+					>
+						Alterar lançamento
+					</ContextMenuItem>
+					{item.invoiceItems?.map((line) => (
+						<ContextMenuItem
+							key={line.id}
+							onClick={() =>
+								navigate({
+									to: "/produtos/$id",
+									params: { id: line.product.id },
+								})
+							}
+						>
+							Ver produto {line.product.code}
+						</ContextMenuItem>
+					))}
 				</ContextMenuGroup>
 			)}
 		/>

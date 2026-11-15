@@ -11,6 +11,7 @@ export type InvoiceCreateRequest = {
 	operationForeignId: string;
 	partnerForeignId: string;
 	transporterForeignId: string;
+	branchForeignId: string;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;
 };
@@ -21,11 +22,13 @@ export type InvoiceUpdateRequest = {
 	operationForeignId: string;
 	partnerForeignId: string;
 	transporterForeignId: string;
+	branchForeignId: string;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;
 };
 export type InvoiceResponse = {
 	id: string;
+	branchForeignId?: string;
 	invoiceNumber: number;
 	freight_type: string;
 	operation: {
@@ -144,6 +147,7 @@ export type Invoice = InvoiceResponse & {
 	operationForeignId: string;
 	partnerForeignId: string;
 	transporterForeignId: string;
+	branchForeignId: string;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;
 };

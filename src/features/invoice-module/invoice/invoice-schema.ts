@@ -5,6 +5,7 @@ export const invoiceCreateSchema = z.object({
 	operationForeignId: z.string().min(1, "Campo obrigatório"),
 	partnerForeignId: z.string().min(1, "Campo obrigatório"),
 	transporterForeignId: z.string().min(1, "Campo obrigatório"),
+	branchForeignId: z.string().min(1, "Campo obrigatório"),
 	orderForeignId: z.string().nullable(),
 	paymentForeignId: z.string().nullable(),
 });
@@ -14,6 +15,7 @@ export const invoiceUpdateSchema = z.object({
 	operationForeignId: z.string().min(1, "Campo obrigatório"),
 	partnerForeignId: z.string().min(1, "Campo obrigatório"),
 	transporterForeignId: z.string().min(1, "Campo obrigatório"),
+	branchForeignId: z.string().min(1, "Campo obrigatório"),
 	orderForeignId: z.string().nullable(),
 	paymentForeignId: z.string().nullable(),
 });

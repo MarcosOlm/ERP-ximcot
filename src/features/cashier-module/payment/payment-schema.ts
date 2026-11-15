@@ -5,6 +5,7 @@ export const paymentCreateSchema = z.object({
 	bankAccountForeignId: z.string().min(1, "Campo obrigatório"),
 	cashierSessionForeignId: z.string().nullable(),
 	invoiceForeignId: z.string().min(1, "Campo obrigatório"),
+	branchForeignId: z.string().min(1, "Campo obrigatório"),
 	userForeignId: z.string().min(1, "Campo obrigatório"),
 });
 export const paymentUpdateSchema = z.object({
@@ -13,5 +14,6 @@ export const paymentUpdateSchema = z.object({
 	bankAccountForeignId: z.string().min(1, "Campo obrigatório"),
 	cashierSessionForeignId: z.string().nullable(),
 	invoiceForeignId: z.string().min(1, "Campo obrigatório"),
+	branchForeignId: z.string().min(1, "Campo obrigatório"),
 	userForeignId: z.string().min(1, "Campo obrigatório"),
 });

@@ -1,43 +1,14 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "@tanstack/react-router";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
-import {
-	ContextMenuGroup,
-	ContextMenuItem,
-} from "#/components/ui/context-menu";
-
-type Operation = {
-	id: string;
-	name: string;
-};
-
-const operations: Operation[] = [
-	{ id: "operacao-1", name: "Venda" },
-	{ id: "operacao-2", name: "Devolução de venda" },
-	{ id: "operacao-3", name: "Transferência entre depósitos" },
-	{ id: "operacao-4", name: "Entrada de compra" },
-];
-
-const columnHelper = createColumnHelper<DataTableFeatures, Operation>();
-
-const columns = columnHelper.columns([
-	columnHelper.accessor("name", {
-		header: "Nome",
-	}),
+import { ContextMenuGroup, ContextMenuItem } from "#/components/ui/context-menu";
+import type { Operation } from "../operation-type";
+const helper = createColumnHelper<DataTableFeatures, Operation>();
+const columns = helper.columns([
+  helper.accessor("name", { header: "Nome", cell: info => info.getValue() ?? "—" }),
+  helper.accessor("isInput", { header: "Entrada", cell: info => info.getValue() ? "Sim" : "Não" }),
 ]);
-
-export function OperationDataTable() {
-	return (
-		<DataTable
-			columns={columns}
-			data={operations}
-			emptyMessage="Nenhum resultado encontrado."
-			getRowId={(operation) => operation.id}
-			renderContextMenu={(_item) => (
-				<ContextMenuGroup>
-					<ContextMenuItem>Alterar operação</ContextMenuItem>
-					<ContextMenuItem>Visualizar movimentações</ContextMenuItem>
-				</ContextMenuGroup>
-			)}
-		/>
-	);
+export function OperationDataTable({ items }: { items: Operation[] }) {
+  const navigate = useNavigate();
+  return <DataTable columns={columns} data={items} getRowId={item => item.id} renderContextMenu={item => <ContextMenuGroup><ContextMenuItem onClick={() => navigate({ to: "/operacoes/$id", params: { id: item.id } })}>Alterar operação</ContextMenuItem></ContextMenuGroup>} />;
 }

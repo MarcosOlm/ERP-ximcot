@@ -29,3 +29,9 @@ export async function updateInvoicePartners(
 	);
 	return invoicePartnersResponseMapper(data);
 }
+export async function listInvoicePartners() {
+	const { data } = await api.get<{
+		invoicePartners: InvoicePartnersResponse[];
+	}>("/invoice-partners");
+	return data.invoicePartners.map(invoicePartnersResponseMapper);
+}

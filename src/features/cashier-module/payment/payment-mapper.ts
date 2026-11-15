@@ -14,6 +14,7 @@ export const paymentCreateMapper = (
 	bankAccountForeignId: input.bankAccountForeignId,
 	cashierSessionForeignId: input.cashierSessionForeignId || null,
 	invoiceForeignId: input.invoiceForeignId,
+	branchForeignId: input.branchForeignId,
 	userForeignId: input.userForeignId,
 });
 export const paymentUpdateMapper = (
@@ -26,6 +27,7 @@ export const paymentUpdateMapper = (
 	bankAccountForeignId: input.bankAccountForeignId,
 	cashierSessionForeignId: input.cashierSessionForeignId || null,
 	invoiceForeignId: input.invoiceForeignId,
+	branchForeignId: input.branchForeignId,
 	userForeignId: input.userForeignId,
 });
 export const paymentResponseMapper = (input: PaymentResponse): Payment => ({

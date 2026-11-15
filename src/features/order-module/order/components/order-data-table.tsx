@@ -1,49 +1,56 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "@tanstack/react-router";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-
-type Order = {
-	id: string;
-	orderNumber: number;
-	seller: string;
-	client: string;
-};
-
-const orders: Order[] = [
-	{ id: "order-1", orderNumber: 10, seller: "Marcos", client: "José Duarte" },
-	{ id: "order-2", orderNumber: 11, seller: "João", client: "Eduarda Gomes" },
-	{ id: "order-3", orderNumber: 12, seller: "Wesley", client: "Vinícius" },
-	{ id: "order-4", orderNumber: 14, seller: "Kleber", client: "João Paulo" },
-];
-
-const columnHelper = createColumnHelper<DataTableFeatures, Order>();
-
-const columns = columnHelper.columns([
-	columnHelper.accessor("orderNumber", {
-		header: "Número do orçamento",
-	}),
-	columnHelper.accessor("seller", {
+import type { Order } from "../order-type";
+const helper = createColumnHelper<DataTableFeatures, Order>();
+const columns = helper.columns([
+	helper.accessor("orderNumber", { header: "Número" }),
+	helper.accessor((row) => row.seller?.name ?? "—", {
+		id: "seller",
 		header: "Vendedor",
 	}),
-	columnHelper.accessor("client", {
+	helper.accessor((row) => row.client?.name ?? "—", {
+		id: "client",
 		header: "Cliente",
 	}),
+	helper.accessor((row) => row.orderItems.length, {
+		id: "items",
+		header: "Itens",
+	}),
 ]);
-
-export function OrderDataTable() {
+export function OrderDataTable({ items }: { items: Order[] }) {
+	const navigate = useNavigate();
 	return (
 		<DataTable
 			columns={columns}
-			data={orders}
-			emptyMessage="Nenhum resultado encontrado."
-			getRowId={(order) => order.id}
-			renderContextMenu={(_item) => (
+			data={items}
+			getRowId={(item) => item.id}
+			renderContextMenu={(item) => (
 				<ContextMenuGroup>
-					<ContextMenuItem>Alterar orçamento</ContextMenuItem>
-					<ContextMenuItem>Copiar orçamento</ContextMenuItem>
+					<ContextMenuItem
+						onClick={() =>
+							navigate({ to: "/orcamentos/$id", params: { id: item.id } })
+						}
+					>
+						Alterar orçamento
+					</ContextMenuItem>
+					{item.orderItems.map((line) => (
+						<ContextMenuItem
+							key={line.id}
+							onClick={() =>
+								navigate({
+									to: "/produtos/$id",
+									params: { id: line.product.id },
+								})
+							}
+						>
+							Ver produto {line.product.code}
+						</ContextMenuItem>
+					))}
 				</ContextMenuGroup>
 			)}
 		/>

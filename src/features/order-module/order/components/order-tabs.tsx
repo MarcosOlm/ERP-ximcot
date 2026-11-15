@@ -1,0 +1,101 @@
+import { useCallback, useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { getOrder } from "../order-service";
+import type { Order } from "../order-type";
+import { OrderForm } from "./order-form";
+import { OrderItemForm } from "./order-item-form";
+type Data = {
+	sellers: { id: string; name: string }[];
+	clients: { id: string; name: string }[];
+	operations: { id: string; name: string }[];
+	branches: { id: string; name: string }[];
+	products: { id: string; code: string; description: string }[];
+};
+export function OrderTabs({
+	initialOrder,
+	data,
+}: {
+	initialOrder?: Order;
+	data: Data;
+}) {
+	const [order, setOrder] = useState(initialOrder);
+	const [active, setActive] = useState("general");
+	const [waiting, setWaiting] = useState(false);
+	const [submitOrder, setSubmitOrder] = useState<(() => Promise<void>) | null>(
+		null,
+	);
+	const registerSubmit = useCallback(
+		(submit: (() => Promise<void>) | null) =>
+			setSubmitOrder(submit ? () => submit : null),
+		[],
+	);
+	async function changeTab(next: string) {
+		if (next === "general") {
+			setWaiting(false);
+			setActive(next);
+			return;
+		}
+		if (order) {
+			setActive(next);
+			return;
+		}
+		if (!submitOrder || waiting) return;
+		setWaiting(true);
+		try {
+			await submitOrder();
+		} catch {
+			setWaiting(false);
+		}
+	}
+	async function refresh() {
+		if (order)
+			setOrder({
+				...(await getOrder(order.id)),
+				branchForeignId: order.branchForeignId,
+			});
+	}
+	return (
+		<Tabs value={active} onValueChange={(value) => void changeTab(value)}>
+			<TabsList variant="line" className="w-full justify-start">
+				<TabsTrigger value="general">Dados gerais</TabsTrigger>
+				<TabsTrigger
+					value="items"
+					className={
+						waiting
+							? "after:opacity-100 after:animate-[invoice-loading_1s_ease-in-out_infinite] after:bg-primary"
+							: ""
+					}
+				>
+					Itens
+				</TabsTrigger>
+			</TabsList>
+			<TabsContent value="general">
+				<OrderForm
+					order={order}
+					sellers={data.sellers}
+					clients={data.clients}
+					operations={data.operations}
+					branches={data.branches}
+					registerSubmit={registerSubmit}
+					onFailed={() => setWaiting(false)}
+					onSaved={(saved) => {
+						setOrder(saved);
+						if (waiting) {
+							setActive("items");
+							setWaiting(false);
+						}
+					}}
+				/>
+			</TabsContent>
+			<TabsContent value="items">
+				{order && (
+					<OrderItemForm
+						order={order}
+						products={data.products}
+						onSaved={refresh}
+					/>
+				)}
+			</TabsContent>
+		</Tabs>
+	);
+}

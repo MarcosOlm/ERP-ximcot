@@ -1,72 +1,40 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "@tanstack/react-router";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-
-type Partner = {
-	name: string;
-	document: string;
-	city: string;
-	type: string[];
-};
-
-const partner: Partner[] = [
-	{
-		name: "Bagre Guimarães",
-		document: "778.889.991-00",
-		city: "Belo horizonte",
-		type: ["cliente"],
-	},
-	{
-		name: "Neymar JR",
-		document: "123.654.789-10",
-		city: "Santos",
-		type: ["cliente", "fornecedor"],
-	},
-	{
-		name: "Vini gentileza",
-		document: "007.887.998-07",
-		city: "Rio de Janeiro",
-		type: ["vendedor"],
-	},
-	{
-		name: "Mini Leo Pessi",
-		document: "999.999.999-99",
-		city: "Bueno Ares",
-		type: ["cliente", "transportador"],
-	},
-];
-
-const columnHelper = createColumnHelper<DataTableFeatures, Partner>();
-
-const columns = columnHelper.columns([
-	columnHelper.accessor("name", {
-		header: "Nome",
-	}),
-	columnHelper.accessor("document", {
-		header: "CFP/CNPJ",
-	}),
-	columnHelper.accessor("city", {
-		header: "Cidade",
-	}),
-	columnHelper.accessor("type", {
-		header: "Tipo",
+import type { Partner } from "../partner-type";
+const helper = createColumnHelper<DataTableFeatures, Partner>();
+const columns = helper.columns([
+	helper.accessor("name", { header: "Nome" }),
+	helper.accessor("document", { header: "Documento" }),
+	helper.accessor(
+		(row) => row.partnerItems.map((item) => item.partnerType.name).join(", "),
+		{ id: "types", header: "Tipos" },
+	),
+	helper.accessor("isEnable", {
+		header: "Ativo",
+		cell: (info) => (info.getValue() ? "Sim" : "Não"),
 	}),
 ]);
-
-export function PartnersDataTable() {
+export function PartnersDataTable({ items }: { items: Partner[] }) {
+	const navigate = useNavigate();
 	return (
 		<DataTable
 			columns={columns}
-			data={partner}
-			emptyMessage="No results."
-			getRowId={(partnerItem) => partnerItem.document}
-			renderContextMenu={(_item) => (
+			data={items}
+			getRowId={(item) => item.id}
+			renderContextMenu={(item) => (
 				<ContextMenuGroup>
-					<ContextMenuItem>Alterar cliente</ContextMenuItem>
-					<ContextMenuItem>Visulisar pedidos do cliente</ContextMenuItem>
+					<ContextMenuItem
+						onClick={() =>
+							navigate({ to: "/colaboradores/$id", params: { id: item.id } })
+						}
+					>
+						Alterar parceiro
+					</ContextMenuItem>
 				</ContextMenuGroup>
 			)}
 		/>
