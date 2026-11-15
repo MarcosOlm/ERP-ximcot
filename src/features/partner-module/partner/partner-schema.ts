@@ -1,0 +1,33 @@
+import { z } from "zod";
+export const partnerCreateSchema = z.object({
+	name: z.string().min(1, "Campo obrigatório"),
+	companyName: z.string().min(1, "Campo obrigatório"),
+	document: z.string().min(1, "Campo obrigatório"),
+	email: z.union([z.email("E-mail inválido"), z.literal("")]).nullable(),
+	telephone: z.string().nullable(),
+	cepCode: z.string().min(1, "Campo obrigatório"),
+	street: z.string().min(1, "Campo obrigatório"),
+	homeNumber: z.string().min(1, "Campo obrigatório"),
+	state: z.string().min(1, "Campo obrigatório"),
+	city: z.string().min(1, "Campo obrigatório"),
+	neighborhood: z.string().min(1, "Campo obrigatório"),
+	addressComplementInfo: z.string().nullable(),
+	additionalAddressInfo: z.string().nullable(),
+	partnerTypeForeignId: z.array(z.string().min(1)),
+});
+export const partnerUpdateSchema = z.object({
+	name: z.string().min(1, "Campo obrigatório"),
+	companyName: z.string().min(1, "Campo obrigatório"),
+	document: z.string().min(1, "Campo obrigatório"),
+	email: z.union([z.email("E-mail inválido"), z.literal("")]).nullable(),
+	telephone: z.string().nullable(),
+	cepCode: z.string().min(1, "Campo obrigatório"),
+	street: z.string().min(1, "Campo obrigatório"),
+	homeNumber: z.string().min(1, "Campo obrigatório"),
+	state: z.string().min(1, "Campo obrigatório"),
+	city: z.string().min(1, "Campo obrigatório"),
+	neighborhood: z.string().min(1, "Campo obrigatório"),
+	addressComplementInfo: z.string().nullable(),
+	additionalAddressInfo: z.string().nullable(),
+	isEnable: z.boolean(),
+});
