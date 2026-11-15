@@ -396,3 +396,5 @@
     animation: none;
   }
 }
+
+@keyframes invoice-loading { 0% { transform: translateX(-75%) scaleX(.25); } 50% { transform: translateX(0) scaleX(.7); } 100% { transform: translateX(75%) scaleX(.25); } }
