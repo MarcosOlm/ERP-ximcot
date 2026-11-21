@@ -4,7 +4,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Building2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Button } from "#/components/ui/button";
-import { FieldError } from "#/components/ui/field";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { useSelectBranch } from "#/features/auth-module/auth-hook";
 import { selectBranchRequestSchema } from "#/features/auth-module/auth-schema";
 import type { SelectBranchRequestInputDto } from "#/features/auth-module/auth-type";
@@ -111,67 +119,82 @@ function RouteComponent() {
 							className="mt-xl grid gap-md"
 							onSubmit={handleSubmit(selectBranchSubmit)}
 						>
-							{branchesQuery.data.length > 0 ? (
-								<ul className="grid gap-sm" aria-label="Filiais disponíveis">
-									{branchesQuery.data.map((branch) => (
-										<li key={branch.id}>
-											<label
-												className={cn(
-													"group flex min-h-[4.75rem] cursor-pointer items-center gap-md rounded border border-border bg-card p-md outline-none transition-colors hover:border-primary/50 hover:bg-accent/45 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
-													branchId === branch.id &&
-														"border-primary bg-accent/45",
-												)}
-											>
-												<input
-													className="sr-only"
-													type="radio"
-													value={branch.id}
-													{...register("branchId")}
-												/>
-												<span className="flex size-xl shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-													<Building2
-														aria-hidden="true"
-														className="size-md"
-														strokeWidth={1.8}
-													/>
-												</span>
-												<span className="min-w-0 flex-1">
-													<span className="block truncate text-sm-body font-medium text-foreground">
-														{branch.name}
-													</span>
-													<span className="mt-0.5 block truncate text-xs text-muted-foreground">
-														Filial {branch.branchOrder}
-													</span>
-												</span>
-												<ArrowRight
-													aria-hidden="true"
-													className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-												/>
-											</label>
-										</li>
-									))}
-								</ul>
-							) : (
-								<p className="text-sm-body text-muted-foreground">
-									Nenhuma filial disponível.
-								</p>
-							)}
+							<FieldSet>
+								<FieldLegend>Filial</FieldLegend>
+								<FieldDescription>
+									Escolha a filial para acessar o sistema.
+								</FieldDescription>
+								<FieldGroup>
+									{branchesQuery.data.length > 0 ? (
+										<ul
+											className="grid gap-sm"
+											aria-label="Filiais disponíveis"
+										>
+											{branchesQuery.data.map((branch) => (
+												<li key={branch.id}>
+													<Field orientation="horizontal">
+														<FieldLabel
+															className={cn(
+																"group flex min-h-[4.75rem] cursor-pointer items-center gap-md rounded border border-border bg-card p-md outline-none transition-colors hover:border-primary/50 hover:bg-accent/45 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
+																branchId === branch.id &&
+																	"border-primary bg-accent/45",
+															)}
+														>
+															<input
+																className="sr-only"
+																type="radio"
+																value={branch.id}
+																{...register("branchId")}
+															/>
+															<span className="flex size-xl shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+																<Building2
+																	aria-hidden="true"
+																	className="size-md"
+																	strokeWidth={1.8}
+																/>
+															</span>
+															<span className="min-w-0 flex-1">
+																<span className="block truncate text-sm-body font-medium text-foreground">
+																	{branch.name}
+																</span>
+																<span className="mt-0.5 block truncate text-xs text-muted-foreground">
+																	Filial {branch.branchOrder}
+																</span>
+															</span>
+															<ArrowRight
+																aria-hidden="true"
+																className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+															/>
+														</FieldLabel>
+													</Field>
+												</li>
+											))}
+										</ul>
+									) : (
+										<p className="text-sm-body text-muted-foreground">
+											Nenhuma filial disponível.
+										</p>
+									)}
 
-							{errors.branchId && (
-								<FieldError>{errors.branchId.message}</FieldError>
-							)}
-							{errors.root && <FieldError>{errors.root.message}</FieldError>}
+									{errors.branchId && (
+										<FieldError>{errors.branchId.message}</FieldError>
+									)}
+									{errors.root && (
+										<FieldError>{errors.root.message}</FieldError>
+									)}
 
-							{branchesQuery.data.length > 0 && (
-								<Button
-									className="h-12 w-full rounded px-lg text-sm-body font-semibold"
-									disabled={selectBranch.isPending}
-									type="submit"
-								>
-									{selectBranch.isPending ? "Acessando..." : "Continuar"}
-									<ArrowRight aria-hidden="true" className="size-4" />
-								</Button>
-							)}
+									{branchesQuery.data.length > 0 && (
+										<Button
+											className="h-12 w-full rounded px-lg text-sm-body font-semibold"
+											disabled={selectBranch.isPending}
+											type="submit"
+										>
+											{selectBranch.isPending ? "Acessando..." : "Continuar"}
+											<ArrowRight aria-hidden="true" className="size-4" />
+										</Button>
+									)}
+								</FieldGroup>
+							</FieldSet>
 						</form>
 					)}
 				</section>

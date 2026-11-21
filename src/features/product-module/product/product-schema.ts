@@ -7,7 +7,6 @@ export const productCreateSchema = z.object({
 	observation: z.string().nullable(),
 	ncm: z.string().min(1, "Campo obrigatório"),
 	manufactorForeignId: z.string().min(1, "Campo obrigatório"),
-	taxForeignId: z.string().min(1, "Campo obrigatório"),
 	productTypeForeignId: z.string().min(1, "Campo obrigatório"),
 });
 export const productUpdateSchema = z.object({
@@ -19,6 +18,5 @@ export const productUpdateSchema = z.object({
 	ncm: z.string().min(1, "Campo obrigatório"),
 	isEnable: z.boolean(),
 	manufactorForeignId: z.string().min(1, "Campo obrigatório"),
-	taxForeignId: z.string().min(1, "Campo obrigatório"),
 	productTypeForeignId: z.string().min(1, "Campo obrigatório"),
 });

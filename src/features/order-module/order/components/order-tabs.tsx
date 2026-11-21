@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getOrder } from "../order-service";
 import type { Order } from "../order-type";
 import { OrderForm } from "./order-form";
 import { OrderItemForm } from "./order-item-form";
+
 type Data = {
 	sellers: { id: string; name: string }[];
 	clients: { id: string; name: string }[];
@@ -21,6 +22,7 @@ export function OrderTabs({
 	const [order, setOrder] = useState(initialOrder);
 	const [active, setActive] = useState("general");
 	const [waiting, setWaiting] = useState(false);
+	const pendingTab = useRef<string | null>(null);
 	const [submitOrder, setSubmitOrder] = useState<(() => Promise<void>) | null>(
 		null,
 	);
@@ -31,6 +33,7 @@ export function OrderTabs({
 	);
 	async function changeTab(next: string) {
 		if (next === "general") {
+			pendingTab.current = null;
 			setWaiting(false);
 			setActive(next);
 			return;
@@ -40,10 +43,12 @@ export function OrderTabs({
 			return;
 		}
 		if (!submitOrder || waiting) return;
+		pendingTab.current = next;
 		setWaiting(true);
 		try {
 			await submitOrder();
 		} catch {
+			pendingTab.current = null;
 			setWaiting(false);
 		}
 	}
@@ -77,11 +82,15 @@ export function OrderTabs({
 					operations={data.operations}
 					branches={data.branches}
 					registerSubmit={registerSubmit}
-					onFailed={() => setWaiting(false)}
+					onFailed={() => {
+						pendingTab.current = null;
+						setWaiting(false);
+					}}
 					onSaved={(saved) => {
 						setOrder(saved);
-						if (waiting) {
-							setActive("items");
+						if (pendingTab.current) {
+							setActive(pendingTab.current);
+							pendingTab.current = null;
 							setWaiting(false);
 						}
 					}}

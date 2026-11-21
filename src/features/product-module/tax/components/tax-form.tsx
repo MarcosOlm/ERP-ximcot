@@ -1,7 +1,16 @@
-import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { useCreateTax, useUpdateTax } from "../tax-hook";
 import { taxCreateSchema, taxUpdateSchema } from "../tax-schema";
@@ -52,82 +61,89 @@ export function TaxForm({ item }: { item?: Tax }) {
 		<Card className="m-0 rounded">
 			<CardContent>
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						{item ? "Alterar" : "Cadastrar"} tributação
-					</h2>
-					<label htmlFor="tax-aliquotaIcms" className="grid gap-1">
-						ICMS (%)
-						<Input
-							id="tax-aliquotaIcms"
-							type="number"
-							required
-							value={String(values.aliquotaIcms ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									aliquotaIcms: Number(e.target.value),
-								}))
-							}
-						/>
-					</label>
-					<label htmlFor="tax-aliquotaIpi" className="grid gap-1">
-						IPI (%)
-						<Input
-							id="tax-aliquotaIpi"
-							type="number"
-							required
-							value={String(values.aliquotaIpi ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									aliquotaIpi: Number(e.target.value),
-								}))
-							}
-						/>
-					</label>
-					<label htmlFor="tax-productOrigin" className="grid gap-1">
-						Origem
-						<Input
-							id="tax-productOrigin"
-							type="text"
-							required
-							value={String(values.productOrigin ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									productOrigin: e.target.value,
-								}))
-							}
-						/>
-					</label>
-					<label htmlFor="tax-taxConfiguration" className="grid gap-1">
-						Configuração
-						<Input
-							id="tax-taxConfiguration"
-							type="text"
-							required
-							value={String(values.taxConfiguration ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									taxConfiguration: e.target.value,
-								}))
-							}
-						/>
-					</label>
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							{create.isPending || update.isPending ? "Salvando..." : "Salvar"}
-						</Button>
-					</div>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>
+							{item ? "Alterar" : "Cadastrar"} tributação
+						</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="tax-aliquotaIcms">ICMS (%)</FieldLabel>
+								<Input
+									id="tax-aliquotaIcms"
+									type="number"
+									required
+									value={String(values.aliquotaIcms ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											aliquotaIcms: Number(e.target.value),
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="tax-aliquotaIpi">IPI (%)</FieldLabel>
+								<Input
+									id="tax-aliquotaIpi"
+									type="number"
+									required
+									value={String(values.aliquotaIpi ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											aliquotaIpi: Number(e.target.value),
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="tax-productOrigin">Origem</FieldLabel>
+								<Input
+									id="tax-productOrigin"
+									type="text"
+									required
+									value={String(values.productOrigin ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											productOrigin: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="tax-taxConfiguration">
+									Configuração
+								</FieldLabel>
+								<Input
+									id="tax-taxConfiguration"
+									type="text"
+									required
+									value={String(values.taxConfiguration ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											taxConfiguration: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									{create.isPending || update.isPending
+										? "Salvando..."
+										: "Salvar"}
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

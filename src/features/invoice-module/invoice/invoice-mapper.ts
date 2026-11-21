@@ -37,16 +37,21 @@ export const invoiceResponseMapper = (input: InvoiceResponse): Invoice => ({
 	invoiceNumber: input.invoiceNumber,
 	freight_type: input.freight_type,
 	operation: input.operation,
-	manufactor: input.manufactor,
+	emitter: input.emitter,
+	addressee: input.addressee,
 	transporter: input.transporter,
 	invoiceItems: input.invoiceItems,
 	order: input.order,
 	payment: input.payment,
 
 	operationForeignId: input.operation?.id,
-	partnerForeignId: input.manufactor?.id,
+	partnerForeignId: input.operation.isInput
+		? input.emitter.id
+		: input.addressee.id,
 	transporterForeignId: input.transporter?.id,
-	branchForeignId: input.branchForeignId ?? "",
+	branchForeignId: input.branchForeignId ?? (input.operation.isInput
+		? input.addressee.id
+		: input.emitter.id),
 	orderForeignId: input.order?.id ?? null,
 	paymentForeignId: input.payment?.id ?? null,
 });

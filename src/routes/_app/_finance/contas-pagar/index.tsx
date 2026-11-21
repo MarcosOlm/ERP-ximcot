@@ -36,7 +36,7 @@ function RouteComponent() {
 					/>
 					<InvoiceFinanceDataTable
 						items={items.filter((item) =>
-							`${item.invoiceNumber} ${item.manufactor?.name}`
+							`${item.invoiceNumber} ${item.emitter.name}`
 								.toLowerCase()
 								.includes(search.toLowerCase()),
 						)}

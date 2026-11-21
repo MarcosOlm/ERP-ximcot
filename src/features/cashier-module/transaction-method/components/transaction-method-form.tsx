@@ -1,8 +1,18 @@
-import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { Switch } from "#/components/ui/switch";
 import {
 	useCreateTransactionMethod,
 	useUpdateTransactionMethod,
@@ -62,60 +72,78 @@ export function TransactionMethodForm({ item }: { item?: TransactionMethod }) {
 		<Card className="m-0 rounded">
 			<CardContent>
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						{item ? "Alterar" : "Cadastrar"} tipo de movimentação
-					</h2>
-					<label htmlFor="transaction-method-name" className="grid gap-1">
-						Nome
-						<Input
-							id="transaction-method-name"
-							type="text"
-							required
-							value={String(values.name ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({ ...current, name: e.target.value }))
-							}
-						/>
-					</label>
-					<label className="flex items-center gap-sm">
-						<input
-							type="checkbox"
-							checked={Boolean(values.isIncome)}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									isIncome: e.target.checked,
-								}))
-							}
-						/>
-						Entrada
-					</label>
-					<label className="flex items-center gap-sm">
-						<input
-							type="checkbox"
-							checked={Boolean(values.isNegative)}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									isNegative: e.target.checked,
-								}))
-							}
-						/>
-						Valor negativo
-					</label>
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							{create.isPending || update.isPending ? "Salvando..." : "Salvar"}
-						</Button>
-					</div>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>
+							{item ? "Alterar" : "Cadastrar"} tipo de movimentação
+						</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="transaction-method-name">Nome</FieldLabel>
+								<Input
+									id="transaction-method-name"
+									type="text"
+									required
+									value={String(values.name ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											name: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							<Field
+								className="flex items-center gap-sm"
+								orientation="horizontal"
+							>
+								<Switch
+									id="transaction-method-form-switch-1"
+									checked={Boolean(values.isIncome)}
+									onCheckedChange={(checked) =>
+										setValues((current) => ({
+											...current,
+											isIncome: checked,
+										}))
+									}
+								/>
+								<FieldLabel htmlFor="transaction-method-form-switch-1">
+									Entrada
+								</FieldLabel>
+							</Field>
+							<Field
+								className="flex items-center gap-sm"
+								orientation="horizontal"
+							>
+								<Switch
+									id="transaction-method-form-switch-2"
+									checked={Boolean(values.isNegative)}
+									onCheckedChange={(checked) =>
+										setValues((current) => ({
+											...current,
+											isNegative: checked,
+										}))
+									}
+								/>
+								<FieldLabel htmlFor="transaction-method-form-switch-2">
+									Valor negativo
+								</FieldLabel>
+							</Field>
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									{create.isPending || update.isPending
+										? "Salvando..."
+										: "Salvar"}
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

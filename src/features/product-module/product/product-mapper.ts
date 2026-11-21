@@ -16,7 +16,6 @@ export const productCreateMapper = (
 	observation: input.observation || null,
 	ncm: input.ncm,
 	manufactorForeignId: input.manufactorForeignId,
-	taxForeignId: input.taxForeignId,
 	productTypeForeignId: input.productTypeForeignId,
 });
 export const productUpdateMapper = (
@@ -32,7 +31,6 @@ export const productUpdateMapper = (
 	ncm: input.ncm,
 	isEnable: input.isEnable,
 	manufactorForeignId: input.manufactorForeignId,
-	taxForeignId: input.taxForeignId,
 	productTypeForeignId: input.productTypeForeignId,
 });
 export const productResponseMapper = (input: ProductResponse): Product => ({
@@ -49,6 +47,6 @@ export const productResponseMapper = (input: ProductResponse): Product => ({
 	productType: input.productType,
 
 	manufactorForeignId: input.manufactor?.id,
-	taxForeignId: input.tax?.id,
+	taxForeignId: input.tax?.id ?? null,
 	productTypeForeignId: input.productType?.id,
 });

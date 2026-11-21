@@ -10,7 +10,7 @@ const helper = createColumnHelper<DataTableFeatures, Invoice>();
 const columns = helper.columns([
 	helper.accessor("invoiceNumber", { header: "Documento" }),
 	helper.accessor(
-		(row) => row.order?.client?.name ?? row.manufactor?.name ?? "—",
+		(row) => (row.operation.isInput ? row.emitter.name : row.addressee.name),
 		{ id: "partner", header: "Parceiro" },
 	),
 	helper.accessor(

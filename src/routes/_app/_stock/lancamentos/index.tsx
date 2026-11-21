@@ -15,7 +15,7 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const filtered = invoices.filter((item) =>
-		`${item.invoiceNumber} ${item.operation?.name} ${item.manufactor?.name} ${item.transporter?.name}`
+		`${item.invoiceNumber} ${item.operation?.name} ${item.emitter.name} ${item.addressee.name} ${item.transporter?.name}`
 			.toLowerCase()
 			.includes(search.toLowerCase()),
 	);

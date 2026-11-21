@@ -25,10 +25,9 @@ export async function updatePermission(
 	>,
 ) {
 	const mapped = permissionUpdateMapper(input, identity);
-	const { userForeignId, moduleForeignId, permissionMethodForeignId, ...body } =
-		mapped;
+	const { moduleForeignId, permissionMethodForeignId, ...body } = mapped;
 	const { data } = await api.put<PermissionResponse>(
-		`/permissions/${encodeURIComponent(userForeignId)}/${encodeURIComponent(moduleForeignId)}/${encodeURIComponent(permissionMethodForeignId)}`,
+		`/permissions/${encodeURIComponent(moduleForeignId)}/${encodeURIComponent(permissionMethodForeignId)}`,
 		body,
 	);
 	return permissionResponseMapper(data);

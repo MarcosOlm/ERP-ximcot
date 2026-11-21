@@ -1,8 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
-import { useCreatePermission, useUpdatePermission } from "../permission-hook";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import type { User } from "#/features/access-module/user/user-type";
+import { useCreatePermission, useUpdatePermission } from "../permission-hook";
 export function PermissionForm({
 	user,
 	modules,
@@ -56,50 +66,53 @@ export function PermissionForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-3">
-					<h2 className="sm:col-span-3 text-lg font-medium">Permissões</h2>
-					<label className="grid gap-1">
-						Módulo
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={moduleId}
-							onChange={(e) => setModuleId(e.target.value)}
-						>
-							<option value="">Selecione</option>
-							{modules.map((item) => (
-								<option key={item.id} value={item.id}>
-									{item.applicationModule}
-								</option>
-							))}
-						</select>
-					</label>
-					<label className="grid gap-1">
-						Método
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={methodId}
-							onChange={(e) => setMethodId(e.target.value)}
-						>
-							<option value="">Selecione</option>
-							{methods.map((item) => (
-								<option key={item.id} value={item.id}>
-									{item.method}
-								</option>
-							))}
-						</select>
-					</label>
-					<div className="self-end">
-						<Button type="submit" disabled={create.isPending}>
-							Adicionar
-						</Button>
-					</div>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Permissões</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="permission-form-1">Módulo</FieldLabel>
+								<SelectCombobox
+									id="permission-form-1"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={moduleId}
+									onChange={(e) => setModuleId(e.target.value)}
+								>
+									<option value="">Selecione</option>
+									{modules.map((item) => (
+										<option key={item.id} value={item.id}>
+											{item.applicationModule}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="permission-form-2">Método</FieldLabel>
+								<SelectCombobox
+									id="permission-form-2"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={methodId}
+									onChange={(e) => setMethodId(e.target.value)}
+								>
+									<option value="">Selecione</option>
+									{methods.map((item) => (
+										<option key={item.id} value={item.id}>
+											{item.method}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							<div className="self-end">
+								<Button type="submit" disabled={create.isPending}>
+									Adicionar
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
-				{error && (
-					<p role="alert" className="text-destructive">
-						{error}
-					</p>
-				)}
+				{error && <FieldError className="sm:col-span-2">{error}</FieldError>}
 				<ul className="grid gap-sm">
 					{user.permissions.map((item) => (
 						<li

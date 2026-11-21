@@ -13,10 +13,14 @@ const columns = helper.columns([
 		id: "operation",
 		header: "Operação",
 	}),
-	helper.accessor(
-		(row) => row.order?.client?.name ?? row.manufactor?.name ?? "—",
-		{ id: "partner", header: "Cliente/Fornecedor" },
-	),
+	helper.accessor((row) => row.emitter.name, {
+		id: "emitter",
+		header: "Emitente",
+	}),
+	helper.accessor((row) => row.addressee.name, {
+		id: "addressee",
+		header: "Destinatário",
+	}),
 	helper.accessor((row) => row.transporter?.name ?? "—", {
 		id: "transporter",
 		header: "Transportadora",

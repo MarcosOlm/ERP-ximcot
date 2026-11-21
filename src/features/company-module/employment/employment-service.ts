@@ -19,12 +19,12 @@ export async function createEmployment(input: EmploymentCreateForm) {
 }
 export async function updateEmployment(
 	input: EmploymentUpdateForm,
-	identity: Pick<EmploymentUpdateRequest, "userForeignId" | "companyForeignId">,
+	identity: Pick<EmploymentUpdateRequest, "userForeignId" | "branchForeignId">,
 ) {
 	const mapped = employmentUpdateMapper(input, identity);
-	const { userForeignId, companyForeignId, ...body } = mapped;
+	const { branchForeignId, ...body } = mapped;
 	const { data } = await api.put<EmploymentResponse>(
-		`/employments/${encodeURIComponent(userForeignId)}/${encodeURIComponent(companyForeignId)}`,
+		`/employments/${encodeURIComponent(branchForeignId)}`,
 		body,
 	);
 	return employmentResponseMapper(data);

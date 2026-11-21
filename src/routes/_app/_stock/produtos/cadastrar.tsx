@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductForm } from "#/features/product-module/product/components/product-form";
+import { ProductTabs } from "#/features/product-module/product/components/product-tabs";
 import { loadProductFormData } from "#/features/product-module/product/product-page-loader";
 export const Route = createFileRoute("/_app/_stock/produtos/cadastrar")({
 	loader: ({ context }) => loadProductFormData(context.queryClient),
@@ -13,7 +13,7 @@ function RouteComponent() {
 				<header className="mb-lg">
 					<h1 className="text-xl-display">Cadastrar produto</h1>
 				</header>
-				<ProductForm {...data} />
+				<ProductTabs data={data} />
 			</div>
 		</main>
 	);

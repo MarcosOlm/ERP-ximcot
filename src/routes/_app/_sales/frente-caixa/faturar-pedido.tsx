@@ -1,5 +1,7 @@
-import { z } from "zod";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
+import { Field, FieldLabel } from "#/components/ui/field";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import { InvoiceTabs } from "#/features/invoice-module/invoice/components/invoice-tabs";
 import { loadInvoiceFormData } from "#/features/invoice-module/invoice/invoice-page-loader";
 import {
@@ -33,9 +35,10 @@ function RouteComponent() {
 					<h1 className="text-xl-display">Faturar pedido</h1>
 				</header>
 				<section className="grid gap-lg">
-					<label className="grid gap-1">
-						Pedido
-						<select
+					<Field className="grid gap-1">
+						<FieldLabel htmlFor="billing-order">Pedido</FieldLabel>
+						<SelectCombobox
+							id="billing-order"
 							className="h-9 rounded border border-input bg-background px-3"
 							value={order?.id ?? ""}
 							onChange={(e) =>
@@ -55,8 +58,8 @@ function RouteComponent() {
 										#{item.orderNumber} — {item.client.name}
 									</option>
 								))}
-						</select>
-					</label>
+						</SelectCombobox>
+					</Field>
 					{order && (
 						<>
 							<section className="grid gap-xs">

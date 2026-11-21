@@ -59,9 +59,6 @@ const navigation: SidebarNavigationGroup[] = [
 					to: "/filiais",
 				},
 			},
-			{ link: "Tipos de parceiro", nav: { to: "/tipos-parceiro" } },
-			{ link: "Módulos", nav: { to: "/modulos" } },
-			{ link: "Métodos de permissão", nav: { to: "/metodos-permissao" } },
 			{
 				link: "Conta Bancaria",
 				nav: {
@@ -91,7 +88,6 @@ const navigation: SidebarNavigationGroup[] = [
 					to: "/tipo-produto",
 				},
 			},
-			{ link: "Tributações", nav: { to: "/tributacoes" } },
 			{
 				link: "Depósitos",
 				nav: {
@@ -110,7 +106,7 @@ const navigation: SidebarNavigationGroup[] = [
 		title: "Vendas",
 		items: [
 			{
-				link: "Orçamentos",
+				link: "Pedidos",
 				nav: {
 					to: "/orcamentos",
 				},
@@ -124,7 +120,13 @@ const navigation: SidebarNavigationGroup[] = [
 				nav: {
 					to: "/frente-caixa",
 				},
-			},
+      },
+      {
+        link: "Controle de caixa",
+        nav: {
+          to: "/frente-caixa/sessoes"
+        }
+			}
 		],
 	},
 	{

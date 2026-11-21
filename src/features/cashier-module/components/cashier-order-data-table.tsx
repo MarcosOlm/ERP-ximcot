@@ -1,11 +1,12 @@
-import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
 import type { Order } from "#/features/order-module/order/order-type";
+
 const helper = createColumnHelper<DataTableFeatures, Order>();
 const columns = helper.columns([
 	helper.accessor("orderNumber", { header: "Número" }),
@@ -60,7 +61,7 @@ export function CashierOrderDataTable({ items }: { items: Order[] }) {
 							navigate({ to: "/orcamentos/$id", params: { id: item.id } })
 						}
 					>
-						Ver orçamento
+						Ver pedido
 					</ContextMenuItem>
 				</ContextMenuGroup>
 			)}

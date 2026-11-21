@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getPartner } from "../partner-service";
 import type { Partner } from "../partner-type";
@@ -14,6 +14,7 @@ export function PartnerTabs({
 	const [partner, setPartner] = useState(initialPartner);
 	const [active, setActive] = useState("general");
 	const [waiting, setWaiting] = useState(false);
+	const pendingTab = useRef<string | null>(null);
 	const [submitPartner, setSubmitPartner] = useState<
 		(() => Promise<void>) | null
 	>(null);
@@ -24,6 +25,7 @@ export function PartnerTabs({
 	);
 	async function changeTab(next: string) {
 		if (next === "general") {
+			pendingTab.current = null;
 			setWaiting(false);
 			setActive(next);
 			return;
@@ -33,10 +35,12 @@ export function PartnerTabs({
 			return;
 		}
 		if (!submitPartner || waiting) return;
+		pendingTab.current = next;
 		setWaiting(true);
 		try {
 			await submitPartner();
 		} catch {
+			pendingTab.current = null;
 			setWaiting(false);
 		}
 	}
@@ -61,13 +65,16 @@ export function PartnerTabs({
 			<TabsContent value="general">
 				<PartnerForm
 					partner={partner}
-					types={types}
 					registerSubmit={registerSubmit}
-					onFailed={() => setWaiting(false)}
+					onFailed={() => {
+						pendingTab.current = null;
+						setWaiting(false);
+					}}
 					onSaved={(saved) => {
 						setPartner(saved);
-						if (waiting) {
-							setActive("types");
+						if (pendingTab.current) {
+							setActive(pendingTab.current);
+							pendingTab.current = null;
 							setWaiting(false);
 						}
 					}}

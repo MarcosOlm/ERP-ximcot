@@ -23,11 +23,7 @@ export async function updateUser(
 	identity: Pick<UserUpdateRequest, "id">,
 ) {
 	const mapped = userUpdateMapper(input, identity);
-	const { id, ...body } = mapped;
-	const { data } = await api.put<UserResponse>(
-		`/users/${encodeURIComponent(id)}`,
-		body,
-	);
+	const { data } = await api.put<UserResponse>("/users", mapped);
 	return userResponseMapper(data);
 }
 export async function listUsers() {

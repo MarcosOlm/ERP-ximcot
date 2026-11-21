@@ -7,6 +7,7 @@ import type {
 	TaxUpdateRequest,
 } from "./tax-type";
 export const taxCreateMapper = (input: TaxCreateForm): TaxCreateRequest => ({
+	productForeignId: input.productForeignId,
 	aliquotaIcms: input.aliquotaIcms,
 	aliquotaIpi: input.aliquotaIpi,
 	productOrigin: input.productOrigin,
@@ -23,6 +24,7 @@ export const taxUpdateMapper = (
 	taxConfiguration: input.taxConfiguration,
 });
 export const taxResponseMapper = (input: TaxResponse): Tax => ({
+	productForeignId: input.productForeignId,
 	id: input.id,
 	aliquotaIcms: input.aliquotaIcms,
 	aliquotaIpi: input.aliquotaIpi,

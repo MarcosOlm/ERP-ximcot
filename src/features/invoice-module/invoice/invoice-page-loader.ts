@@ -1,5 +1,4 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { invoicePartnersOptions } from "../invoice-partners/invoice-partners-hook";
 import { branchsOptions } from "#/features/company-module/branch/branch-hook";
 import { operationsOptions } from "../operation/operation-hook";
 import { partnersOptions } from "#/features/partner-module/partner/partner-hook";
@@ -20,7 +19,6 @@ export async function loadInvoiceFormData(queryClient: QueryClient) {
 		accounts,
 		users,
 		methods,
-		invoicePartners,
 	] = await Promise.all([
 		queryClient.ensureQueryData(branchsOptions()),
 		queryClient.ensureQueryData(operationsOptions()),
@@ -31,7 +29,6 @@ export async function loadInvoiceFormData(queryClient: QueryClient) {
 		queryClient.ensureQueryData(bankAccountsOptions()),
 		queryClient.ensureQueryData(usersOptions()),
 		queryClient.ensureQueryData(paymentMethodsOptions()),
-		queryClient.ensureQueryData(invoicePartnersOptions()),
 	]);
 	return {
 		branches,
@@ -43,6 +40,5 @@ export async function loadInvoiceFormData(queryClient: QueryClient) {
 		accounts,
 		users,
 		methods,
-		invoicePartners,
 	};
 }

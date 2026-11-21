@@ -1,7 +1,17 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import { useCreateCashierTransaction } from "../cashier-transaction-hook";
 import { cashierTransactionCreateSchema } from "../cashier-transaction-schema";
 import type { CashierTransaction } from "../cashier-transaction-type";
@@ -38,72 +48,76 @@ export function CashierTransactionForm({
 		<Card className="m-0 rounded">
 			<CardContent>
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-3">
-					<h2 className="sm:col-span-3 text-lg font-medium">
-						Nova movimentação
-					</h2>
-					<label htmlFor="transaction-date" className="grid gap-1">
-						Data
-						<Input
-							id="transaction-date"
-							type="date"
-							required
-							value={values.instant}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									instant: e.target.value,
-								}))
-							}
-						/>
-					</label>
-					<label htmlFor="transaction-value" className="grid gap-1">
-						Valor
-						<Input
-							id="transaction-value"
-							type="number"
-							min="0"
-							step="0.01"
-							required
-							value={values.value}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									value: Number(e.target.value),
-								}))
-							}
-						/>
-					</label>
-					<label className="grid gap-1">
-						Tipo
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={values.transactionMethodForeignId}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									transactionMethodForeignId: e.target.value,
-								}))
-							}
-						>
-							<option value="">Selecione</option>
-							{methods.map((method) => (
-								<option key={method.id} value={method.id}>
-									{method.name}
-								</option>
-							))}
-						</select>
-					</label>
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-3">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-3">
-						<Button type="submit" disabled={create.isPending}>
-							{create.isPending ? "Salvando..." : "Registrar movimentação"}
-						</Button>
-					</div>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Nova movimentação</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="transaction-date">Data</FieldLabel>
+								<Input
+									id="transaction-date"
+									type="date"
+									required
+									value={values.instant}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											instant: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="transaction-value">Valor</FieldLabel>
+								<Input
+									id="transaction-value"
+									type="number"
+									min="0"
+									step="0.01"
+									required
+									value={values.value}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											value: Number(e.target.value),
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="cashier-transaction-form-1">
+									Tipo
+								</FieldLabel>
+								<SelectCombobox
+									id="cashier-transaction-form-1"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={values.transactionMethodForeignId}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											transactionMethodForeignId: e.target.value,
+										}))
+									}
+								>
+									<option value="">Selecione</option>
+									{methods.map((method) => (
+										<option key={method.id} value={method.id}>
+											{method.name}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-3">
+								<Button type="submit" disabled={create.isPending}>
+									{create.isPending ? "Salvando..." : "Registrar movimentação"}
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

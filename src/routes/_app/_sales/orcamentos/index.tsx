@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { OrderDataTable } from "#/features/order-module/order/components/order-data-table";
@@ -16,13 +16,13 @@ function RouteComponent() {
 		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background">
 			<div className="mx-auto w-full px-lg pt-xl pb-xl sm:px-xl lg:px-[calc(var(--space-xl)*2)]">
 				<header className="mb-lg">
-					<h1 className="text-xl-display">Orçamentos</h1>
+					<h1 className="text-xl-display">Pedidos</h1>
 				</header>
 				<section className="grid gap-md">
 					<div className="flex gap-sm">
 						<Input
 							type="search"
-							aria-label="Pesquisar orçamentos"
+							aria-label="Pesquisar pedidos"
 							placeholder="Número, vendedor ou cliente"
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
@@ -31,7 +31,7 @@ function RouteComponent() {
 							type="button"
 							onClick={() => navigate({ to: "/orcamentos/cadastrar" })}
 						>
-							Cadastrar orçamento
+							Cadastrar pedido
 						</Button>
 					</div>
 					<OrderDataTable

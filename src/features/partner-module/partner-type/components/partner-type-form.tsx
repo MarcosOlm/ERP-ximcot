@@ -1,7 +1,16 @@
-import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import {
 	useCreatePartnerType,
@@ -58,34 +67,42 @@ export function PartnerTypeForm({ item }: { item?: PartnerType }) {
 		<Card className="m-0 rounded">
 			<CardContent>
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						{item ? "Alterar" : "Cadastrar"} tipo de parceiro
-					</h2>
-					<label htmlFor="partner-type-name" className="grid gap-1">
-						Nome
-						<Input
-							id="partner-type-name"
-							type="text"
-							required
-							value={String(values.name ?? "")}
-							onChange={(e) =>
-								setValues((current) => ({ ...current, name: e.target.value }))
-							}
-						/>
-					</label>
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							{create.isPending || update.isPending ? "Salvando..." : "Salvar"}
-						</Button>
-					</div>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>
+							{item ? "Alterar" : "Cadastrar"} tipo de parceiro
+						</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="partner-type-name">Nome</FieldLabel>
+								<Input
+									id="partner-type-name"
+									type="text"
+									required
+									value={String(values.name ?? "")}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											name: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									{create.isPending || update.isPending
+										? "Salvando..."
+										: "Salvar"}
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

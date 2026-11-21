@@ -10,20 +10,20 @@ export const employmentCreateMapper = (
 	input: EmploymentCreateForm,
 ): EmploymentCreateRequest => ({
 	userForeignId: input.userForeignId,
-	companyForeignId: input.companyForeignId,
+	branchForeignId: input.branchForeignId,
 });
 export const employmentUpdateMapper = (
 	input: EmploymentUpdateForm,
-	identity: Pick<EmploymentUpdateRequest, "userForeignId" | "companyForeignId">,
+	identity: Pick<EmploymentUpdateRequest, "userForeignId" | "branchForeignId">,
 ): EmploymentUpdateRequest => ({
 	userForeignId: identity.userForeignId,
-	companyForeignId: identity.companyForeignId,
+	branchForeignId: identity.branchForeignId,
 	isEnable: input.isEnable,
 });
 export const employmentResponseMapper = (
 	input: EmploymentResponse,
 ): Employment => ({
-	companyForeignId: input.companyForeignId,
+	branch: input.branch,
 	isEnable: input.isEnable,
-	id: input.companyForeignId,
+	id: input.branch.id,
 });

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductForm } from "#/features/product-module/product/components/product-form";
-import { loadProductFormData } from "#/features/product-module/product/product-page-loader";
+import { ProductTabs } from "#/features/product-module/product/components/product-tabs";
 import { productOptions } from "#/features/product-module/product/product-hook";
+import { loadProductFormData } from "#/features/product-module/product/product-page-loader";
 export const Route = createFileRoute("/_app/_stock/produtos/$id")({
 	loader: async ({ context, params }) => {
 		const [product, data] = await Promise.all([
@@ -20,7 +20,7 @@ function RouteComponent() {
 				<header className="mb-lg">
 					<h1 className="text-xl-display">Alterar produto</h1>
 				</header>
-				<ProductForm product={product} {...data} />
+				<ProductTabs key={product.id} initialProduct={product} data={data} />
 			</div>
 		</main>
 	);

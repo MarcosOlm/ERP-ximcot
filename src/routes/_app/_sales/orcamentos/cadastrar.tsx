@@ -11,7 +11,7 @@ function RouteComponent() {
 		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background">
 			<div className="mx-auto w-full px-lg pt-xl pb-xl sm:px-xl lg:px-[calc(var(--space-xl)*2)]">
 				<header className="mb-lg">
-					<h1 className="text-xl-display">Cadastrar orçamento</h1>
+					<h1 className="text-xl-display">Cadastrar pedido</h1>
 				</header>
 				<OrderTabs data={data} />
 			</div>

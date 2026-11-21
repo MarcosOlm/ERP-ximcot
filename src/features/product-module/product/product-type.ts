@@ -13,7 +13,6 @@ export type ProductCreateRequest = {
 	observation: string | null;
 	ncm: string;
 	manufactorForeignId: string;
-	taxForeignId: string;
 	productTypeForeignId: string;
 };
 export type ProductUpdateRequest = {
@@ -26,7 +25,6 @@ export type ProductUpdateRequest = {
 	ncm: string;
 	isEnable: boolean;
 	manufactorForeignId: string;
-	taxForeignId: string;
 	productTypeForeignId: string;
 };
 export type ProductResponse = {
@@ -52,7 +50,7 @@ export type ProductResponse = {
 		aliquotaIpi: number;
 		productOrigin: string;
 		taxConfiguration: string;
-	};
+	} | null;
 	productType: {
 		id: string;
 		type: string;
@@ -61,7 +59,7 @@ export type ProductResponse = {
 };
 export type Product = ProductResponse & {
 	manufactorForeignId: string;
-	taxForeignId: string;
+	taxForeignId: string | null;
 	productTypeForeignId: string;
 };
 export type ProductListResponse = {
@@ -88,7 +86,7 @@ export type ProductListResponse = {
 			aliquotaIpi: number;
 			productOrigin: string;
 			taxConfiguration: string;
-		};
+		} | null;
 		productType: {
 			id: string;
 			type: string;

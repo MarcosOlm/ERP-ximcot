@@ -7,15 +7,18 @@ export type EmploymentCreateForm = z.infer<typeof employmentCreateSchema>;
 export type EmploymentUpdateForm = z.infer<typeof employmentUpdateSchema>;
 export type EmploymentCreateRequest = {
 	userForeignId: string;
-	companyForeignId: string;
+	branchForeignId: string;
 };
 export type EmploymentUpdateRequest = {
 	userForeignId: string;
-	companyForeignId: string;
+	branchForeignId: string;
 	isEnable?: boolean;
 };
 export type EmploymentResponse = {
-	companyForeignId: string;
 	isEnable: boolean;
+	branch: {
+		id: string;
+		name: string;
+	};
 };
 export type Employment = EmploymentResponse & { id: string };

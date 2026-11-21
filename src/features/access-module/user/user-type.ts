@@ -36,10 +36,9 @@ export type UserResponse = {
 	}[];
 	employments: {
 		isEnable: boolean;
-		company: {
+		branch: {
 			id: string;
 			name: string;
-			root: string;
 		};
 	}[];
 };
@@ -64,10 +63,9 @@ export type UserListResponse = {
 		}[];
 		employments: {
 			isEnable: boolean;
-			company: {
+			branch: {
 				id: string;
 				name: string;
-				root: string;
 			};
 		}[];
 	}[];

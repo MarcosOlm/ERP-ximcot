@@ -1,6 +1,16 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import {
 	useCreatePartnerItem,
 	useUpdatePartnerItem,
@@ -46,31 +56,37 @@ export function PartnerTypeForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="flex items-end gap-md">
-					<label className="grid flex-1 gap-1">
-						Tipo
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={typeId}
-							onChange={(e) => setTypeId(e.target.value)}
-						>
-							<option value="">Selecione</option>
-							{types.map((type) => (
-								<option key={type.id} value={type.id}>
-									{type.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<Button type="submit" disabled={create.isPending || update.isPending}>
-						{editingId ? "Salvar tipo" : "Adicionar tipo"}
-					</Button>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Dados do formulário</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid flex-1 gap-1">
+								<FieldLabel htmlFor="partner-type-form-1">Tipo</FieldLabel>
+								<SelectCombobox
+									id="partner-type-form-1"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={typeId}
+									onChange={(e) => setTypeId(e.target.value)}
+								>
+									<option value="">Selecione</option>
+									{types.map((type) => (
+										<option key={type.id} value={type.id}>
+											{type.name}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							<Button
+								type="submit"
+								disabled={create.isPending || update.isPending}
+							>
+								{editingId ? "Salvar tipo" : "Adicionar tipo"}
+							</Button>
+						</FieldGroup>
+					</FieldSet>
 				</form>
-				{error && (
-					<p role="alert" className="text-destructive">
-						{error}
-					</p>
-				)}
+				{error && <FieldError className="sm:col-span-2">{error}</FieldError>}
 				<section>
 					<h2 className="font-medium">Tipos vinculados</h2>
 					<ul className="grid gap-sm">

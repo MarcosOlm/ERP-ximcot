@@ -1,7 +1,16 @@
-import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import {
 	useCreateCashierSession,
@@ -51,70 +60,73 @@ export function CashierSessionForm({ session }: { session?: CashierSession }) {
 		<Card className="m-0 rounded">
 			<CardContent>
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						{session ? "Alterar sessão" : "Abrir sessão"}
-					</h2>
-					<label htmlFor="session-money" className="grid gap-1">
-						Valor inicial
-						<Input
-							id="session-money"
-							type="number"
-							step="0.01"
-							min="0"
-							required
-							value={values.money}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									money: Number(e.target.value),
-								}))
-							}
-						/>
-					</label>
-					{session && (
-						<>
-							<label htmlFor="session-open" className="grid gap-1">
-								Abertura
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>
+							{session ? "Alterar sessão" : "Abrir sessão"}
+						</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="session-money">Valor inicial</FieldLabel>
 								<Input
-									id="session-open"
+									id="session-money"
+									type="number"
+									step="0.01"
+									min="0"
 									required
-									value={values.openInstant}
+									value={values.money}
 									onChange={(e) =>
 										setValues((current) => ({
 											...current,
-											openInstant: e.target.value,
+											money: Number(e.target.value),
 										}))
 									}
 								/>
-							</label>
-							<label htmlFor="session-close" className="grid gap-1">
-								Fechamento
-								<Input
-									id="session-close"
-									value={values.closeInstant ?? ""}
-									onChange={(e) =>
-										setValues((current) => ({
-											...current,
-											closeInstant: e.target.value || null,
-										}))
-									}
-								/>
-							</label>
-						</>
-					)}
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							Salvar sessão
-						</Button>
-					</div>
+							</Field>
+							{session && (
+								<>
+									<Field className="grid gap-1">
+										<FieldLabel htmlFor="session-open">Abertura</FieldLabel>
+										<Input
+											id="session-open"
+											required
+											value={values.openInstant}
+											onChange={(e) =>
+												setValues((current) => ({
+													...current,
+													openInstant: e.target.value,
+												}))
+											}
+										/>
+									</Field>
+									<Field className="grid gap-1">
+										<FieldLabel htmlFor="session-close">Fechamento</FieldLabel>
+										<Input
+											id="session-close"
+											value={values.closeInstant ?? ""}
+											onChange={(e) =>
+												setValues((current) => ({
+													...current,
+													closeInstant: e.target.value || null,
+												}))
+											}
+										/>
+									</Field>
+								</>
+							)}
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									Salvar sessão
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

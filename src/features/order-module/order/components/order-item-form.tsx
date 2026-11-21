@@ -1,7 +1,17 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import {
 	useCreateOrderItem,
 	useUpdateOrderItem,
@@ -65,72 +75,70 @@ export function OrderItemForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						Itens do orçamento
-					</h2>
-					<label className="grid gap-1">
-						Produto
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={values.productCode}
-							onChange={(e) =>
-								setValues((current) => ({
-									...current,
-									productCode: e.target.value,
-								}))
-							}
-						>
-							<option value="">Selecione</option>
-							{products.map((item) => (
-								<option key={item.id} value={item.code}>
-									{item.code} — {item.description}
-								</option>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Itens do pedido</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="order-item-form-1">Produto</FieldLabel>
+								<SelectCombobox
+									id="order-item-form-1"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={values.productCode}
+									onChange={(e) =>
+										setValues((current) => ({
+											...current,
+											productCode: e.target.value,
+										}))
+									}
+								>
+									<option value="">Selecione</option>
+									{products.map((item) => (
+										<option key={item.id} value={item.code}>
+											{item.code} — {item.description}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							{(
+								[
+									["sellingPrice", "Preço de venda"],
+									["discount", "Desconto"],
+									["quantity", "Quantidade"],
+								] as const
+							).map(([key, label]) => (
+								<Field key={key} className="grid gap-1">
+									<FieldLabel htmlFor={`order-item-${key}`}>{label}</FieldLabel>
+									<Input
+										id={`order-item-${key}`}
+										type="number"
+										step="0.01"
+										min="0"
+										required
+										value={values[key]}
+										onChange={(e) =>
+											setValues((current) => ({
+												...current,
+												[key]: Number(e.target.value),
+											}))
+										}
+									/>
+								</Field>
 							))}
-						</select>
-					</label>
-					{(
-						[
-							["sellingPrice", "Preço de venda"],
-							["discount", "Desconto"],
-							["quantity", "Quantidade"],
-						] as const
-					).map(([key, label]) => (
-						<label
-							key={key}
-							htmlFor={`order-item-${key}`}
-							className="grid gap-1"
-						>
-							{label}
-							<Input
-								id={`order-item-${key}`}
-								type="number"
-								step="0.01"
-								min="0"
-								required
-								value={values[key]}
-								onChange={(e) =>
-									setValues((current) => ({
-										...current,
-										[key]: Number(e.target.value),
-									}))
-								}
-							/>
-						</label>
-					))}
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							{editingId ? "Salvar item" : "Adicionar item"}
-						</Button>
-					</div>
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									{editingId ? "Salvar item" : "Adicionar item"}
+								</Button>
+							</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 				<CreateOrderDataTable
 					items={order.orderItems}

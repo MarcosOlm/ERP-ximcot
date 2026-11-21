@@ -11,6 +11,7 @@ export function useCreateEmployment() {
 		mutationFn: createEmployment,
 		onSuccess: () => {
 			void client.invalidateQueries({ queryKey: ["company-module"] });
+			void client.invalidateQueries({ queryKey: ["access-module"] });
 		},
 	});
 }
@@ -24,11 +25,12 @@ export function useUpdateEmployment() {
 			input: EmploymentUpdateForm;
 			identity: Pick<
 				EmploymentUpdateRequest,
-				"userForeignId" | "companyForeignId"
+				"userForeignId" | "branchForeignId"
 			>;
 		}) => updateEmployment(input, identity),
 		onSuccess: () => {
 			void client.invalidateQueries({ queryKey: ["company-module"] });
+			void client.invalidateQueries({ queryKey: ["access-module"] });
 		},
 	});
 }

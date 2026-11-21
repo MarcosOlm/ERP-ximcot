@@ -1,18 +1,28 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
-import { useCreateEmployment, useUpdateEmployment } from "../employment-hook";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
+import { SelectCombobox } from "#/components/ui/select-combobox";
 import type { User } from "#/features/access-module/user/user-type";
+import { useCreateEmployment, useUpdateEmployment } from "../employment-hook";
 export function EmploymentForm({
 	user,
-	companies,
+	branches,
 	onSaved,
 }: {
 	user: User;
-	companies: { id: string; name: string }[];
+	branches: { id: string; name: string }[];
 	onSaved: () => Promise<void>;
 }) {
-	const [companyId, setCompanyId] = useState("");
+	const [branchId, setBranchId] = useState("");
 	const [error, setError] = useState("");
 	const create = useCreateEmployment();
 	const update = useUpdateEmployment();
@@ -21,20 +31,20 @@ export function EmploymentForm({
 		try {
 			await create.mutateAsync({
 				userForeignId: user.id,
-				companyForeignId: companyId,
+				branchForeignId: branchId,
 			});
-			setCompanyId("");
+			setBranchId("");
 			setError("");
 			await onSaved();
 		} catch {
-			setError("Não foi possível vincular a empresa.");
+			setError("Não foi possível vincular a filial.");
 		}
 	}
-	async function toggle(companyId: string, isEnable: boolean) {
+	async function toggle(branchId: string, isEnable: boolean) {
 		try {
 			await update.mutateAsync({
 				input: { isEnable: !isEnable },
-				identity: { userForeignId: user.id, companyForeignId: companyId },
+				identity: { userForeignId: user.id, branchForeignId: branchId },
 			});
 			setError("");
 			await onSaved();
@@ -46,43 +56,46 @@ export function EmploymentForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="flex items-end gap-md">
-					<label className="grid flex-1 gap-1">
-						Empresa
-						<select
-							required
-							className="h-9 rounded border border-input bg-background px-3"
-							value={companyId}
-							onChange={(e) => setCompanyId(e.target.value)}
-						>
-							<option value="">Selecione</option>
-							{companies.map((item) => (
-								<option key={item.id} value={item.id}>
-									{item.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<Button type="submit" disabled={create.isPending}>
-						Vincular empresa
-					</Button>
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Dados do formulário</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<Field className="grid flex-1 gap-1">
+								<FieldLabel htmlFor="employment-form-1">Filial</FieldLabel>
+								<SelectCombobox
+									id="employment-form-1"
+									required
+									className="h-9 rounded border border-input bg-background px-3"
+									value={branchId}
+									onChange={(e) => setBranchId(e.target.value)}
+								>
+									<option value="">Selecione</option>
+									{branches.map((item) => (
+										<option key={item.id} value={item.id}>
+											{item.name}
+										</option>
+									))}
+								</SelectCombobox>
+							</Field>
+							<Button type="submit" disabled={create.isPending}>
+								Vincular filial
+							</Button>
+						</FieldGroup>
+					</FieldSet>
 				</form>
-				{error && (
-					<p role="alert" className="text-destructive">
-						{error}
-					</p>
-				)}
+				{error && <FieldError className="sm:col-span-2">{error}</FieldError>}
 				<ul className="grid gap-sm">
 					{user.employments.map((item) => (
 						<li
-							key={item.company.id}
+							key={item.branch.id}
 							className="flex items-center justify-between border-b py-sm"
 						>
-							<span>{item.company.name}</span>
+							<span>{item.branch.name}</span>
 							<Button
 								type="button"
 								variant="outline"
 								disabled={update.isPending}
-								onClick={() => void toggle(item.company.id, item.isEnable)}
+								onClick={() => void toggle(item.branch.id, item.isEnable)}
 							>
 								{item.isEnable ? "Desativar" : "Ativar"}
 							</Button>

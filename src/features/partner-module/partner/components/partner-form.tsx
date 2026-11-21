@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { Switch } from "#/components/ui/switch";
 import { useCreatePartner, useUpdatePartner } from "../partner-hook";
 import { partnerCreateSchema, partnerUpdateSchema } from "../partner-schema";
 import type {
@@ -9,6 +19,7 @@ import type {
 	PartnerCreateForm,
 	PartnerUpdateForm,
 } from "../partner-type";
+
 type FormValues = PartnerUpdateForm & { partnerTypeForeignId: string[] };
 const fields = [
 	["name", "Nome"],
@@ -29,13 +40,11 @@ const optional = [
 ] as const;
 export function PartnerForm({
 	partner,
-	types,
 	onSaved,
 	registerSubmit,
 	onFailed,
 }: {
 	partner?: Partner;
-	types: { id: string; name: string }[];
 	onSaved: (partner: Partner) => void;
 	registerSubmit: (submit: (() => Promise<void>) | null) => void;
 	onFailed: () => void;
@@ -64,8 +73,7 @@ export function PartnerForm({
 		addressComplementInfo: partner?.addressComplementInfo ?? null,
 		additionalAddressInfo: partner?.additionalAddressInfo ?? null,
 		isEnable: partner?.isEnable ?? true,
-		partnerTypeForeignId:
-			partner?.partnerItems.map((item) => item.partnerType.id) ?? [],
+		partnerTypeForeignId: [],
 	}));
 	const [error, setError] = useState("");
 	const create = useCreatePartner();
@@ -104,87 +112,65 @@ export function PartnerForm({
 					onSubmit={submit}
 					className="grid gap-md sm:grid-cols-2"
 				>
-					<h2 className="sm:col-span-2 text-lg font-medium">
-						Dados do parceiro
-					</h2>
-					{fields.map(([key, label]) => (
-						<label key={key} htmlFor={`partner-${key}`} className="grid gap-1">
-							{label}
-							<Input
-								id={`partner-${key}`}
-								required
-								value={values[key]}
-								onChange={(e) => change(key, e.target.value)}
-							/>
-						</label>
-					))}
-					{optional.map(([key, label]) => (
-						<label key={key} htmlFor={`partner-${key}`} className="grid gap-1">
-							{label}
-							<Input
-								id={`partner-${key}`}
-								type={key === "email" ? "email" : "text"}
-								value={values[key] ?? ""}
-								onChange={(e) => change(key, e.target.value || null)}
-							/>
-						</label>
-					))}
-					{!partner && (
-						<fieldset className="sm:col-span-2 grid gap-sm">
-							<legend className="font-medium">Tipos</legend>
-							<div className="flex flex-wrap gap-md">
-								{types.map((type) => (
-									<label key={type.id} className="flex items-center gap-xs">
-										<input
-											type="checkbox"
-											checked={values.partnerTypeForeignId.includes(type.id)}
-											onChange={(e) =>
-												setValues((current) => ({
-													...current,
-													partnerTypeForeignId: e.target.checked
-														? [...current.partnerTypeForeignId, type.id]
-														: current.partnerTypeForeignId.filter(
-																(id) => id !== type.id,
-															),
-												}))
-											}
-										/>
-										{type.name}
-									</label>
-								))}
+					<FieldSet className="sm:col-span-2">
+						<FieldLegend>Dados do parceiro</FieldLegend>
+						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
+						<FieldGroup className="grid gap-md sm:grid-cols-2">
+							{fields.map(([key, label]) => (
+								<Field key={key} className="grid gap-1">
+									<FieldLabel htmlFor={`partner-${key}`}>{label}</FieldLabel>
+									<Input
+										id={`partner-${key}`}
+										required
+										value={values[key]}
+										onChange={(e) => change(key, e.target.value)}
+									/>
+								</Field>
+							))}
+							{optional.map(([key, label]) => (
+								<Field key={key} className="grid gap-1">
+									<FieldLabel htmlFor={`partner-${key}`}>{label}</FieldLabel>
+									<Input
+										id={`partner-${key}`}
+										type={key === "email" ? "email" : "text"}
+										value={values[key] ?? ""}
+										onChange={(e) => change(key, e.target.value || null)}
+									/>
+								</Field>
+							))}
+							{partner && (
+								<Field
+									className="flex items-center gap-sm"
+									orientation="horizontal"
+								>
+									<Switch
+										id="partner-form-switch-1"
+										checked={values.isEnable}
+										onCheckedChange={(checked) =>
+											setValues((current) => ({
+												...current,
+												isEnable: checked,
+											}))
+										}
+									/>
+									<FieldLabel htmlFor="partner-form-switch-1">Ativo</FieldLabel>
+								</Field>
+							)}
+							{error && (
+								<FieldError className="sm:col-span-2">{error}</FieldError>
+							)}
+							<div className="sm:col-span-2">
+								<Button
+									type="submit"
+									disabled={create.isPending || update.isPending}
+								>
+									{create.isPending || update.isPending
+										? "Salvando..."
+										: "Salvar parceiro"}
+								</Button>
 							</div>
-						</fieldset>
-					)}
-					{partner && (
-						<label className="flex items-center gap-sm">
-							<input
-								type="checkbox"
-								checked={values.isEnable}
-								onChange={(e) =>
-									setValues((current) => ({
-										...current,
-										isEnable: e.target.checked,
-									}))
-								}
-							/>
-							Ativo
-						</label>
-					)}
-					{error && (
-						<p role="alert" className="text-destructive sm:col-span-2">
-							{error}
-						</p>
-					)}
-					<div className="sm:col-span-2">
-						<Button
-							type="submit"
-							disabled={create.isPending || update.isPending}
-						>
-							{create.isPending || update.isPending
-								? "Salvando..."
-								: "Salvar parceiro"}
-						</Button>
-					</div>
+						</FieldGroup>
+					</FieldSet>
 				</form>
 			</CardContent>
 		</Card>

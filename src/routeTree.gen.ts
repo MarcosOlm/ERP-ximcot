@@ -26,15 +26,6 @@ import { Route as AppCrmEmpresasCadastrarRouteImport } from './routes/_app/_crm/
 import { Route as AppCrmFiliaisIndexRouteImport } from './routes/_app/_crm/filiais/index'
 import { Route as AppCrmFiliaisIdRouteImport } from './routes/_app/_crm/filiais/$id'
 import { Route as AppCrmFiliaisCadastrarRouteImport } from './routes/_app/_crm/filiais/cadastrar'
-import { Route as AppCrmMetodosPermissaoIndexRouteImport } from './routes/_app/_crm/metodos-permissao/index'
-import { Route as AppCrmMetodosPermissaoIdRouteImport } from './routes/_app/_crm/metodos-permissao/$id'
-import { Route as AppCrmMetodosPermissaoCadastrarRouteImport } from './routes/_app/_crm/metodos-permissao/cadastrar'
-import { Route as AppCrmModulosIndexRouteImport } from './routes/_app/_crm/modulos/index'
-import { Route as AppCrmModulosIdRouteImport } from './routes/_app/_crm/modulos/$id'
-import { Route as AppCrmModulosCadastrarRouteImport } from './routes/_app/_crm/modulos/cadastrar'
-import { Route as AppCrmTiposParceiroIndexRouteImport } from './routes/_app/_crm/tipos-parceiro/index'
-import { Route as AppCrmTiposParceiroIdRouteImport } from './routes/_app/_crm/tipos-parceiro/$id'
-import { Route as AppCrmTiposParceiroCadastrarRouteImport } from './routes/_app/_crm/tipos-parceiro/cadastrar'
 import { Route as AppCrmUsuariosIndexRouteImport } from './routes/_app/_crm/usuarios/index'
 import { Route as AppCrmUsuariosIdRouteImport } from './routes/_app/_crm/usuarios/$id'
 import { Route as AppCrmUsuariosCadastrarRouteImport } from './routes/_app/_crm/usuarios/cadastrar'
@@ -67,9 +58,6 @@ import { Route as AppStockProdutosCadastrarRouteImport } from './routes/_app/_st
 import { Route as AppStockTipoProdutoIndexRouteImport } from './routes/_app/_stock/tipo-produto/index'
 import { Route as AppStockTipoProdutoIdRouteImport } from './routes/_app/_stock/tipo-produto/$id'
 import { Route as AppStockTipoProdutoCadastrarRouteImport } from './routes/_app/_stock/tipo-produto/cadastrar'
-import { Route as AppStockTributacoesIndexRouteImport } from './routes/_app/_stock/tributacoes/index'
-import { Route as AppStockTributacoesIdRouteImport } from './routes/_app/_stock/tributacoes/$id'
-import { Route as AppStockTributacoesCadastrarRouteImport } from './routes/_app/_stock/tributacoes/cadastrar'
 import { Route as AppSalesFrenteCaixaSessoesIndexRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/index'
 import { Route as AppSalesFrenteCaixaSessoesIdRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/$id'
 import { Route as AppSalesFrenteCaixaSessoesCadastrarRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/cadastrar'
@@ -165,56 +153,6 @@ const AppCrmFiliaisCadastrarRoute = AppCrmFiliaisCadastrarRouteImport.update({
   path: '/filiais/cadastrar',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppCrmMetodosPermissaoIndexRoute =
-  AppCrmMetodosPermissaoIndexRouteImport.update({
-    id: '/_crm/metodos-permissao/',
-    path: '/metodos-permissao/',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const AppCrmMetodosPermissaoIdRoute =
-  AppCrmMetodosPermissaoIdRouteImport.update({
-    id: '/_crm/metodos-permissao/$id',
-    path: '/metodos-permissao/$id',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const AppCrmMetodosPermissaoCadastrarRoute =
-  AppCrmMetodosPermissaoCadastrarRouteImport.update({
-    id: '/_crm/metodos-permissao/cadastrar',
-    path: '/metodos-permissao/cadastrar',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const AppCrmModulosIndexRoute = AppCrmModulosIndexRouteImport.update({
-  id: '/_crm/modulos/',
-  path: '/modulos/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmModulosIdRoute = AppCrmModulosIdRouteImport.update({
-  id: '/_crm/modulos/$id',
-  path: '/modulos/$id',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmModulosCadastrarRoute = AppCrmModulosCadastrarRouteImport.update({
-  id: '/_crm/modulos/cadastrar',
-  path: '/modulos/cadastrar',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmTiposParceiroIndexRoute =
-  AppCrmTiposParceiroIndexRouteImport.update({
-    id: '/_crm/tipos-parceiro/',
-    path: '/tipos-parceiro/',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const AppCrmTiposParceiroIdRoute = AppCrmTiposParceiroIdRouteImport.update({
-  id: '/_crm/tipos-parceiro/$id',
-  path: '/tipos-parceiro/$id',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppCrmTiposParceiroCadastrarRoute =
-  AppCrmTiposParceiroCadastrarRouteImport.update({
-    id: '/_crm/tipos-parceiro/cadastrar',
-    path: '/tipos-parceiro/cadastrar',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
 const AppCrmUsuariosIndexRoute = AppCrmUsuariosIndexRouteImport.update({
   id: '/_crm/usuarios/',
   path: '/usuarios/',
@@ -391,23 +329,6 @@ const AppStockTipoProdutoCadastrarRoute =
     path: '/tipo-produto/cadastrar',
     getParentRoute: () => AppRouteRoute,
   } as any)
-const AppStockTributacoesIndexRoute =
-  AppStockTributacoesIndexRouteImport.update({
-    id: '/_stock/tributacoes/',
-    path: '/tributacoes/',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const AppStockTributacoesIdRoute = AppStockTributacoesIdRouteImport.update({
-  id: '/_stock/tributacoes/$id',
-  path: '/tributacoes/$id',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppStockTributacoesCadastrarRoute =
-  AppStockTributacoesCadastrarRouteImport.update({
-    id: '/_stock/tributacoes/cadastrar',
-    path: '/tributacoes/cadastrar',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
 const AppSalesFrenteCaixaSessoesIndexRoute =
   AppSalesFrenteCaixaSessoesIndexRouteImport.update({
     id: '/_sales/frente-caixa/sessoes/',
@@ -458,12 +379,6 @@ export interface FileRoutesByFullPath {
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/filiais/$id': typeof AppCrmFiliaisIdRoute
   '/filiais/cadastrar': typeof AppCrmFiliaisCadastrarRoute
-  '/metodos-permissao/$id': typeof AppCrmMetodosPermissaoIdRoute
-  '/metodos-permissao/cadastrar': typeof AppCrmMetodosPermissaoCadastrarRoute
-  '/modulos/$id': typeof AppCrmModulosIdRoute
-  '/modulos/cadastrar': typeof AppCrmModulosCadastrarRoute
-  '/tipos-parceiro/$id': typeof AppCrmTiposParceiroIdRoute
-  '/tipos-parceiro/cadastrar': typeof AppCrmTiposParceiroCadastrarRoute
   '/usuarios/$id': typeof AppCrmUsuariosIdRoute
   '/usuarios/cadastrar': typeof AppCrmUsuariosCadastrarRoute
   '/vendedor/$id': typeof AppCrmVendedorIdRoute
@@ -484,15 +399,10 @@ export interface FileRoutesByFullPath {
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
   '/tipo-produto/$id': typeof AppStockTipoProdutoIdRoute
   '/tipo-produto/cadastrar': typeof AppStockTipoProdutoCadastrarRoute
-  '/tributacoes/$id': typeof AppStockTributacoesIdRoute
-  '/tributacoes/cadastrar': typeof AppStockTributacoesCadastrarRoute
   '/colaboradores/': typeof AppCrmColaboradoresIndexRoute
   '/conta-bancaria/': typeof AppCrmContaBancariaIndexRoute
   '/empresas/': typeof AppCrmEmpresasIndexRoute
   '/filiais/': typeof AppCrmFiliaisIndexRoute
-  '/metodos-permissao/': typeof AppCrmMetodosPermissaoIndexRoute
-  '/modulos/': typeof AppCrmModulosIndexRoute
-  '/tipos-parceiro/': typeof AppCrmTiposParceiroIndexRoute
   '/usuarios/': typeof AppCrmUsuariosIndexRoute
   '/vendedor/': typeof AppCrmVendedorIndexRoute
   '/contas-pagar/': typeof AppFinanceContasPagarIndexRoute
@@ -505,7 +415,6 @@ export interface FileRoutesByFullPath {
   '/operacoes/': typeof AppStockOperacoesIndexRoute
   '/produtos/': typeof AppStockProdutosIndexRoute
   '/tipo-produto/': typeof AppStockTipoProdutoIndexRoute
-  '/tributacoes/': typeof AppStockTributacoesIndexRoute
   '/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -526,12 +435,6 @@ export interface FileRoutesByTo {
   '/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/filiais/$id': typeof AppCrmFiliaisIdRoute
   '/filiais/cadastrar': typeof AppCrmFiliaisCadastrarRoute
-  '/metodos-permissao/$id': typeof AppCrmMetodosPermissaoIdRoute
-  '/metodos-permissao/cadastrar': typeof AppCrmMetodosPermissaoCadastrarRoute
-  '/modulos/$id': typeof AppCrmModulosIdRoute
-  '/modulos/cadastrar': typeof AppCrmModulosCadastrarRoute
-  '/tipos-parceiro/$id': typeof AppCrmTiposParceiroIdRoute
-  '/tipos-parceiro/cadastrar': typeof AppCrmTiposParceiroCadastrarRoute
   '/usuarios/$id': typeof AppCrmUsuariosIdRoute
   '/usuarios/cadastrar': typeof AppCrmUsuariosCadastrarRoute
   '/vendedor/$id': typeof AppCrmVendedorIdRoute
@@ -552,15 +455,10 @@ export interface FileRoutesByTo {
   '/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
   '/tipo-produto/$id': typeof AppStockTipoProdutoIdRoute
   '/tipo-produto/cadastrar': typeof AppStockTipoProdutoCadastrarRoute
-  '/tributacoes/$id': typeof AppStockTributacoesIdRoute
-  '/tributacoes/cadastrar': typeof AppStockTributacoesCadastrarRoute
   '/colaboradores': typeof AppCrmColaboradoresIndexRoute
   '/conta-bancaria': typeof AppCrmContaBancariaIndexRoute
   '/empresas': typeof AppCrmEmpresasIndexRoute
   '/filiais': typeof AppCrmFiliaisIndexRoute
-  '/metodos-permissao': typeof AppCrmMetodosPermissaoIndexRoute
-  '/modulos': typeof AppCrmModulosIndexRoute
-  '/tipos-parceiro': typeof AppCrmTiposParceiroIndexRoute
   '/usuarios': typeof AppCrmUsuariosIndexRoute
   '/vendedor': typeof AppCrmVendedorIndexRoute
   '/contas-pagar': typeof AppFinanceContasPagarIndexRoute
@@ -573,7 +471,6 @@ export interface FileRoutesByTo {
   '/operacoes': typeof AppStockOperacoesIndexRoute
   '/produtos': typeof AppStockProdutosIndexRoute
   '/tipo-produto': typeof AppStockTipoProdutoIndexRoute
-  '/tributacoes': typeof AppStockTributacoesIndexRoute
   '/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -596,12 +493,6 @@ export interface FileRoutesById {
   '/_app/_crm/empresas/cadastrar': typeof AppCrmEmpresasCadastrarRoute
   '/_app/_crm/filiais/$id': typeof AppCrmFiliaisIdRoute
   '/_app/_crm/filiais/cadastrar': typeof AppCrmFiliaisCadastrarRoute
-  '/_app/_crm/metodos-permissao/$id': typeof AppCrmMetodosPermissaoIdRoute
-  '/_app/_crm/metodos-permissao/cadastrar': typeof AppCrmMetodosPermissaoCadastrarRoute
-  '/_app/_crm/modulos/$id': typeof AppCrmModulosIdRoute
-  '/_app/_crm/modulos/cadastrar': typeof AppCrmModulosCadastrarRoute
-  '/_app/_crm/tipos-parceiro/$id': typeof AppCrmTiposParceiroIdRoute
-  '/_app/_crm/tipos-parceiro/cadastrar': typeof AppCrmTiposParceiroCadastrarRoute
   '/_app/_crm/usuarios/$id': typeof AppCrmUsuariosIdRoute
   '/_app/_crm/usuarios/cadastrar': typeof AppCrmUsuariosCadastrarRoute
   '/_app/_crm/vendedor/$id': typeof AppCrmVendedorIdRoute
@@ -622,15 +513,10 @@ export interface FileRoutesById {
   '/_app/_stock/produtos/cadastrar': typeof AppStockProdutosCadastrarRoute
   '/_app/_stock/tipo-produto/$id': typeof AppStockTipoProdutoIdRoute
   '/_app/_stock/tipo-produto/cadastrar': typeof AppStockTipoProdutoCadastrarRoute
-  '/_app/_stock/tributacoes/$id': typeof AppStockTributacoesIdRoute
-  '/_app/_stock/tributacoes/cadastrar': typeof AppStockTributacoesCadastrarRoute
   '/_app/_crm/colaboradores/': typeof AppCrmColaboradoresIndexRoute
   '/_app/_crm/conta-bancaria/': typeof AppCrmContaBancariaIndexRoute
   '/_app/_crm/empresas/': typeof AppCrmEmpresasIndexRoute
   '/_app/_crm/filiais/': typeof AppCrmFiliaisIndexRoute
-  '/_app/_crm/metodos-permissao/': typeof AppCrmMetodosPermissaoIndexRoute
-  '/_app/_crm/modulos/': typeof AppCrmModulosIndexRoute
-  '/_app/_crm/tipos-parceiro/': typeof AppCrmTiposParceiroIndexRoute
   '/_app/_crm/usuarios/': typeof AppCrmUsuariosIndexRoute
   '/_app/_crm/vendedor/': typeof AppCrmVendedorIndexRoute
   '/_app/_finance/contas-pagar/': typeof AppFinanceContasPagarIndexRoute
@@ -643,7 +529,6 @@ export interface FileRoutesById {
   '/_app/_stock/operacoes/': typeof AppStockOperacoesIndexRoute
   '/_app/_stock/produtos/': typeof AppStockProdutosIndexRoute
   '/_app/_stock/tipo-produto/': typeof AppStockTipoProdutoIndexRoute
-  '/_app/_stock/tributacoes/': typeof AppStockTributacoesIndexRoute
   '/_app/_sales/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/_app/_sales/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/_app/_sales/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -666,12 +551,6 @@ export interface FileRouteTypes {
     | '/empresas/cadastrar'
     | '/filiais/$id'
     | '/filiais/cadastrar'
-    | '/metodos-permissao/$id'
-    | '/metodos-permissao/cadastrar'
-    | '/modulos/$id'
-    | '/modulos/cadastrar'
-    | '/tipos-parceiro/$id'
-    | '/tipos-parceiro/cadastrar'
     | '/usuarios/$id'
     | '/usuarios/cadastrar'
     | '/vendedor/$id'
@@ -692,15 +571,10 @@ export interface FileRouteTypes {
     | '/produtos/cadastrar'
     | '/tipo-produto/$id'
     | '/tipo-produto/cadastrar'
-    | '/tributacoes/$id'
-    | '/tributacoes/cadastrar'
     | '/colaboradores/'
     | '/conta-bancaria/'
     | '/empresas/'
     | '/filiais/'
-    | '/metodos-permissao/'
-    | '/modulos/'
-    | '/tipos-parceiro/'
     | '/usuarios/'
     | '/vendedor/'
     | '/contas-pagar/'
@@ -713,7 +587,6 @@ export interface FileRouteTypes {
     | '/operacoes/'
     | '/produtos/'
     | '/tipo-produto/'
-    | '/tributacoes/'
     | '/frente-caixa/sessoes/$id'
     | '/frente-caixa/sessoes/cadastrar'
     | '/frente-caixa/tipos-movimentacao/$id'
@@ -734,12 +607,6 @@ export interface FileRouteTypes {
     | '/empresas/cadastrar'
     | '/filiais/$id'
     | '/filiais/cadastrar'
-    | '/metodos-permissao/$id'
-    | '/metodos-permissao/cadastrar'
-    | '/modulos/$id'
-    | '/modulos/cadastrar'
-    | '/tipos-parceiro/$id'
-    | '/tipos-parceiro/cadastrar'
     | '/usuarios/$id'
     | '/usuarios/cadastrar'
     | '/vendedor/$id'
@@ -760,15 +627,10 @@ export interface FileRouteTypes {
     | '/produtos/cadastrar'
     | '/tipo-produto/$id'
     | '/tipo-produto/cadastrar'
-    | '/tributacoes/$id'
-    | '/tributacoes/cadastrar'
     | '/colaboradores'
     | '/conta-bancaria'
     | '/empresas'
     | '/filiais'
-    | '/metodos-permissao'
-    | '/modulos'
-    | '/tipos-parceiro'
     | '/usuarios'
     | '/vendedor'
     | '/contas-pagar'
@@ -781,7 +643,6 @@ export interface FileRouteTypes {
     | '/operacoes'
     | '/produtos'
     | '/tipo-produto'
-    | '/tributacoes'
     | '/frente-caixa/sessoes/$id'
     | '/frente-caixa/sessoes/cadastrar'
     | '/frente-caixa/tipos-movimentacao/$id'
@@ -803,12 +664,6 @@ export interface FileRouteTypes {
     | '/_app/_crm/empresas/cadastrar'
     | '/_app/_crm/filiais/$id'
     | '/_app/_crm/filiais/cadastrar'
-    | '/_app/_crm/metodos-permissao/$id'
-    | '/_app/_crm/metodos-permissao/cadastrar'
-    | '/_app/_crm/modulos/$id'
-    | '/_app/_crm/modulos/cadastrar'
-    | '/_app/_crm/tipos-parceiro/$id'
-    | '/_app/_crm/tipos-parceiro/cadastrar'
     | '/_app/_crm/usuarios/$id'
     | '/_app/_crm/usuarios/cadastrar'
     | '/_app/_crm/vendedor/$id'
@@ -829,15 +684,10 @@ export interface FileRouteTypes {
     | '/_app/_stock/produtos/cadastrar'
     | '/_app/_stock/tipo-produto/$id'
     | '/_app/_stock/tipo-produto/cadastrar'
-    | '/_app/_stock/tributacoes/$id'
-    | '/_app/_stock/tributacoes/cadastrar'
     | '/_app/_crm/colaboradores/'
     | '/_app/_crm/conta-bancaria/'
     | '/_app/_crm/empresas/'
     | '/_app/_crm/filiais/'
-    | '/_app/_crm/metodos-permissao/'
-    | '/_app/_crm/modulos/'
-    | '/_app/_crm/tipos-parceiro/'
     | '/_app/_crm/usuarios/'
     | '/_app/_crm/vendedor/'
     | '/_app/_finance/contas-pagar/'
@@ -850,7 +700,6 @@ export interface FileRouteTypes {
     | '/_app/_stock/operacoes/'
     | '/_app/_stock/produtos/'
     | '/_app/_stock/tipo-produto/'
-    | '/_app/_stock/tributacoes/'
     | '/_app/_sales/frente-caixa/sessoes/$id'
     | '/_app/_sales/frente-caixa/sessoes/cadastrar'
     | '/_app/_sales/frente-caixa/tipos-movimentacao/$id'
@@ -985,69 +834,6 @@ declare module '@tanstack/react-router' {
       path: '/filiais/cadastrar'
       fullPath: '/filiais/cadastrar'
       preLoaderRoute: typeof AppCrmFiliaisCadastrarRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/metodos-permissao/': {
-      id: '/_app/_crm/metodos-permissao/'
-      path: '/metodos-permissao'
-      fullPath: '/metodos-permissao/'
-      preLoaderRoute: typeof AppCrmMetodosPermissaoIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/metodos-permissao/$id': {
-      id: '/_app/_crm/metodos-permissao/$id'
-      path: '/metodos-permissao/$id'
-      fullPath: '/metodos-permissao/$id'
-      preLoaderRoute: typeof AppCrmMetodosPermissaoIdRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/metodos-permissao/cadastrar': {
-      id: '/_app/_crm/metodos-permissao/cadastrar'
-      path: '/metodos-permissao/cadastrar'
-      fullPath: '/metodos-permissao/cadastrar'
-      preLoaderRoute: typeof AppCrmMetodosPermissaoCadastrarRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/modulos/': {
-      id: '/_app/_crm/modulos/'
-      path: '/modulos'
-      fullPath: '/modulos/'
-      preLoaderRoute: typeof AppCrmModulosIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/modulos/$id': {
-      id: '/_app/_crm/modulos/$id'
-      path: '/modulos/$id'
-      fullPath: '/modulos/$id'
-      preLoaderRoute: typeof AppCrmModulosIdRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/modulos/cadastrar': {
-      id: '/_app/_crm/modulos/cadastrar'
-      path: '/modulos/cadastrar'
-      fullPath: '/modulos/cadastrar'
-      preLoaderRoute: typeof AppCrmModulosCadastrarRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/tipos-parceiro/': {
-      id: '/_app/_crm/tipos-parceiro/'
-      path: '/tipos-parceiro'
-      fullPath: '/tipos-parceiro/'
-      preLoaderRoute: typeof AppCrmTiposParceiroIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/tipos-parceiro/$id': {
-      id: '/_app/_crm/tipos-parceiro/$id'
-      path: '/tipos-parceiro/$id'
-      fullPath: '/tipos-parceiro/$id'
-      preLoaderRoute: typeof AppCrmTiposParceiroIdRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_crm/tipos-parceiro/cadastrar': {
-      id: '/_app/_crm/tipos-parceiro/cadastrar'
-      path: '/tipos-parceiro/cadastrar'
-      fullPath: '/tipos-parceiro/cadastrar'
-      preLoaderRoute: typeof AppCrmTiposParceiroCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/_crm/usuarios/': {
@@ -1274,27 +1060,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockTipoProdutoCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_stock/tributacoes/': {
-      id: '/_app/_stock/tributacoes/'
-      path: '/tributacoes'
-      fullPath: '/tributacoes/'
-      preLoaderRoute: typeof AppStockTributacoesIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_stock/tributacoes/$id': {
-      id: '/_app/_stock/tributacoes/$id'
-      path: '/tributacoes/$id'
-      fullPath: '/tributacoes/$id'
-      preLoaderRoute: typeof AppStockTributacoesIdRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_stock/tributacoes/cadastrar': {
-      id: '/_app/_stock/tributacoes/cadastrar'
-      path: '/tributacoes/cadastrar'
-      fullPath: '/tributacoes/cadastrar'
-      preLoaderRoute: typeof AppStockTributacoesCadastrarRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
     '/_app/_sales/frente-caixa/sessoes/': {
       id: '/_app/_sales/frente-caixa/sessoes/'
       path: '/frente-caixa/sessoes'
@@ -1350,12 +1115,6 @@ interface AppRouteRouteChildren {
   AppCrmEmpresasCadastrarRoute: typeof AppCrmEmpresasCadastrarRoute
   AppCrmFiliaisIdRoute: typeof AppCrmFiliaisIdRoute
   AppCrmFiliaisCadastrarRoute: typeof AppCrmFiliaisCadastrarRoute
-  AppCrmMetodosPermissaoIdRoute: typeof AppCrmMetodosPermissaoIdRoute
-  AppCrmMetodosPermissaoCadastrarRoute: typeof AppCrmMetodosPermissaoCadastrarRoute
-  AppCrmModulosIdRoute: typeof AppCrmModulosIdRoute
-  AppCrmModulosCadastrarRoute: typeof AppCrmModulosCadastrarRoute
-  AppCrmTiposParceiroIdRoute: typeof AppCrmTiposParceiroIdRoute
-  AppCrmTiposParceiroCadastrarRoute: typeof AppCrmTiposParceiroCadastrarRoute
   AppCrmUsuariosIdRoute: typeof AppCrmUsuariosIdRoute
   AppCrmUsuariosCadastrarRoute: typeof AppCrmUsuariosCadastrarRoute
   AppCrmVendedorIdRoute: typeof AppCrmVendedorIdRoute
@@ -1376,15 +1135,10 @@ interface AppRouteRouteChildren {
   AppStockProdutosCadastrarRoute: typeof AppStockProdutosCadastrarRoute
   AppStockTipoProdutoIdRoute: typeof AppStockTipoProdutoIdRoute
   AppStockTipoProdutoCadastrarRoute: typeof AppStockTipoProdutoCadastrarRoute
-  AppStockTributacoesIdRoute: typeof AppStockTributacoesIdRoute
-  AppStockTributacoesCadastrarRoute: typeof AppStockTributacoesCadastrarRoute
   AppCrmColaboradoresIndexRoute: typeof AppCrmColaboradoresIndexRoute
   AppCrmContaBancariaIndexRoute: typeof AppCrmContaBancariaIndexRoute
   AppCrmEmpresasIndexRoute: typeof AppCrmEmpresasIndexRoute
   AppCrmFiliaisIndexRoute: typeof AppCrmFiliaisIndexRoute
-  AppCrmMetodosPermissaoIndexRoute: typeof AppCrmMetodosPermissaoIndexRoute
-  AppCrmModulosIndexRoute: typeof AppCrmModulosIndexRoute
-  AppCrmTiposParceiroIndexRoute: typeof AppCrmTiposParceiroIndexRoute
   AppCrmUsuariosIndexRoute: typeof AppCrmUsuariosIndexRoute
   AppCrmVendedorIndexRoute: typeof AppCrmVendedorIndexRoute
   AppFinanceContasPagarIndexRoute: typeof AppFinanceContasPagarIndexRoute
@@ -1397,7 +1151,6 @@ interface AppRouteRouteChildren {
   AppStockOperacoesIndexRoute: typeof AppStockOperacoesIndexRoute
   AppStockProdutosIndexRoute: typeof AppStockProdutosIndexRoute
   AppStockTipoProdutoIndexRoute: typeof AppStockTipoProdutoIndexRoute
-  AppStockTributacoesIndexRoute: typeof AppStockTributacoesIndexRoute
   AppSalesFrenteCaixaSessoesIdRoute: typeof AppSalesFrenteCaixaSessoesIdRoute
   AppSalesFrenteCaixaSessoesCadastrarRoute: typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   AppSalesFrenteCaixaTiposMovimentacaoIdRoute: typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -1416,12 +1169,6 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppCrmEmpresasCadastrarRoute: AppCrmEmpresasCadastrarRoute,
   AppCrmFiliaisIdRoute: AppCrmFiliaisIdRoute,
   AppCrmFiliaisCadastrarRoute: AppCrmFiliaisCadastrarRoute,
-  AppCrmMetodosPermissaoIdRoute: AppCrmMetodosPermissaoIdRoute,
-  AppCrmMetodosPermissaoCadastrarRoute: AppCrmMetodosPermissaoCadastrarRoute,
-  AppCrmModulosIdRoute: AppCrmModulosIdRoute,
-  AppCrmModulosCadastrarRoute: AppCrmModulosCadastrarRoute,
-  AppCrmTiposParceiroIdRoute: AppCrmTiposParceiroIdRoute,
-  AppCrmTiposParceiroCadastrarRoute: AppCrmTiposParceiroCadastrarRoute,
   AppCrmUsuariosIdRoute: AppCrmUsuariosIdRoute,
   AppCrmUsuariosCadastrarRoute: AppCrmUsuariosCadastrarRoute,
   AppCrmVendedorIdRoute: AppCrmVendedorIdRoute,
@@ -1444,15 +1191,10 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppStockProdutosCadastrarRoute: AppStockProdutosCadastrarRoute,
   AppStockTipoProdutoIdRoute: AppStockTipoProdutoIdRoute,
   AppStockTipoProdutoCadastrarRoute: AppStockTipoProdutoCadastrarRoute,
-  AppStockTributacoesIdRoute: AppStockTributacoesIdRoute,
-  AppStockTributacoesCadastrarRoute: AppStockTributacoesCadastrarRoute,
   AppCrmColaboradoresIndexRoute: AppCrmColaboradoresIndexRoute,
   AppCrmContaBancariaIndexRoute: AppCrmContaBancariaIndexRoute,
   AppCrmEmpresasIndexRoute: AppCrmEmpresasIndexRoute,
   AppCrmFiliaisIndexRoute: AppCrmFiliaisIndexRoute,
-  AppCrmMetodosPermissaoIndexRoute: AppCrmMetodosPermissaoIndexRoute,
-  AppCrmModulosIndexRoute: AppCrmModulosIndexRoute,
-  AppCrmTiposParceiroIndexRoute: AppCrmTiposParceiroIndexRoute,
   AppCrmUsuariosIndexRoute: AppCrmUsuariosIndexRoute,
   AppCrmVendedorIndexRoute: AppCrmVendedorIndexRoute,
   AppFinanceContasPagarIndexRoute: AppFinanceContasPagarIndexRoute,
@@ -1465,7 +1207,6 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppStockOperacoesIndexRoute: AppStockOperacoesIndexRoute,
   AppStockProdutosIndexRoute: AppStockProdutosIndexRoute,
   AppStockTipoProdutoIndexRoute: AppStockTipoProdutoIndexRoute,
-  AppStockTributacoesIndexRoute: AppStockTributacoesIndexRoute,
   AppSalesFrenteCaixaSessoesIdRoute: AppSalesFrenteCaixaSessoesIdRoute,
   AppSalesFrenteCaixaSessoesCadastrarRoute:
     AppSalesFrenteCaixaSessoesCadastrarRoute,

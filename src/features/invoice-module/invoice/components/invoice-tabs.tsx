@@ -1,21 +1,18 @@
-import { useCallback, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useHotkeys } from "@tanstack/react-hotkeys";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { listInvoicePartners } from "../../invoice-partners/invoice-partners-service";
-import type { InvoicePartners } from "../../invoice-partners/invoice-partners-type";
-import { InvoicePartnersForm } from "../../invoice-partners/components/invoice-partners-form";
-import { getInvoice, updateInvoice } from "../invoice-service";
+import { getPayment } from "#/features/cashier-module/payment/payment-service";
+import type { Payment } from "#/features/cashier-module/payment/payment-type";
 import {
 	getOrder,
 	updateOrder,
 } from "#/features/order-module/order/order-service";
+import { getInvoice, updateInvoice } from "../invoice-service";
 import type { Invoice, InvoiceCreateForm } from "../invoice-type";
 import { InvoiceForm } from "./invoice-form";
 import { InvoiceItemForm } from "./invoice-item-form";
 import { InvoicePaymentForm } from "./invoice-payment-form";
-import type { Payment } from "#/features/cashier-module/payment/payment-type";
-import { getPayment } from "#/features/cashier-module/payment/payment-service";
 
 type Data = {
 	branches: { id: string; name: string }[];
@@ -31,7 +28,6 @@ type Data = {
 	accounts: { id: string; bank: string }[];
 	users: { id: string; username: string }[];
 	methods: { id: string; method: string }[];
-	invoicePartners: InvoicePartners[];
 };
 export function InvoiceTabs({
 	initialInvoice,
@@ -44,9 +40,9 @@ export function InvoiceTabs({
 }) {
 	const [invoice, setInvoice] = useState(initialInvoice);
 	const [payment, setPayment] = useState<Payment | undefined>();
-	const [invoicePartners, setInvoicePartners] = useState(data.invoicePartners);
 	const [active, setActive] = useState("invoice");
 	const [waiting, setWaiting] = useState<string | null>(null);
+	const pendingTab = useRef<string | null>(null);
 	const [submitInvoice, setSubmitInvoice] = useState<
 		(() => Promise<void>) | null
 	>(null);
@@ -67,6 +63,7 @@ export function InvoiceTabs({
 	}
 	async function changeTab(next: string) {
 		if (next === "invoice") {
+			pendingTab.current = null;
 			setWaiting(null);
 			setActive(next);
 			return;
@@ -83,11 +80,13 @@ export function InvoiceTabs({
 			setActive(next);
 			return;
 		}
-		if (!submitInvoice || waiting) return;
+		if (!submitInvoice || pendingTab.current) return;
+		pendingTab.current = next;
 		setWaiting(next);
 		try {
 			await submitInvoice();
 		} catch {
+			pendingTab.current = null;
 			setWaiting(null);
 		}
 	}
@@ -123,16 +122,6 @@ export function InvoiceTabs({
 				>
 					Financeiro
 				</TabsTrigger>
-				<TabsTrigger
-					value="partners"
-					className={
-						waiting === "partners"
-							? "after:opacity-100 after:animate-[invoice-loading_1s_ease-in-out_infinite] after:bg-primary"
-							: ""
-					}
-				>
-					Parceiros
-				</TabsTrigger>
 			</TabsList>
 			<TabsContent value="invoice">
 				<InvoiceForm
@@ -143,6 +132,12 @@ export function InvoiceTabs({
 					branches={data.branches}
 					draft={draft}
 					onSaved={async (saved) => {
+						setInvoice(saved);
+						if (pendingTab.current) {
+							setActive(pendingTab.current);
+							pendingTab.current = null;
+							setWaiting(null);
+						}
 						if (
 							saved.orderForeignId &&
 							data.operations.find(
@@ -165,14 +160,12 @@ export function InvoiceTabs({
 								queryKey: ["order-module"],
 							});
 						}
-						setInvoice(saved);
-						if (waiting) {
-							setActive(waiting);
-							setWaiting(null);
-						}
 					}}
 					registerSubmit={registerSubmit}
-					onFailed={() => setWaiting(null)}
+					onFailed={() => {
+						pendingTab.current = null;
+						setWaiting(null);
+					}}
 				/>
 			</TabsContent>
 			<TabsContent value="invoice-items">
@@ -218,18 +211,6 @@ export function InvoiceTabs({
 							}
 							await refresh();
 						}}
-					/>
-				)}
-			</TabsContent>
-			<TabsContent value="partners">
-				{invoice && (
-					<InvoicePartnersForm
-						invoiceId={invoice.id}
-						partners={data.partners}
-						links={invoicePartners}
-						onSaved={async () =>
-							setInvoicePartners(await listInvoicePartners())
-						}
 					/>
 				)}
 			</TabsContent>
