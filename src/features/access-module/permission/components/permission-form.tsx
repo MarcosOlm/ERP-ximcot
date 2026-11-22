@@ -1,4 +1,14 @@
-import { ChevronRight, FolderClosed } from "lucide-react";
+import {
+	Banknote,
+	Building2,
+	ChevronRight,
+	type LucideIcon,
+	Package,
+	ReceiptText,
+	ShieldCheck,
+	ShoppingCart,
+	Users,
+} from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
@@ -35,6 +45,15 @@ const moduleNames: Record<string, string> = {
 	ORDER: "Pedidos",
 	PARTNER: "Parceiros",
 	PRODUCT: "Produtos",
+};
+const moduleIcons: Record<string, LucideIcon> = {
+	ACCESS: ShieldCheck,
+	CASHIER: Banknote,
+	COMPANY: Building2,
+	INVOICE: ReceiptText,
+	ORDER: ShoppingCart,
+	PARTNER: Users,
+	PRODUCT: Package,
 };
 const methodOrder = ["GET", "POST", "PUT", "DELETE"];
 const keyOf = (moduleId: string, methodId: string) => `${moduleId}:${methodId}`;
@@ -203,6 +222,9 @@ export function PermissionForm({
 								aria-label="Árvore de permissões"
 							>
 								{visibleModules.map((module) => {
+									const ModuleIcon =
+										moduleIcons[module.applicationModule.toUpperCase()] ??
+										Package;
 									const allChecked =
 										visibleMethods.length > 0 &&
 										visibleMethods.every((method) =>
@@ -222,7 +244,7 @@ export function PermissionForm({
 											>
 												<CollapsibleTrigger className="group flex w-full items-center gap-sm px-md py-sm text-left text-sm font-medium hover:bg-muted/50">
 													<ChevronRight className="size-4 text-muted-foreground transition-transform group-data-[open]:rotate-90" />
-													<FolderClosed className="size-4 text-muted-foreground" />
+													<ModuleIcon className="size-4 text-muted-foreground" />
 													{moduleNames[
 														module.applicationModule.toUpperCase()
 													] ?? module.applicationModule}

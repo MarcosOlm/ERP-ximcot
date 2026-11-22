@@ -9,7 +9,7 @@ export async function loadProductFormData(client: QueryClient) {
 	return {
 		partners: partners.filter((partner) =>
 			partner.partnerItems.some(
-				(item) => item.partnerType.name === "MANUFACTOR",
+				(item) => item.isEnable && item.partnerType.name === "MANUFACTOR",
 			),
 		),
 		types,

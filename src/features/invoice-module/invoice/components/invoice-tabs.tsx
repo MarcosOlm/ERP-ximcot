@@ -20,7 +20,7 @@ type Data = {
 	partners: {
 		id: string;
 		name: string;
-		partnerItems: { partnerType: { name: string } }[];
+		partnerItems: { isEnable: boolean; partnerType: { name: string } }[];
 	}[];
 	orders: { id: string; orderNumber: number }[];
 	products: { id: string; code: string; description: string }[];

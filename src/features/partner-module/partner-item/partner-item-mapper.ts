@@ -19,6 +19,7 @@ export const partnerItemUpdateMapper = (
 	id: identity.id,
 	partnerForeignId: input.partnerForeignId,
 	partnerTypeForeignId: input.partnerTypeForeignId,
+	isEnable: input.isEnable,
 });
 export const partnerItemResponseMapper = (
 	input: PartnerItemResponse,
@@ -26,6 +27,7 @@ export const partnerItemResponseMapper = (
 	id: input.id,
 	partnerForeignId: input.partnerForeignId,
 	partnerType: input.partnerType,
+	isEnable: input.isEnable,
 
 	partnerTypeForeignId: input.partnerType?.id,
 });

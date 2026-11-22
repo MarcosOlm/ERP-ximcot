@@ -13,10 +13,12 @@ export type PartnerItemUpdateRequest = {
 	id: string;
 	partnerForeignId: string;
 	partnerTypeForeignId: string;
+	isEnable: boolean;
 };
 export type PartnerItemResponse = {
 	id: string;
 	partnerForeignId: string;
+	isEnable: boolean;
 
 	partnerType: {
 		id: string;

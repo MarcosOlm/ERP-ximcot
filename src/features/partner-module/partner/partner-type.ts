@@ -57,6 +57,7 @@ export type PartnerResponse = {
 	partnerItems: {
 		id: string;
 		partnerForeignId: string;
+		isEnable: boolean;
 		partnerType: { id: string; name: string };
 	}[];
 };
@@ -81,6 +82,7 @@ export type PartnerListResponse = {
 		partnerItems: {
 			id: string;
 			partnerForeignId: string;
+			isEnable: boolean;
 			partnerType: { id: string; name: string };
 		}[];
 	}[];

@@ -20,7 +20,9 @@ type Choice = { id: string; name: string };
 type Props = {
 	invoice?: Invoice;
 	operations: (Choice & { isInput: boolean })[];
-	partners: (Choice & { partnerItems: { partnerType: { name: string } }[] })[];
+	partners: (Choice & {
+		partnerItems: { isEnable: boolean; partnerType: { name: string } }[];
+	})[];
 	orders: { id: string; orderNumber: number }[];
 	branches: { id: string; name: string }[];
 	onSaved: (invoice: Invoice) => void | Promise<void>;
@@ -80,12 +82,15 @@ export function InvoiceForm({
 	const eligiblePartners = partners.filter((item) =>
 		item.partnerItems.some(
 			(entry) =>
+				entry.isEnable &&
 				entry.partnerType.name ===
-				(selectedOperation?.isInput === false ? "CLIENT" : "MANUFACTOR"),
+					(selectedOperation?.isInput === false ? "CLIENT" : "MANUFACTOR"),
 		),
 	);
 	const transporters = partners.filter((item) =>
-		item.partnerItems.some((entry) => entry.partnerType.name === "TRANSPORTER"),
+		item.partnerItems.some(
+			(entry) => entry.isEnable && entry.partnerType.name === "TRANSPORTER",
+		),
 	);
 	const [error, setError] = useState("");
 	const create = useCreateInvoice();

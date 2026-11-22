@@ -1,17 +1,22 @@
-import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
 import type { Partner } from "../partner-type";
+
 const helper = createColumnHelper<DataTableFeatures, Partner>();
 const columns = helper.columns([
 	helper.accessor("name", { header: "Nome" }),
 	helper.accessor("document", { header: "Documento" }),
 	helper.accessor(
-		(row) => row.partnerItems.map((item) => item.partnerType.name).join(", "),
+		(row) =>
+			row.partnerItems
+				.filter((item) => item.isEnable)
+				.map((item) => item.partnerType.name)
+				.join(", "),
 		{ id: "types", header: "Tipos" },
 	),
 	helper.accessor("isEnable", {
