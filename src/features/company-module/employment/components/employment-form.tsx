@@ -1,6 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { Building2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import { Checkbox } from "#/components/ui/checkbox";
 import {
 	Field,
 	FieldDescription,
@@ -10,98 +13,170 @@ import {
 	FieldLegend,
 	FieldSet,
 } from "#/components/ui/field";
-import { SelectCombobox } from "#/components/ui/select-combobox";
 import type { User } from "#/features/access-module/user/user-type";
+import { branchsOptions } from "#/features/company-module/branch/branch-hook";
+import { cn } from "#/lib/utils";
 import { useCreateEmployment, useUpdateEmployment } from "../employment-hook";
+
 export function EmploymentForm({
 	user,
-	branches,
 	onSaved,
 }: {
 	user: User;
-	branches: { id: string; name: string }[];
 	onSaved: () => Promise<void>;
 }) {
-	const [branchId, setBranchId] = useState("");
+	const branches = useQuery(branchsOptions());
+	const [draft, setDraft] = useState<Record<string, boolean>>({});
 	const [error, setError] = useState("");
+	const [saving, setSaving] = useState(false);
 	const create = useCreateEmployment();
 	const update = useUpdateEmployment();
+	const items = branches.data ?? [];
+
+	function existing(branchId: string) {
+		return user.employments.find((item) => item.branch.id === branchId);
+	}
+	function checked(branchId: string) {
+		return draft[branchId] ?? existing(branchId)?.isEnable ?? false;
+	}
+	const hasChanges = items.some(
+		(branch) =>
+			branch.id in draft &&
+			draft[branch.id] !== (existing(branch.id)?.isEnable ?? false),
+	);
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		const changes = items.flatMap((branch) => {
+			if (!(branch.id in draft)) return [];
+			const previous = existing(branch.id);
+			if (draft[branch.id] === (previous?.isEnable ?? false)) return [];
+			return [{ branchId: branch.id, previous, enabled: draft[branch.id] }];
+		});
+		if (!changes.length) return;
+		setSaving(true);
+		setError("");
 		try {
-			await create.mutateAsync({
-				userForeignId: user.id,
-				branchForeignId: branchId,
-			});
-			setBranchId("");
-			setError("");
-			await onSaved();
+			const results = await Promise.allSettled(
+				changes.map(({ branchId, previous, enabled }) =>
+					previous
+						? update.mutateAsync({
+								input: { isEnable: enabled },
+								identity: { userForeignId: user.id, branchForeignId: branchId },
+							})
+						: create.mutateAsync({
+								userForeignId: user.id,
+								branchForeignId: branchId,
+							}),
+				),
+			);
+			const succeeded = changes.filter(
+				(_, index) => results[index].status === "fulfilled",
+			);
+			if (succeeded.length) {
+				await onSaved();
+				setDraft((current) => {
+					const next = { ...current };
+					for (const item of succeeded) delete next[item.branchId];
+					return next;
+				});
+			}
+			if (results.some((result) => result.status === "rejected"))
+				setError("Alguns vínculos não foram salvos. Tente novamente.");
 		} catch {
-			setError("Não foi possível vincular a filial.");
+			setError("Não foi possível atualizar as filiais.");
+		} finally {
+			setSaving(false);
 		}
 	}
-	async function toggle(branchId: string, isEnable: boolean) {
-		try {
-			await update.mutateAsync({
-				input: { isEnable: !isEnable },
-				identity: { userForeignId: user.id, branchForeignId: branchId },
-			});
-			setError("");
-			await onSaved();
-		} catch {
-			setError("Não foi possível alterar o vínculo.");
-		}
-	}
+
 	return (
 		<Card className="m-0 rounded">
-			<CardContent className="grid gap-lg">
-				<form onSubmit={submit} className="flex items-end gap-md">
-					<FieldSet className="sm:col-span-2">
-						<FieldLegend>Dados do formulário</FieldLegend>
-						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
-						<FieldGroup className="grid gap-md sm:grid-cols-2">
-							<Field className="grid flex-1 gap-1">
-								<FieldLabel htmlFor="employment-form-1">Filial</FieldLabel>
-								<SelectCombobox
-									id="employment-form-1"
-									required
-									className="h-9 rounded border border-input bg-background px-3"
-									value={branchId}
-									onChange={(e) => setBranchId(e.target.value)}
-								>
-									<option value="">Selecione</option>
-									{branches.map((item) => (
-										<option key={item.id} value={item.id}>
-											{item.name}
-										</option>
+			<CardContent>
+				<form onSubmit={submit} className="grid gap-lg">
+					<FieldSet>
+						<FieldLegend>Filiais</FieldLegend>
+						<FieldDescription>
+							Marque as filiais às quais este usuário terá acesso.
+						</FieldDescription>
+						<FieldGroup className="gap-md">
+							{branches.isPending && (
+								<p className="text-sm text-muted-foreground">
+									Carregando filiais...
+								</p>
+							)}
+							{branches.isError && (
+								<div className="grid gap-sm">
+									<FieldError>Não foi possível carregar as filiais.</FieldError>
+									<Button
+										type="button"
+										variant="outline"
+										className="w-fit"
+										onClick={() => void branches.refetch()}
+									>
+										Tentar novamente
+									</Button>
+								</div>
+							)}
+							{branches.isSuccess && items.length === 0 && (
+								<p className="text-sm text-muted-foreground">
+									Nenhuma filial disponível.
+								</p>
+							)}
+							{branches.isSuccess && items.length > 0 && (
+								<ul className="grid gap-sm" aria-label="Filiais disponíveis">
+									{items.map((branch) => (
+										<li key={branch.id}>
+											<Field orientation="horizontal">
+												<FieldLabel
+													className={cn(
+														"flex w-full min-h-[4.75rem] cursor-pointer items-center gap-md rounded border border-border bg-card p-md transition-colors hover:border-primary/50 hover:bg-accent/45",
+														checked(branch.id) && "border-primary bg-accent/45",
+													)}
+												>
+													<Checkbox
+														checked={checked(branch.id)}
+														onCheckedChange={(value) =>
+															setDraft((current) => ({
+																...current,
+																[branch.id]: value,
+															}))
+														}
+														disabled={saving}
+													/>
+													<span className="flex size-xl shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground">
+														<Building2
+															aria-hidden="true"
+															className="size-md"
+															strokeWidth={1.8}
+														/>
+													</span>
+													<span className="min-w-0 flex-1">
+														<span className="block truncate text-sm font-medium text-foreground">
+															{branch.name}
+														</span>
+														<span className="mt-0.5 block truncate text-xs text-muted-foreground">
+															Filial {branch.branchOrder}
+														</span>
+													</span>
+												</FieldLabel>
+											</Field>
+										</li>
 									))}
-								</SelectCombobox>
-							</Field>
-							<Button type="submit" disabled={create.isPending}>
-								Vincular filial
-							</Button>
+								</ul>
+							)}
+							{error && <FieldError>{error}</FieldError>}
+							{branches.isSuccess && items.length > 0 && (
+								<Button
+									type="submit"
+									className="w-fit"
+									disabled={saving || !hasChanges}
+								>
+									{saving ? "Salvando..." : "Salvar filiais"}
+								</Button>
+							)}
 						</FieldGroup>
 					</FieldSet>
 				</form>
-				{error && <FieldError className="sm:col-span-2">{error}</FieldError>}
-				<ul className="grid gap-sm">
-					{user.employments.map((item) => (
-						<li
-							key={item.branch.id}
-							className="flex items-center justify-between border-b py-sm"
-						>
-							<span>{item.branch.name}</span>
-							<Button
-								type="button"
-								variant="outline"
-								disabled={update.isPending}
-								onClick={() => void toggle(item.branch.id, item.isEnable)}
-							>
-								{item.isEnable ? "Desativar" : "Ativar"}
-							</Button>
-						</li>
-					))}
-				</ul>
 			</CardContent>
 		</Card>
 	);

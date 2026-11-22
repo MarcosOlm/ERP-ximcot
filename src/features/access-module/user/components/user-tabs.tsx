@@ -10,12 +10,10 @@ export function UserTabs({
 	initialUser,
 	modules,
 	methods,
-	branches,
 }: {
 	initialUser?: User;
 	modules: { id: string; applicationModule: string }[];
 	methods: { id: string; method: string }[];
-	branches: { id: string; name: string }[];
 }) {
 	const [user, setUser] = useState(initialUser);
 	const [active, setActive] = useState("general");
@@ -85,9 +83,7 @@ export function UserTabs({
 				)}
 			</TabsContent>
 			<TabsContent value="branches">
-				{user && (
-					<EmploymentForm user={user} branches={branches} onSaved={refresh} />
-				)}
+				{user && <EmploymentForm user={user} onSaved={refresh} />}
 			</TabsContent>
 		</Tabs>
 	);
