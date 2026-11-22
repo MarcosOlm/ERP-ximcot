@@ -1,9 +1,8 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import {
 	Field,
-	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
@@ -18,11 +17,14 @@ import {
 } from "#/features/cashier-module/payment/payment-hook";
 import { paymentCreateSchema } from "#/features/cashier-module/payment/payment-schema";
 import { getPayment } from "#/features/cashier-module/payment/payment-service";
-import type {
-	Payment,
-	PaymentCreateForm,
-} from "#/features/cashier-module/payment/payment-type";
+import type { Payment } from "#/features/cashier-module/payment/payment-type";
+import {
+	type Installment,
+	makeInstallments,
+	PaymentInstallmentsTable,
+} from "#/features/cashier-module/payment-item/components/payment-installments-table";
 import { PaymentItemForm } from "#/features/cashier-module/payment-item/components/payment-item-form";
+import { useCreatePaymentItem } from "#/features/cashier-module/payment-item/payment-item-hook";
 import type { Invoice } from "../invoice-type";
 
 type Props = {
@@ -34,137 +36,121 @@ type Props = {
 	methods: { id: string; method: string }[];
 	onSaved: (payment: Payment) => Promise<void>;
 };
+
 export function InvoicePaymentForm({
 	invoice,
 	payment,
 	accounts,
-	users,
 	methods,
-	branches,
 	onSaved,
 }: Props) {
-	const [values, setValues] = useState<PaymentCreateForm>({
-		instant: payment?.instant ?? new Date().toISOString().slice(0, 10),
-		totalValue:
-			payment?.totalValue ??
+	const totalCents = Math.round(
+		(payment?.totalValue ??
 			invoice.invoiceItems.reduce(
 				(sum, item) => sum + item.quantity * item.unitPrice,
 				0,
-			),
-		bankAccountForeignId: payment?.bankAccountForeignId ?? "",
-		cashierSessionForeignId: payment?.cashierSessionForeignId ?? null,
-		invoiceForeignId: invoice.id,
-		branchForeignId: invoice.branchForeignId ?? "",
-		userForeignId: "",
-	});
+			)) * 100,
+	);
+	const totalValue = totalCents / 100;
+	const [bankAccountForeignId, setBankAccountForeignId] = useState(
+		payment?.bankAccountForeignId ?? "",
+	);
+	const [count, setCount] = useState(1);
+	const [installments, setInstallments] = useState<Installment[]>(() =>
+		makeInstallments(totalCents, 1, methods[0]?.id ?? ""),
+	);
 	const [error, setError] = useState("");
+	const [createdId, setCreatedId] = useState<string | null>(null);
+	const [savedItems, setSavedItems] = useState(0);
+	const [saving, setSaving] = useState(false);
 	const create = useCreatePayment();
 	const update = useUpdatePayment();
+	const createItem = useCreatePaymentItem();
+	useEffect(() => {
+		if (!createdId)
+			setInstallments(
+				makeInstallments(totalCents, count, methods[0]?.id ?? ""),
+			);
+	}, [totalCents]);
+
+	function changeCount(next: number) {
+		if (!Number.isInteger(next) || next < 1 || next > 120) return;
+		setCount(next);
+		setInstallments(
+			makeInstallments(
+				totalCents,
+				next,
+				installments[0]?.methodId ?? methods[0]?.id ?? "",
+			),
+		);
+	}
+
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const parsed = paymentCreateSchema.safeParse({
-			...values,
+			totalValue,
+			bankAccountForeignId,
+			cashierSessionForeignId: payment?.cashierSessionForeignId ?? null,
 			invoiceForeignId: invoice.id,
 		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			return;
 		}
+		if (!payment && installments.some((item) => !item.methodId || !item.date)) {
+			setError("Informe o tipo e a data de todas as parcelas.");
+			return;
+		}
+		setSaving(true);
 		try {
-			const saved = payment
-				? await update.mutateAsync({
-						input: parsed.data,
-						identity: { id: payment.id },
-					})
-				: await create.mutateAsync(parsed.data);
+			if (payment) {
+				await update.mutateAsync({
+					input: parsed.data,
+					identity: { id: payment.id },
+				});
+				await onSaved(await getPayment(payment.id));
+			} else {
+				const id = createdId ?? (await create.mutateAsync(parsed.data)).id;
+				setCreatedId(id);
+				for (let index = savedItems; index < installments.length; index++) {
+					const item = installments[index];
+					await createItem.mutateAsync({
+						paymentForeignId: id,
+						paymentMethodForeignId: item.methodId,
+						paymentDate: item.date,
+						installmentPrice: item.value,
+						isPaid: "false",
+					});
+					setSavedItems(index + 1);
+				}
+				await onSaved(await getPayment(id));
+			}
 			setError("");
-			await onSaved(saved);
 		} catch {
-			setError("Não foi possível salvar o pagamento.");
+			setError("Não foi possível salvar o pagamento. Tente novamente.");
+		} finally {
+			setSaving(false);
 		}
 	}
+
 	return (
 		<section className="grid gap-lg">
 			<Card className="m-0 rounded">
 				<CardContent>
-					<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-						<FieldSet className="sm:col-span-2">
+					<form onSubmit={submit} className="grid gap-md">
+						<FieldSet>
 							<FieldLegend>Pagamento</FieldLegend>
-							<FieldDescription>
-								Preencha os campos para salvar.
-							</FieldDescription>
-							<FieldGroup className="grid gap-md sm:grid-cols-2">
+							<FieldGroup className="grid gap-md sm:grid-cols-3">
 								<Field className="grid gap-1">
-									<FieldLabel htmlFor="payment-instant">Data</FieldLabel>
-									<Input
-										id="payment-instant"
-										type="date"
-										required
-										value={values.instant.slice(0, 10)}
-										onChange={(e) =>
-											setValues((current) => ({
-												...current,
-												instant: e.target.value,
-											}))
-										}
-									/>
-								</Field>
-								<Field className="grid gap-1">
-									<FieldLabel htmlFor="payment-total">Valor total</FieldLabel>
-									<Input
-										id="payment-total"
-										type="number"
-										step="0.01"
-										min="0"
-										required
-										value={values.totalValue}
-										onChange={(e) =>
-											setValues((current) => ({
-												...current,
-												totalValue: Number(e.target.value),
-											}))
-										}
-									/>
-								</Field>
-								<Field className="grid gap-1">
-									<FieldLabel htmlFor="invoice-payment-form-1">
-										Filial
-									</FieldLabel>
-									<SelectCombobox
-										id="invoice-payment-form-1"
-										required
-										className="h-9 rounded border border-input bg-background px-3"
-										value={values.branchForeignId}
-										onChange={(e) =>
-											setValues((current) => ({
-												...current,
-												branchForeignId: e.target.value,
-											}))
-										}
-									>
-										<option value="">Selecione</option>
-										{branches.map((item) => (
-											<option key={item.id} value={item.id}>
-												{item.name}
-											</option>
-										))}
-									</SelectCombobox>
-								</Field>
-								<Field className="grid gap-1">
-									<FieldLabel htmlFor="invoice-payment-form-2">
+									<FieldLabel htmlFor="payment-account">
 										Conta bancária
 									</FieldLabel>
 									<SelectCombobox
-										id="invoice-payment-form-2"
+										id="payment-account"
 										required
-										className="h-9 rounded border border-input bg-background px-3"
-										value={values.bankAccountForeignId}
-										onChange={(e) =>
-											setValues((current) => ({
-												...current,
-												bankAccountForeignId: e.target.value,
-											}))
-										}
+										disabled={Boolean(createdId)}
+										value={bankAccountForeignId}
+										onChange={(e) => setBankAccountForeignId(e.target.value)}
 									>
 										<option value="">Selecione</option>
 										{accounts.map((item) => (
@@ -175,46 +161,47 @@ export function InvoicePaymentForm({
 									</SelectCombobox>
 								</Field>
 								<Field className="grid gap-1">
-									<FieldLabel htmlFor="invoice-payment-form-3">
-										Usuário
-									</FieldLabel>
-									<SelectCombobox
-										id="invoice-payment-form-3"
-										required
-										className="h-9 rounded border border-input bg-background px-3"
-										value={values.userForeignId}
-										onChange={(e) =>
-											setValues((current) => ({
-												...current,
-												userForeignId: e.target.value,
-											}))
-										}
-									>
-										<option value="">Selecione</option>
-										{users.map((item) => (
-											<option key={item.id} value={item.id}>
-												{item.username}
-											</option>
-										))}
-									</SelectCombobox>
+									<FieldLabel htmlFor="payment-total">Valor total</FieldLabel>
+									<Input
+										id="payment-total"
+										value={totalValue.toFixed(2)}
+										readOnly
+									/>
 								</Field>
-								{error && (
-									<FieldError className="sm:col-span-2">{error}</FieldError>
+								{!payment && (
+									<Field className="grid gap-1">
+										<FieldLabel htmlFor="payment-count">Parcelas</FieldLabel>
+										<Input
+											id="payment-count"
+											type="number"
+											min={1}
+											max={120}
+											required
+											value={count}
+											disabled={Boolean(createdId)}
+											onChange={(e) => changeCount(Number(e.target.value))}
+										/>
+									</Field>
 								)}
-								<div className="sm:col-span-2">
-									<Button
-										type="submit"
-										disabled={create.isPending || update.isPending}
-									>
-										{create.isPending || update.isPending
-											? "Salvando..."
-											: payment
-												? "Salvar pagamento"
-												: "Cadastrar pagamento"}
-									</Button>
-								</div>
 							</FieldGroup>
 						</FieldSet>
+						{!payment && (
+							<PaymentInstallmentsTable
+								items={installments}
+								methods={methods}
+								totalCents={totalCents}
+								disabled={Boolean(createdId)}
+								onChange={setInstallments}
+							/>
+						)}
+						{error && <FieldError>{error}</FieldError>}
+						<Button type="submit" disabled={saving}>
+							{saving
+								? "Salvando..."
+								: payment
+									? "Salvar pagamento"
+									: "Cadastrar pagamento"}
+						</Button>
 					</form>
 				</CardContent>
 			</Card>

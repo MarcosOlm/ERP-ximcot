@@ -1,9 +1,8 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import {
 	Field,
-	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
@@ -17,7 +16,13 @@ import {
 	useCreatePaymentItem,
 	useUpdatePaymentItem,
 } from "../payment-item-hook";
-import { paymentItemCreateSchema } from "../payment-item-schema";
+import { paymentItemUpdateSchema } from "../payment-item-schema";
+import {
+	type Installment,
+	makeInstallments,
+	PaymentInstallmentsTable,
+} from "./payment-installments-table";
+
 export function PaymentItemForm({
 	payment,
 	methods,
@@ -27,176 +32,275 @@ export function PaymentItemForm({
 	methods: { id: string; method: string }[];
 	onSaved: () => Promise<void>;
 }) {
-	const [values, setValues] = useState({
-		paymentForeignId: payment.id,
+	const remainingCents = Math.max(
+		0,
+		Math.round(payment.totalValue * 100) -
+			payment.paymentItems.reduce(
+				(sum, item) => sum + Math.round(item.installmentPrice * 100),
+				0,
+			),
+	);
+	const [count, setCount] = useState(1);
+	const [installments, setInstallments] = useState<Installment[]>(() =>
+		makeInstallments(remainingCents, 1, methods[0]?.id ?? ""),
+	);
+	const [savedItems, setSavedItems] = useState(0);
+	const [saving, setSaving] = useState(false);
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const [editValues, setEditValues] = useState({
 		paymentMethodForeignId: "",
-		paymentDate: new Date().toISOString().slice(0, 10),
-		installmentPrice: payment.totalValue,
+		paymentDate: "",
+		installmentPrice: 0,
 		isPaid: "false",
 	});
-	const [editingId, setEditingId] = useState<string | null>(null);
-	const [error, setError] = useState("");
+	const [batchError, setBatchError] = useState("");
+	const [editError, setEditError] = useState("");
 	const create = useCreatePaymentItem();
 	const update = useUpdatePaymentItem();
-	async function submit(event: FormEvent<HTMLFormElement>) {
+	useEffect(() => {
+		setCount(1);
+		setSavedItems(0);
+		setInstallments(makeInstallments(remainingCents, 1, methods[0]?.id ?? ""));
+		setBatchError("");
+	}, [remainingCents, methods[0]?.id]);
+
+	function changeCount(next: number) {
+		if (!Number.isInteger(next) || next < 1 || next > 120) return;
+		setCount(next);
+		setInstallments(
+			makeInstallments(
+				remainingCents,
+				next,
+				installments[0]?.methodId ?? methods[0]?.id ?? "",
+			),
+		);
+	}
+
+	async function createInstallments(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		const parsed = paymentItemCreateSchema.safeParse({
-			...values,
+		if (installments.some((item) => !item.methodId || !item.date)) {
+			setBatchError("Informe o tipo e a data de todas as parcelas.");
+			return;
+		}
+		setSaving(true);
+		try {
+			for (let index = savedItems; index < installments.length; index++) {
+				const item = installments[index];
+				await create.mutateAsync({
+					paymentForeignId: payment.id,
+					paymentMethodForeignId: item.methodId,
+					paymentDate: item.date,
+					installmentPrice: item.value,
+					isPaid: "false",
+				});
+				setSavedItems(index + 1);
+			}
+			setBatchError("");
+			await onSaved();
+		} catch {
+			setBatchError(
+				"Não foi possível salvar todas as parcelas. Tente novamente.",
+			);
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	async function saveEdit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (!editingId) return;
+		const parsed = paymentItemUpdateSchema.safeParse({
+			...editValues,
 			paymentForeignId: payment.id,
 		});
 		if (!parsed.success) {
-			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
+			setEditError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			return;
 		}
 		try {
-			if (editingId)
-				await update.mutateAsync({
-					input: parsed.data,
-					identity: { id: editingId },
-				});
-			else await create.mutateAsync(parsed.data);
-			setError("");
-			setEditingId(null);
-			setValues({
-				paymentForeignId: payment.id,
-				paymentMethodForeignId: "",
-				paymentDate: new Date().toISOString().slice(0, 10),
-				installmentPrice: payment.totalValue,
-				isPaid: "false",
+			await update.mutateAsync({
+				input: parsed.data,
+				identity: { id: editingId },
 			});
+			setEditingId(null);
+			setEditError("");
 			await onSaved();
 		} catch {
-			setError("Não foi possível salvar a parcela.");
+			setEditError("Não foi possível salvar a parcela.");
 		}
 	}
+
 	return (
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
-				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<FieldSet className="sm:col-span-2">
-						<FieldLegend>Parcelas</FieldLegend>
-						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
-						<FieldGroup className="grid gap-md sm:grid-cols-2">
-							<Field className="grid gap-1">
-								<FieldLabel htmlFor="payment-item-form-1">
-									Forma de pagamento
-								</FieldLabel>
-								<SelectCombobox
-									id="payment-item-form-1"
-									required
-									className="h-9 rounded border border-input bg-background px-3"
-									value={values.paymentMethodForeignId}
-									onChange={(e) =>
-										setValues((current) => ({
-											...current,
-											paymentMethodForeignId: e.target.value,
-										}))
-									}
-								>
-									<option value="">Selecione</option>
-									{methods.map((item) => (
-										<option key={item.id} value={item.id}>
-											{item.method}
-										</option>
-									))}
-								</SelectCombobox>
-							</Field>
-							<Field className="grid gap-1">
-								<FieldLabel htmlFor="installment-date">Vencimento</FieldLabel>
-								<Input
-									id="installment-date"
-									type="date"
-									required
-									value={values.paymentDate}
-									onChange={(e) =>
-										setValues((current) => ({
-											...current,
-											paymentDate: e.target.value,
-										}))
-									}
-								/>
-							</Field>
-							<Field className="grid gap-1">
-								<FieldLabel htmlFor="installment-value">Valor</FieldLabel>
-								<Input
-									id="installment-value"
-									type="number"
-									step="0.01"
-									min="0"
-									required
-									value={values.installmentPrice}
-									onChange={(e) =>
-										setValues((current) => ({
-											...current,
-											installmentPrice: Number(e.target.value),
-										}))
-									}
-								/>
-							</Field>
-							<Field className="grid gap-1">
-								<FieldLabel htmlFor="payment-item-form-2">Situação</FieldLabel>
-								<SelectCombobox
-									id="payment-item-form-2"
-									className="h-9 rounded border border-input bg-background px-3"
-									value={values.isPaid}
-									onChange={(e) =>
-										setValues((current) => ({
-											...current,
-											isPaid: e.target.value,
-										}))
-									}
-								>
-									<option value="false">Pendente</option>
-									<option value="true">Pago</option>
-								</SelectCombobox>
-							</Field>
-							{error && (
-								<FieldError className="sm:col-span-2">{error}</FieldError>
-							)}
-							<div className="sm:col-span-2">
-								<Button
-									type="submit"
-									disabled={create.isPending || update.isPending}
-								>
-									{editingId ? "Salvar parcela" : "Adicionar parcela"}
-								</Button>
-							</div>
-						</FieldGroup>
-					</FieldSet>
-				</form>
-				<ul className="grid gap-sm">
-					{payment.paymentItems.map((item) => (
-						<li
-							key={item.id}
-							className="flex items-center justify-between border-b py-sm"
-						>
-							<span>
-								{item.paymentDate} ·{" "}
-								{item.installmentPrice.toLocaleString("pt-BR", {
-									style: "currency",
-									currency: "BRL",
-								})}{" "}
-								· {item.isPaid === "true" ? "Pago" : "Pendente"}
-							</span>
-							<Button
-								variant="outline"
-								type="button"
-								onClick={() => {
-									setEditingId(item.id);
-									setValues({
-										paymentForeignId: payment.id,
-										paymentMethodForeignId: item.paymentMethodForeignId,
-										paymentDate: item.paymentDate.slice(0, 10),
-										installmentPrice: item.installmentPrice,
-										isPaid: item.isPaid,
-									});
-								}}
+				{remainingCents > 0 && (
+					<form onSubmit={createInstallments} className="grid gap-md">
+						<FieldSet>
+							<FieldLegend>Gerar parcelas</FieldLegend>
+							<FieldGroup className="grid gap-md sm:grid-cols-2">
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="payment-item-count">
+										Quantidade de parcelas
+									</FieldLabel>
+									<Input
+										id="payment-item-count"
+										type="number"
+										min={1}
+										max={120}
+										required
+										value={count}
+										disabled={saving || savedItems > 0}
+										onChange={(event) =>
+											changeCount(Number(event.target.value))
+										}
+									/>
+								</Field>
+							</FieldGroup>
+						</FieldSet>
+						<PaymentInstallmentsTable
+							items={installments}
+							methods={methods}
+							totalCents={remainingCents}
+							disabled={saving || savedItems > 0}
+							onChange={setInstallments}
+						/>
+						{batchError && <FieldError>{batchError}</FieldError>}
+						<Button type="submit" disabled={saving}>
+							{saving ? "Salvando..." : "Gerar parcelas"}
+						</Button>
+					</form>
+				)}
+				{editingId && (
+					<form onSubmit={saveEdit} className="grid gap-md sm:grid-cols-2">
+						<FieldSet className="sm:col-span-2">
+							<FieldLegend>Alterar parcela</FieldLegend>
+							<FieldGroup className="grid gap-md sm:grid-cols-2">
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="edit-payment-method">
+										Tipo de pagamento
+									</FieldLabel>
+									<SelectCombobox
+										id="edit-payment-method"
+										required
+										value={editValues.paymentMethodForeignId}
+										onChange={(event) =>
+											setEditValues((current) => ({
+												...current,
+												paymentMethodForeignId: event.target.value,
+											}))
+										}
+									>
+										<option value="">Selecione</option>
+										{methods.map((item) => (
+											<option key={item.id} value={item.id}>
+												{item.method}
+											</option>
+										))}
+									</SelectCombobox>
+								</Field>
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="edit-payment-date">Data</FieldLabel>
+									<Input
+										id="edit-payment-date"
+										type="date"
+										required
+										value={editValues.paymentDate}
+										onChange={(event) =>
+											setEditValues((current) => ({
+												...current,
+												paymentDate: event.target.value,
+											}))
+										}
+									/>
+								</Field>
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="edit-payment-value">Valor</FieldLabel>
+									<Input
+										id="edit-payment-value"
+										type="number"
+										min={0}
+										step="0.01"
+										required
+										value={editValues.installmentPrice}
+										onChange={(event) =>
+											setEditValues((current) => ({
+												...current,
+												installmentPrice: Number(event.target.value),
+											}))
+										}
+									/>
+								</Field>
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="edit-payment-status">
+										Situação
+									</FieldLabel>
+									<SelectCombobox
+										id="edit-payment-status"
+										value={editValues.isPaid}
+										onChange={(event) =>
+											setEditValues((current) => ({
+												...current,
+												isPaid: event.target.value,
+											}))
+										}
+									>
+										<option value="false">Pendente</option>
+										<option value="true">Pago</option>
+									</SelectCombobox>
+								</Field>
+								{editError && (
+									<FieldError className="sm:col-span-2">{editError}</FieldError>
+								)}
+								<div className="flex gap-sm sm:col-span-2">
+									<Button type="submit" disabled={update.isPending}>
+										Salvar parcela
+									</Button>
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() => setEditingId(null)}
+									>
+										Cancelar
+									</Button>
+								</div>
+							</FieldGroup>
+						</FieldSet>
+					</form>
+				)}
+				{payment.paymentItems.length > 0 && (
+					<ul className="grid gap-sm">
+						{payment.paymentItems.map((item) => (
+							<li
+								key={item.id}
+								className="flex items-center justify-between border-b py-sm"
 							>
-								Alterar
-							</Button>
-						</li>
-					))}
-				</ul>
+								<span>
+									{item.paymentDate} ·{" "}
+									{item.installmentPrice.toLocaleString("pt-BR", {
+										style: "currency",
+										currency: "BRL",
+									})}{" "}
+									· {item.isPaid === "true" ? "Pago" : "Pendente"}
+								</span>
+								<Button
+									variant="outline"
+									type="button"
+									onClick={() => {
+										setEditingId(item.id);
+										setEditValues({
+											paymentMethodForeignId: item.paymentMethodForeignId,
+											paymentDate: item.paymentDate.slice(0, 10),
+											installmentPrice: item.installmentPrice,
+											isPaid: item.isPaid,
+										});
+									}}
+								>
+									Alterar
+								</Button>
+							</li>
+						))}
+					</ul>
+				)}
 			</CardContent>
 		</Card>
 	);

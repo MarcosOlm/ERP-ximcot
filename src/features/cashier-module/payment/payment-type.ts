@@ -6,28 +6,21 @@ import type {
 export type PaymentCreateForm = z.infer<typeof paymentCreateSchema>;
 export type PaymentUpdateForm = z.infer<typeof paymentUpdateSchema>;
 export type PaymentCreateRequest = {
-	instant: string;
 	totalValue: number;
 	bankAccountForeignId: string;
 	cashierSessionForeignId: string | null;
 	invoiceForeignId: string;
-	branchForeignId: string;
-	userForeignId: string;
 };
 export type PaymentUpdateRequest = {
 	id: string;
-	instant: string;
 	totalValue: number;
 	bankAccountForeignId: string;
 	cashierSessionForeignId: string | null;
 	invoiceForeignId: string;
-	branchForeignId: string;
-	userForeignId: string;
 };
 export type PaymentResponse = {
 	id: string;
 	bankAccountForeignId: string;
-	instant: string;
 	totalValue: number;
 	cashierSessionForeignId: string | null;
 	invoiceForeignId: string;
@@ -44,7 +37,6 @@ export type PaymentListResponse = {
 	payments: {
 		id: string;
 		bankAccountForeignId: string;
-		instant: string;
 		totalValue: number;
 		cashierSessionForeignId: string | null;
 		invoiceForeignId: string;

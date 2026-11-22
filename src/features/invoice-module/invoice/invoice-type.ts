@@ -127,7 +127,6 @@ export type InvoiceResponse = {
 	} | null;
 	payment: {
 		id: string;
-		instant: string;
 		totalValue: number;
 		cashierSessionForeignId: string | null;
 
