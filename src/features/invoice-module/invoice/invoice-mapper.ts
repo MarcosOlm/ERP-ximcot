@@ -14,7 +14,6 @@ export const invoiceCreateMapper = (
 	operationForeignId: input.operationForeignId,
 	partnerForeignId: input.partnerForeignId,
 	transporterForeignId: input.transporterForeignId,
-	branchForeignId: input.branchForeignId,
 	orderForeignId: input.orderForeignId || null,
 	paymentForeignId: input.paymentForeignId || null,
 });
@@ -28,7 +27,6 @@ export const invoiceUpdateMapper = (
 	operationForeignId: input.operationForeignId,
 	partnerForeignId: input.partnerForeignId,
 	transporterForeignId: input.transporterForeignId,
-	branchForeignId: input.branchForeignId,
 	orderForeignId: input.orderForeignId || null,
 	paymentForeignId: input.paymentForeignId || null,
 });
@@ -49,9 +47,9 @@ export const invoiceResponseMapper = (input: InvoiceResponse): Invoice => ({
 		? input.emitter.id
 		: input.addressee.id,
 	transporterForeignId: input.transporter?.id,
-	branchForeignId: input.branchForeignId ?? (input.operation.isInput
-		? input.addressee.id
-		: input.emitter.id),
+	branchForeignId:
+		input.branchForeignId ??
+		(input.operation.isInput ? input.addressee.id : input.emitter.id),
 	orderForeignId: input.order?.id ?? null,
 	paymentForeignId: input.payment?.id ?? null,
 });

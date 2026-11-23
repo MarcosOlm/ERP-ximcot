@@ -34,7 +34,7 @@ export function OrderDataTable({ items }: { items: Order[] }) {
 				<ContextMenuGroup>
 					<ContextMenuItem
 						onClick={() =>
-							navigate({ to: "/orcamentos/$id", params: { id: item.id } })
+							navigate({ to: "/pedido/$id", params: { id: item.id } })
 						}
 					>
 						Alterar pedido

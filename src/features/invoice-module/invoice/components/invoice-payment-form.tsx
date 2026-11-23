@@ -28,7 +28,6 @@ import { useCreatePaymentItem } from "#/features/cashier-module/payment-item/pay
 import type { Invoice } from "../invoice-type";
 
 type Props = {
-	branches: { id: string; name: string }[];
 	invoice: Invoice;
 	payment?: Payment;
 	accounts: { id: string; bank: string }[];
@@ -52,26 +51,27 @@ export function InvoicePaymentForm({
 			)) * 100,
 	);
 	const totalValue = totalCents / 100;
+	const defaultPaymentMethodId = methods[0]?.id ?? "";
 	const [bankAccountForeignId, setBankAccountForeignId] = useState(
 		payment?.bankAccountForeignId ?? "",
 	);
 	const [count, setCount] = useState(1);
 	const [installments, setInstallments] = useState<Installment[]>(() =>
-		makeInstallments(totalCents, 1, methods[0]?.id ?? ""),
+		makeInstallments(totalCents, 1, defaultPaymentMethodId),
 	);
 	const [error, setError] = useState("");
 	const [createdId, setCreatedId] = useState<string | null>(null);
-	const [savedItems, setSavedItems] = useState(0);
+	const [savedItemIds, setSavedItemIds] = useState<string[]>([]);
 	const [saving, setSaving] = useState(false);
 	const create = useCreatePayment();
 	const update = useUpdatePayment();
 	const createItem = useCreatePaymentItem();
 	useEffect(() => {
-		if (!createdId)
-			setInstallments(
-				makeInstallments(totalCents, count, methods[0]?.id ?? ""),
-			);
-	}, [totalCents]);
+		if (createdId) return;
+		setCount(1);
+		setSavedItemIds([]);
+		setInstallments(makeInstallments(totalCents, 1, defaultPaymentMethodId));
+	}, [createdId, defaultPaymentMethodId, totalCents]);
 
 	function changeCount(next: number) {
 		if (!Number.isInteger(next) || next < 1 || next > 120) return;
@@ -80,7 +80,7 @@ export function InvoicePaymentForm({
 			makeInstallments(
 				totalCents,
 				next,
-				installments[0]?.methodId ?? methods[0]?.id ?? "",
+				installments[0]?.methodId ?? defaultPaymentMethodId,
 			),
 		);
 	}
@@ -112,16 +112,30 @@ export function InvoicePaymentForm({
 			} else {
 				const id = createdId ?? (await create.mutateAsync(parsed.data)).id;
 				setCreatedId(id);
-				for (let index = savedItems; index < installments.length; index++) {
-					const item = installments[index];
-					await createItem.mutateAsync({
-						paymentForeignId: id,
-						paymentMethodForeignId: item.methodId,
-						paymentDate: item.date,
-						installmentPrice: item.value,
-						isPaid: "false",
-					});
-					setSavedItems(index + 1);
+				const pendingItems = installments.filter(
+					(item) => !savedItemIds.includes(item.id),
+				);
+				const results = await Promise.allSettled(
+					pendingItems.map((item) =>
+						createItem.mutateAsync({
+							paymentForeignId: id,
+							paymentMethodForeignId: item.methodId,
+							paymentDate: item.date,
+							installmentPrice: item.value,
+							isPaid: "false",
+						}),
+					),
+				);
+				const succeededIds = pendingItems
+					.filter((_, index) => results[index].status === "fulfilled")
+					.map((item) => item.id);
+				if (succeededIds.length)
+					setSavedItemIds((current) => [...current, ...succeededIds]);
+				if (results.some((result) => result.status === "rejected")) {
+					setError(
+						"Algumas parcelas não foram salvas. Tente novamente para enviar somente as pendentes.",
+					);
+					return;
 				}
 				await onSaved(await getPayment(id));
 			}
@@ -190,7 +204,7 @@ export function InvoicePaymentForm({
 								items={installments}
 								methods={methods}
 								totalCents={totalCents}
-								disabled={Boolean(createdId)}
+								disabled={saving || Boolean(createdId)}
 								onChange={setInstallments}
 							/>
 						)}

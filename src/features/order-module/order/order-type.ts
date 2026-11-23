@@ -6,7 +6,6 @@ export type OrderCreateRequest = {
 	sellerForeignId: string;
 	clientForeignId: string;
 	operationForeignId: string;
-	branchForeignId: string;
 };
 export type OrderUpdateRequest = {
 	id: string;
@@ -14,7 +13,6 @@ export type OrderUpdateRequest = {
 	sellerForeignId: string;
 	clientForeignId: string;
 	operationForeignId: string;
-	branchForeignId: string;
 };
 export type OrderResponse = {
 	id: string;

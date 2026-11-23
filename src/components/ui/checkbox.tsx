@@ -1,11 +1,13 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "cn";
 import { Check, Minus } from "lucide-react";
+import { useReadOnly } from "#/components/read-only-scope";
 
 export function Checkbox({
 	className,
 	...props
 }: CheckboxPrimitive.Root.Props) {
+	const readOnly = useReadOnly();
 	return (
 		<CheckboxPrimitive.Root
 			data-slot="checkbox"
@@ -14,6 +16,7 @@ export function Checkbox({
 				className,
 			)}
 			{...props}
+			disabled={readOnly || props.disabled}
 		>
 			<CheckboxPrimitive.Indicator className="flex items-center justify-center">
 				<Check className="size-3.5 group-data-indeterminate/checkbox:hidden" />

@@ -78,7 +78,6 @@ function RouteComponent() {
 									operationForeignId: order.operation.id,
 									partnerForeignId: order.client.id,
 									orderForeignId: order.id,
-									branchForeignId: order.branchForeignId,
 								}}
 							/>
 						</>

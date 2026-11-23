@@ -1,8 +1,10 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "cn";
 import type * as React from "react";
+import { useReadOnly } from "#/components/read-only-scope";
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+	const readOnly = useReadOnly();
 	return (
 		<InputPrimitive
 			type={type}
@@ -12,6 +14,12 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
 				className,
 			)}
 			{...props}
+			readOnly={readOnly || props.readOnly}
+			disabled={
+				props.disabled ||
+				(readOnly &&
+					(type === "checkbox" || type === "radio" || type === "file"))
+			}
 		/>
 	);
 }

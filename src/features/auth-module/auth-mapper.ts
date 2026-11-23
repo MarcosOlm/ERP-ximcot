@@ -5,6 +5,7 @@ import type {
 	SelectBranchResponseOutputDto,
 	SignInRequestInputDto,
 	SignInRequestOutputDto,
+	UserSession,
 } from "./auth-type";
 
 export const signInRequestMapper = (
@@ -31,3 +32,8 @@ export const selectBranchResponseMapper = (
 		token: input.token,
 	};
 };
+
+export const employmentBranches = (session: UserSession) =>
+	session.employments
+		.filter((employment) => employment.isEnable)
+		.map((employment) => employment.branch);

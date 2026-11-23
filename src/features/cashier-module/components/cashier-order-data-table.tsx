@@ -58,7 +58,7 @@ export function CashierOrderDataTable({ items }: { items: Order[] }) {
 					)}
 					<ContextMenuItem
 						onClick={() =>
-							navigate({ to: "/orcamentos/$id", params: { id: item.id } })
+							navigate({ to: "/pedido/$id", params: { id: item.id } })
 						}
 					>
 						Ver pedido

@@ -1,13 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 import { OrderTabs } from "#/features/order-module/order/components/order-tabs";
 import { orderOptions } from "#/features/order-module/order/order-hook";
 import { loadOrderFormData } from "#/features/order-module/order/order-page-loader";
-export const Route = createFileRoute("/_app/_sales/orcamentos/$id")({
+export const Route = createFileRoute("/_app/_sales/pedido/$id")({
 	loader: async ({ context, params }) => {
-		const [order, data] = await Promise.all([
-			context.queryClient.ensureQueryData(orderOptions(params.id)),
-			loadOrderFormData(context.queryClient),
-		]);
+		const order = await context.queryClient.ensureQueryData(
+			orderOptions(params.id),
+		);
+		const data = canEditDetail(context.queryClient, "ORDER")
+			? await loadOrderFormData(context.queryClient)
+			: {
+					sellers: [order.seller],
+					clients: [order.client],
+					operations: [order.operation],
+					products: order.orderItems.map((item) => item.product),
+				};
 		return { order, data };
 	},
 	component: RouteComponent,

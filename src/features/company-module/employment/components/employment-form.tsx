@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Building2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { useReadOnly } from "#/components/read-only-scope";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Checkbox } from "#/components/ui/checkbox";
@@ -25,13 +26,20 @@ export function EmploymentForm({
 	user: User;
 	onSaved: () => Promise<void>;
 }) {
-	const branches = useQuery(branchsOptions());
+	const readOnly = useReadOnly();
+	const branches = useQuery({ ...branchsOptions(), enabled: !readOnly });
 	const [draft, setDraft] = useState<Record<string, boolean>>({});
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const create = useCreateEmployment();
 	const update = useUpdateEmployment();
-	const items = branches.data ?? [];
+	const items = readOnly
+		? user.employments.map((employment) => ({
+				...employment.branch,
+				branchOrder: "",
+			}))
+		: (branches.data ?? []);
+	const showItems = readOnly || branches.isSuccess;
 
 	function existing(branchId: string) {
 		return user.employments.find((item) => item.branch.id === branchId);
@@ -99,12 +107,12 @@ export function EmploymentForm({
 							Marque as filiais às quais este usuário terá acesso.
 						</FieldDescription>
 						<FieldGroup className="gap-md">
-							{branches.isPending && (
+							{!readOnly && branches.isPending && (
 								<p className="text-sm text-muted-foreground">
 									Carregando filiais...
 								</p>
 							)}
-							{branches.isError && (
+							{!readOnly && branches.isError && (
 								<div className="grid gap-sm">
 									<FieldError>Não foi possível carregar as filiais.</FieldError>
 									<Button
@@ -117,12 +125,12 @@ export function EmploymentForm({
 									</Button>
 								</div>
 							)}
-							{branches.isSuccess && items.length === 0 && (
+							{showItems && items.length === 0 && (
 								<p className="text-sm text-muted-foreground">
 									Nenhuma filial disponível.
 								</p>
 							)}
-							{branches.isSuccess && items.length > 0 && (
+							{showItems && items.length > 0 && (
 								<ul className="grid gap-sm" aria-label="Filiais disponíveis">
 									{items.map((branch) => (
 										<li key={branch.id}>
@@ -155,7 +163,8 @@ export function EmploymentForm({
 															{branch.name}
 														</span>
 														<span className="mt-0.5 block truncate text-xs text-muted-foreground">
-															Filial {branch.branchOrder}
+															{branch.branchOrder &&
+																`Filial ${branch.branchOrder}`}
 														</span>
 													</span>
 												</FieldLabel>
@@ -165,7 +174,7 @@ export function EmploymentForm({
 								</ul>
 							)}
 							{error && <FieldError>{error}</FieldError>}
-							{branches.isSuccess && items.length > 0 && (
+							{showItems && items.length > 0 && (
 								<Button
 									type="submit"
 									className="w-fit"

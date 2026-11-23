@@ -1,5 +1,10 @@
 import { BuildingsIcon, UserIcon } from "@phosphor-icons/react";
 import { Link, type ToOptions } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { canViewRoute } from "#/features/auth-module/auth-permissions";
+import type { UserSession } from "#/features/auth-module/auth-type";
+import { getCompanyFromToken } from "#/features/auth-module/company-token";
+import { companyTokenStore } from "#/stores/company-token.store";
 import { ChangeCompanyDrawer } from "./change-company-drawer";
 import {
 	Sidebar,
@@ -108,7 +113,7 @@ const navigation: SidebarNavigationGroup[] = [
 			{
 				link: "Pedidos",
 				nav: {
-					to: "/orcamentos",
+					to: "/pedido",
 				},
 			},
 			{
@@ -120,13 +125,13 @@ const navigation: SidebarNavigationGroup[] = [
 				nav: {
 					to: "/frente-caixa",
 				},
-      },
-      {
-        link: "Controle de caixa",
-        nav: {
-          to: "/frente-caixa/sessoes"
-        }
-			}
+			},
+			{
+				link: "Controle de caixa",
+				nav: {
+					to: "/frente-caixa/sessoes",
+				},
+			},
 		],
 	},
 	{
@@ -149,16 +154,26 @@ const navigation: SidebarNavigationGroup[] = [
 	},
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ session }: { session: UserSession }) {
+	const token = companyTokenStore((state) => state.token);
+	const currentCompany = useMemo(() => getCompanyFromToken(token), [token]);
+	const visibleNavigation = navigation
+		.map((group) => ({
+			...group,
+			items: group.items.filter((item) =>
+				canViewRoute(session, item.nav.to ?? ""),
+			),
+		}))
+		.filter((group) => group.items.length > 0);
 	return (
 		<Sidebar className="border-0" collapsible="offcanvas">
 			<SidebarHeader className="px-xl pt-[calc(var(--space-xl)*1.5)] pb-0">
 				<h1 className="text-lg-display text-sidebar-foreground">Multi ERP</h1>
 			</SidebarHeader>
 
-			<SidebarContent className="pt-xl">
+			<SidebarContent className="pt-md">
 				<SidebarGroup className="px-xl py-0">
-					{navigation.map((sidebarGroup) => (
+					{visibleNavigation.map((sidebarGroup) => (
 						<div className="flex flex-col mb-5" key={sidebarGroup.title}>
 							<SidebarGroupLabel className="h-auto px-0 pb-sm text-md-body font-medium tracking-[0.04em] text-sidebar-foreground/45 uppercase">
 								{sidebarGroup.title}
@@ -190,10 +205,10 @@ export function AppSidebar() {
 							</span>
 							<span className="min-w-0 flex-1 leading-tight">
 								<span className="block truncate text-sm-body font-medium text-sidebar-foreground">
-									joaomarcos.tocmix
+									{session.username}
 								</span>
 								<span className="mt-0.5 block truncate text-xs text-sidebar-foreground/50">
-									MUSICPRO JP
+									{currentCompany?.companyName ?? "Empresa não identificada"}
 								</span>
 							</span>
 						</div>

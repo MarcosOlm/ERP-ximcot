@@ -1,4 +1,18 @@
 import type z from "zod";
+
+export type UserSession = {
+	username: string;
+	permissions: {
+		isEnable: boolean;
+		module: { id: string; applicationModule: string };
+		permissionMethod: { id: string; method: string };
+	}[];
+	employments: {
+		isEnable: boolean;
+		branch: { id: string; name: string };
+	}[];
+};
+
 import type {
 	selectBranchRequestSchema,
 	signInRequestSchema,

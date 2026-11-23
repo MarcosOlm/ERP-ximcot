@@ -9,7 +9,12 @@ import type {
 	SelectBranchResponseInputDto,
 	SelectBranchResponseOutputDto,
 	SignInRequestInputDto,
+	UserSession,
 } from "./auth-type";
+
+export async function getSession(): Promise<UserSession> {
+	return (await api.get<UserSession>("/me")).data;
+}
 
 export const signIn = async (data: SignInRequestInputDto): Promise<void> => {
 	const output = signInRequestMapper(data);

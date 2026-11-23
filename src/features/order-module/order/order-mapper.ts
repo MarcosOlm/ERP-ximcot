@@ -12,7 +12,6 @@ export const orderCreateMapper = (
 	sellerForeignId: input.sellerForeignId,
 	clientForeignId: input.clientForeignId,
 	operationForeignId: input.operationForeignId,
-	branchForeignId: input.branchForeignId,
 });
 export const orderUpdateMapper = (
 	input: OrderUpdateForm,
@@ -23,7 +22,6 @@ export const orderUpdateMapper = (
 	sellerForeignId: input.sellerForeignId,
 	clientForeignId: input.clientForeignId,
 	operationForeignId: input.operationForeignId,
-	branchForeignId: input.branchForeignId,
 });
 export const orderResponseMapper = (input: OrderResponse): Order => ({
 	id: input.id,

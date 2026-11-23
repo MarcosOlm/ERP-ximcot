@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BranchForm } from "#/features/company-module/branch/components/branch-form";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 import { branchOptions } from "#/features/company-module/branch/branch-hook";
+import { BranchForm } from "#/features/company-module/branch/components/branch-form";
 import { companysOptions } from "#/features/company-module/company/company-hook";
 export const Route = createFileRoute("/_app/_crm/filiais/$id")({
 	loader: async ({ context, params }) => {
-		const [item, companies] = await Promise.all([
-			context.queryClient.ensureQueryData(branchOptions(params.id)),
-			context.queryClient.ensureQueryData(companysOptions()),
-		]);
+		const item = await context.queryClient.ensureQueryData(
+			branchOptions(params.id),
+		);
+		const companies = canEditDetail(context.queryClient, "COMPANY")
+			? await context.queryClient.ensureQueryData(companysOptions())
+			: [{ id: item.companyForeignId, name: item.companyForeignId }];
 		return { item, companies };
 	},
 	component: RouteComponent,

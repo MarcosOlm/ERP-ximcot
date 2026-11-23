@@ -13,14 +13,18 @@ import {
 	FieldLegend,
 	FieldSet,
 } from "#/components/ui/field";
-import { useSelectBranch } from "#/features/auth-module/auth-hook";
+import {
+	sessionOptions,
+	useSelectBranch,
+} from "#/features/auth-module/auth-hook";
+import { employmentBranches } from "#/features/auth-module/auth-mapper";
 import { selectBranchRequestSchema } from "#/features/auth-module/auth-schema";
 import type { SelectBranchRequestInputDto } from "#/features/auth-module/auth-type";
-import { branchsOptions as branchesOptions } from "#/features/company-module/branch/branch-hook";
 import { cn } from "#/lib/utils";
 import { companyTokenStore } from "#/stores/company-token.store";
 
 export const Route = createFileRoute("/_auth/escolher-empresa")({
+	ssr: false,
 	component: RouteComponent,
 	head: () => ({
 		meta: [{ title: "Escolher filial | MultiERP" }],
@@ -29,7 +33,10 @@ export const Route = createFileRoute("/_auth/escolher-empresa")({
 
 function RouteComponent() {
 	const navigate = useNavigate();
-	const branchesQuery = useQuery(branchesOptions());
+	const branchesQuery = useQuery({
+		...sessionOptions(),
+		select: employmentBranches,
+	});
 	const selectBranch = useSelectBranch();
 	const setCompanyToken = companyTokenStore((state) => state.setToken);
 	const {
@@ -158,7 +165,7 @@ function RouteComponent() {
 																	{branch.name}
 																</span>
 																<span className="mt-0.5 block truncate text-xs text-muted-foreground">
-																	Filial {branch.branchOrder}
+																	Filial autorizada
 																</span>
 															</span>
 															<ArrowRight

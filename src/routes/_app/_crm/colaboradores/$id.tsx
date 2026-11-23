@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 import { PartnerTabs } from "#/features/partner-module/partner/components/partner-tabs";
-import { partnerTypesOptions } from "#/features/partner-module/partner-type/partner-type-hook";
 import { partnerOptions } from "#/features/partner-module/partner/partner-hook";
+import { partnerTypesOptions } from "#/features/partner-module/partner-type/partner-type-hook";
 export const Route = createFileRoute("/_app/_crm/colaboradores/$id")({
 	loader: async ({ context, params }) => {
-		const [partner, types] = await Promise.all([
-			context.queryClient.ensureQueryData(partnerOptions(params.id)),
-			context.queryClient.ensureQueryData(partnerTypesOptions()),
-		]);
+		const partner = await context.queryClient.ensureQueryData(
+			partnerOptions(params.id),
+		);
+		const types = canEditDetail(context.queryClient, "PARTNER")
+			? await context.queryClient.ensureQueryData(partnerTypesOptions())
+			: partner.partnerItems.map((item) => item.partnerType);
 		return { partner, types };
 	},
 	component: RouteComponent,

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OrderTabs } from "#/features/order-module/order/components/order-tabs";
 import { loadOrderFormData } from "#/features/order-module/order/order-page-loader";
-export const Route = createFileRoute("/_app/_sales/orcamentos/cadastrar")({
+export const Route = createFileRoute("/_app/_sales/pedido/cadastrar")({
 	loader: ({ context }) => loadOrderFormData(context.queryClient),
 	component: RouteComponent,
 });

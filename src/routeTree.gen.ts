@@ -40,9 +40,9 @@ import { Route as AppFinanceFormasPagamentoCadastrarRouteImport } from './routes
 import { Route as AppSalesFrenteCaixaIndexRouteImport } from './routes/_app/_sales/frente-caixa/index'
 import { Route as AppSalesFrenteCaixaFaturarPedidoRouteImport } from './routes/_app/_sales/frente-caixa/faturar-pedido'
 import { Route as AppSalesFrenteCaixaOperacoesCaixaRouteImport } from './routes/_app/_sales/frente-caixa/operacoes-caixa'
-import { Route as AppSalesOrcamentosIndexRouteImport } from './routes/_app/_sales/orcamentos/index'
-import { Route as AppSalesOrcamentosIdRouteImport } from './routes/_app/_sales/orcamentos/$id'
-import { Route as AppSalesOrcamentosCadastrarRouteImport } from './routes/_app/_sales/orcamentos/cadastrar'
+import { Route as AppSalesPedidoIndexRouteImport } from './routes/_app/_sales/pedido/index'
+import { Route as AppSalesPedidoIdRouteImport } from './routes/_app/_sales/pedido/$id'
+import { Route as AppSalesPedidoCadastrarRouteImport } from './routes/_app/_sales/pedido/cadastrar'
 import { Route as AppStockDepositosIndexRouteImport } from './routes/_app/_stock/depositos/index'
 import { Route as AppStockDepositosIdRouteImport } from './routes/_app/_stock/depositos/$id'
 import { Route as AppStockDepositosCadastrarRouteImport } from './routes/_app/_stock/depositos/cadastrar'
@@ -231,22 +231,21 @@ const AppSalesFrenteCaixaOperacoesCaixaRoute =
     path: '/frente-caixa/operacoes-caixa',
     getParentRoute: () => AppRouteRoute,
   } as any)
-const AppSalesOrcamentosIndexRoute = AppSalesOrcamentosIndexRouteImport.update({
-  id: '/_sales/orcamentos/',
-  path: '/orcamentos/',
+const AppSalesPedidoIndexRoute = AppSalesPedidoIndexRouteImport.update({
+  id: '/_sales/pedido/',
+  path: '/pedido/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppSalesOrcamentosIdRoute = AppSalesOrcamentosIdRouteImport.update({
-  id: '/_sales/orcamentos/$id',
-  path: '/orcamentos/$id',
+const AppSalesPedidoIdRoute = AppSalesPedidoIdRouteImport.update({
+  id: '/_sales/pedido/$id',
+  path: '/pedido/$id',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppSalesOrcamentosCadastrarRoute =
-  AppSalesOrcamentosCadastrarRouteImport.update({
-    id: '/_sales/orcamentos/cadastrar',
-    path: '/orcamentos/cadastrar',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
+const AppSalesPedidoCadastrarRoute = AppSalesPedidoCadastrarRouteImport.update({
+  id: '/_sales/pedido/cadastrar',
+  path: '/pedido/cadastrar',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppStockDepositosIndexRoute = AppStockDepositosIndexRouteImport.update({
   id: '/_stock/depositos/',
   path: '/depositos/',
@@ -387,8 +386,8 @@ export interface FileRoutesByFullPath {
   '/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
   '/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
-  '/orcamentos/$id': typeof AppSalesOrcamentosIdRoute
-  '/orcamentos/cadastrar': typeof AppSalesOrcamentosCadastrarRoute
+  '/pedido/$id': typeof AppSalesPedidoIdRoute
+  '/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
   '/depositos/$id': typeof AppStockDepositosIdRoute
   '/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/lancamentos/$id': typeof AppStockLancamentosIdRoute
@@ -409,7 +408,7 @@ export interface FileRoutesByFullPath {
   '/contas-receber/': typeof AppFinanceContasReceberIndexRoute
   '/formas-pagamento/': typeof AppFinanceFormasPagamentoIndexRoute
   '/frente-caixa/': typeof AppSalesFrenteCaixaIndexRoute
-  '/orcamentos/': typeof AppSalesOrcamentosIndexRoute
+  '/pedido/': typeof AppSalesPedidoIndexRoute
   '/depositos/': typeof AppStockDepositosIndexRoute
   '/lancamentos/': typeof AppStockLancamentosIndexRoute
   '/operacoes/': typeof AppStockOperacoesIndexRoute
@@ -443,8 +442,8 @@ export interface FileRoutesByTo {
   '/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
   '/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
-  '/orcamentos/$id': typeof AppSalesOrcamentosIdRoute
-  '/orcamentos/cadastrar': typeof AppSalesOrcamentosCadastrarRoute
+  '/pedido/$id': typeof AppSalesPedidoIdRoute
+  '/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
   '/depositos/$id': typeof AppStockDepositosIdRoute
   '/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/lancamentos/$id': typeof AppStockLancamentosIdRoute
@@ -465,7 +464,7 @@ export interface FileRoutesByTo {
   '/contas-receber': typeof AppFinanceContasReceberIndexRoute
   '/formas-pagamento': typeof AppFinanceFormasPagamentoIndexRoute
   '/frente-caixa': typeof AppSalesFrenteCaixaIndexRoute
-  '/orcamentos': typeof AppSalesOrcamentosIndexRoute
+  '/pedido': typeof AppSalesPedidoIndexRoute
   '/depositos': typeof AppStockDepositosIndexRoute
   '/lancamentos': typeof AppStockLancamentosIndexRoute
   '/operacoes': typeof AppStockOperacoesIndexRoute
@@ -501,8 +500,8 @@ export interface FileRoutesById {
   '/_app/_finance/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
   '/_app/_sales/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/_app/_sales/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
-  '/_app/_sales/orcamentos/$id': typeof AppSalesOrcamentosIdRoute
-  '/_app/_sales/orcamentos/cadastrar': typeof AppSalesOrcamentosCadastrarRoute
+  '/_app/_sales/pedido/$id': typeof AppSalesPedidoIdRoute
+  '/_app/_sales/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
   '/_app/_stock/depositos/$id': typeof AppStockDepositosIdRoute
   '/_app/_stock/depositos/cadastrar': typeof AppStockDepositosCadastrarRoute
   '/_app/_stock/lancamentos/$id': typeof AppStockLancamentosIdRoute
@@ -523,7 +522,7 @@ export interface FileRoutesById {
   '/_app/_finance/contas-receber/': typeof AppFinanceContasReceberIndexRoute
   '/_app/_finance/formas-pagamento/': typeof AppFinanceFormasPagamentoIndexRoute
   '/_app/_sales/frente-caixa/': typeof AppSalesFrenteCaixaIndexRoute
-  '/_app/_sales/orcamentos/': typeof AppSalesOrcamentosIndexRoute
+  '/_app/_sales/pedido/': typeof AppSalesPedidoIndexRoute
   '/_app/_stock/depositos/': typeof AppStockDepositosIndexRoute
   '/_app/_stock/lancamentos/': typeof AppStockLancamentosIndexRoute
   '/_app/_stock/operacoes/': typeof AppStockOperacoesIndexRoute
@@ -559,8 +558,8 @@ export interface FileRouteTypes {
     | '/formas-pagamento/cadastrar'
     | '/frente-caixa/faturar-pedido'
     | '/frente-caixa/operacoes-caixa'
-    | '/orcamentos/$id'
-    | '/orcamentos/cadastrar'
+    | '/pedido/$id'
+    | '/pedido/cadastrar'
     | '/depositos/$id'
     | '/depositos/cadastrar'
     | '/lancamentos/$id'
@@ -581,7 +580,7 @@ export interface FileRouteTypes {
     | '/contas-receber/'
     | '/formas-pagamento/'
     | '/frente-caixa/'
-    | '/orcamentos/'
+    | '/pedido/'
     | '/depositos/'
     | '/lancamentos/'
     | '/operacoes/'
@@ -615,8 +614,8 @@ export interface FileRouteTypes {
     | '/formas-pagamento/cadastrar'
     | '/frente-caixa/faturar-pedido'
     | '/frente-caixa/operacoes-caixa'
-    | '/orcamentos/$id'
-    | '/orcamentos/cadastrar'
+    | '/pedido/$id'
+    | '/pedido/cadastrar'
     | '/depositos/$id'
     | '/depositos/cadastrar'
     | '/lancamentos/$id'
@@ -637,7 +636,7 @@ export interface FileRouteTypes {
     | '/contas-receber'
     | '/formas-pagamento'
     | '/frente-caixa'
-    | '/orcamentos'
+    | '/pedido'
     | '/depositos'
     | '/lancamentos'
     | '/operacoes'
@@ -672,8 +671,8 @@ export interface FileRouteTypes {
     | '/_app/_finance/formas-pagamento/cadastrar'
     | '/_app/_sales/frente-caixa/faturar-pedido'
     | '/_app/_sales/frente-caixa/operacoes-caixa'
-    | '/_app/_sales/orcamentos/$id'
-    | '/_app/_sales/orcamentos/cadastrar'
+    | '/_app/_sales/pedido/$id'
+    | '/_app/_sales/pedido/cadastrar'
     | '/_app/_stock/depositos/$id'
     | '/_app/_stock/depositos/cadastrar'
     | '/_app/_stock/lancamentos/$id'
@@ -694,7 +693,7 @@ export interface FileRouteTypes {
     | '/_app/_finance/contas-receber/'
     | '/_app/_finance/formas-pagamento/'
     | '/_app/_sales/frente-caixa/'
-    | '/_app/_sales/orcamentos/'
+    | '/_app/_sales/pedido/'
     | '/_app/_stock/depositos/'
     | '/_app/_stock/lancamentos/'
     | '/_app/_stock/operacoes/'
@@ -934,25 +933,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSalesFrenteCaixaOperacoesCaixaRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_sales/orcamentos/': {
-      id: '/_app/_sales/orcamentos/'
-      path: '/orcamentos'
-      fullPath: '/orcamentos/'
-      preLoaderRoute: typeof AppSalesOrcamentosIndexRouteImport
+    '/_app/_sales/pedido/': {
+      id: '/_app/_sales/pedido/'
+      path: '/pedido'
+      fullPath: '/pedido/'
+      preLoaderRoute: typeof AppSalesPedidoIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_sales/orcamentos/$id': {
-      id: '/_app/_sales/orcamentos/$id'
-      path: '/orcamentos/$id'
-      fullPath: '/orcamentos/$id'
-      preLoaderRoute: typeof AppSalesOrcamentosIdRouteImport
+    '/_app/_sales/pedido/$id': {
+      id: '/_app/_sales/pedido/$id'
+      path: '/pedido/$id'
+      fullPath: '/pedido/$id'
+      preLoaderRoute: typeof AppSalesPedidoIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_sales/orcamentos/cadastrar': {
-      id: '/_app/_sales/orcamentos/cadastrar'
-      path: '/orcamentos/cadastrar'
-      fullPath: '/orcamentos/cadastrar'
-      preLoaderRoute: typeof AppSalesOrcamentosCadastrarRouteImport
+    '/_app/_sales/pedido/cadastrar': {
+      id: '/_app/_sales/pedido/cadastrar'
+      path: '/pedido/cadastrar'
+      fullPath: '/pedido/cadastrar'
+      preLoaderRoute: typeof AppSalesPedidoCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/_stock/depositos/': {
@@ -1123,8 +1122,8 @@ interface AppRouteRouteChildren {
   AppFinanceFormasPagamentoCadastrarRoute: typeof AppFinanceFormasPagamentoCadastrarRoute
   AppSalesFrenteCaixaFaturarPedidoRoute: typeof AppSalesFrenteCaixaFaturarPedidoRoute
   AppSalesFrenteCaixaOperacoesCaixaRoute: typeof AppSalesFrenteCaixaOperacoesCaixaRoute
-  AppSalesOrcamentosIdRoute: typeof AppSalesOrcamentosIdRoute
-  AppSalesOrcamentosCadastrarRoute: typeof AppSalesOrcamentosCadastrarRoute
+  AppSalesPedidoIdRoute: typeof AppSalesPedidoIdRoute
+  AppSalesPedidoCadastrarRoute: typeof AppSalesPedidoCadastrarRoute
   AppStockDepositosIdRoute: typeof AppStockDepositosIdRoute
   AppStockDepositosCadastrarRoute: typeof AppStockDepositosCadastrarRoute
   AppStockLancamentosIdRoute: typeof AppStockLancamentosIdRoute
@@ -1145,7 +1144,7 @@ interface AppRouteRouteChildren {
   AppFinanceContasReceberIndexRoute: typeof AppFinanceContasReceberIndexRoute
   AppFinanceFormasPagamentoIndexRoute: typeof AppFinanceFormasPagamentoIndexRoute
   AppSalesFrenteCaixaIndexRoute: typeof AppSalesFrenteCaixaIndexRoute
-  AppSalesOrcamentosIndexRoute: typeof AppSalesOrcamentosIndexRoute
+  AppSalesPedidoIndexRoute: typeof AppSalesPedidoIndexRoute
   AppStockDepositosIndexRoute: typeof AppStockDepositosIndexRoute
   AppStockLancamentosIndexRoute: typeof AppStockLancamentosIndexRoute
   AppStockOperacoesIndexRoute: typeof AppStockOperacoesIndexRoute
@@ -1179,8 +1178,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSalesFrenteCaixaFaturarPedidoRoute: AppSalesFrenteCaixaFaturarPedidoRoute,
   AppSalesFrenteCaixaOperacoesCaixaRoute:
     AppSalesFrenteCaixaOperacoesCaixaRoute,
-  AppSalesOrcamentosIdRoute: AppSalesOrcamentosIdRoute,
-  AppSalesOrcamentosCadastrarRoute: AppSalesOrcamentosCadastrarRoute,
+  AppSalesPedidoIdRoute: AppSalesPedidoIdRoute,
+  AppSalesPedidoCadastrarRoute: AppSalesPedidoCadastrarRoute,
   AppStockDepositosIdRoute: AppStockDepositosIdRoute,
   AppStockDepositosCadastrarRoute: AppStockDepositosCadastrarRoute,
   AppStockLancamentosIdRoute: AppStockLancamentosIdRoute,
@@ -1201,7 +1200,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppFinanceContasReceberIndexRoute: AppFinanceContasReceberIndexRoute,
   AppFinanceFormasPagamentoIndexRoute: AppFinanceFormasPagamentoIndexRoute,
   AppSalesFrenteCaixaIndexRoute: AppSalesFrenteCaixaIndexRoute,
-  AppSalesOrcamentosIndexRoute: AppSalesOrcamentosIndexRoute,
+  AppSalesPedidoIndexRoute: AppSalesPedidoIndexRoute,
   AppStockDepositosIndexRoute: AppStockDepositosIndexRoute,
   AppStockLancamentosIndexRoute: AppStockLancamentosIndexRoute,
   AppStockOperacoesIndexRoute: AppStockOperacoesIndexRoute,

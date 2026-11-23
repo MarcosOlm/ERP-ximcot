@@ -24,7 +24,6 @@ type Props = {
 		partnerItems: { isEnable: boolean; partnerType: { name: string } }[];
 	})[];
 	orders: { id: string; orderNumber: number }[];
-	branches: { id: string; name: string }[];
 	onSaved: (invoice: Invoice) => void | Promise<void>;
 	draft?: Partial<InvoiceCreateForm>;
 	registerSubmit: (submit: (() => Promise<void>) | null) => void;
@@ -36,7 +35,6 @@ const initial: InvoiceCreateForm = {
 	operationForeignId: "",
 	partnerForeignId: "",
 	transporterForeignId: "",
-	branchForeignId: "",
 	orderForeignId: null,
 	paymentForeignId: null,
 };
@@ -46,7 +44,6 @@ export function InvoiceForm({
 	operations,
 	partners,
 	orders,
-	branches,
 	onSaved,
 	registerSubmit,
 	onFailed,
@@ -71,14 +68,12 @@ export function InvoiceForm({
 					transporterForeignId: invoice.transporterForeignId,
 					orderForeignId: invoice.orderForeignId,
 					paymentForeignId: invoice.paymentForeignId,
-					branchForeignId: invoice.branchForeignId ?? "",
 				}
 			: { ...initial, ...draft },
 	);
 	const selectedOperation = operations.find(
 		(item) => item.id === values.operationForeignId,
 	);
-	const isInput = selectedOperation?.isInput;
 	const eligiblePartners = partners.filter((item) =>
 		item.partnerItems.some(
 			(entry) =>
@@ -116,7 +111,7 @@ export function InvoiceForm({
 						identity: { id: invoice.id },
 					})
 				: await create.mutateAsync(parsed.data);
-			await onSaved({ ...saved, branchForeignId: parsed.data.branchForeignId });
+			await onSaved(saved);
 		} catch {
 			setError("Não foi possível salvar o lançamento.");
 			onFailed();
@@ -175,9 +170,7 @@ export function InvoiceForm({
 							</Field>
 							<Field className="grid gap-1">
 								<FieldLabel htmlFor="invoice-form-2">
-									{isInput === false
-										? "Destinatário (cliente)"
-										: "Emitente (fornecedor)"}
+									Cliente/Fornecedor
 								</FieldLabel>
 								<SelectCombobox
 									id="invoice-form-2"
@@ -216,27 +209,6 @@ export function InvoiceForm({
 								>
 									<option value="">Selecione</option>
 									{transporters.map((item) => (
-										<option key={item.id} value={item.id}>
-											{item.name}
-										</option>
-									))}
-								</SelectCombobox>
-							</Field>
-							<Field className="grid gap-1">
-								<FieldLabel htmlFor="invoice-form-4">
-									{isInput === false
-										? "Emitente (filial)"
-										: "Destinatário (filial)"}
-								</FieldLabel>
-								<SelectCombobox
-									id="invoice-form-4"
-									className="border-input bg-background h-9 rounded border px-3"
-									required
-									value={values.branchForeignId}
-									onChange={(e) => change("branchForeignId", e.target.value)}
-								>
-									<option value="">Selecione</option>
-									{branches.map((item) => (
 										<option key={item.id} value={item.id}>
 											{item.name}
 										</option>

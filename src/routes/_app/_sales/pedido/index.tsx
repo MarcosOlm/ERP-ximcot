@@ -4,7 +4,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { OrderDataTable } from "#/features/order-module/order/components/order-data-table";
 import { ordersOptions } from "#/features/order-module/order/order-hook";
-export const Route = createFileRoute("/_app/_sales/orcamentos/")({
+export const Route = createFileRoute("/_app/_sales/pedido/")({
 	loader: ({ context }) => context.queryClient.ensureQueryData(ordersOptions()),
 	component: RouteComponent,
 });
@@ -29,7 +29,7 @@ function RouteComponent() {
 						/>
 						<Button
 							type="button"
-							onClick={() => navigate({ to: "/orcamentos/cadastrar" })}
+							onClick={() => navigate({ to: "/pedido/cadastrar" })}
 						>
 							Cadastrar pedido
 						</Button>

@@ -21,7 +21,6 @@ type Props = {
 	sellers: Choice[];
 	clients: Choice[];
 	operations: Choice[];
-	branches: Choice[];
 	onSaved: (order: Order) => void;
 	registerSubmit: (submit: (() => Promise<void>) | null) => void;
 	onFailed: () => void;
@@ -31,7 +30,6 @@ export function OrderForm({
 	sellers,
 	clients,
 	operations,
-	branches,
 	onSaved,
 	registerSubmit,
 	onFailed,
@@ -49,7 +47,6 @@ export function OrderForm({
 		sellerForeignId: order?.sellerForeignId ?? "",
 		clientForeignId: order?.clientForeignId ?? "",
 		operationForeignId: order?.operationForeignId ?? "",
-		branchForeignId: order?.branchForeignId ?? "",
 		invoiceForeignId: order?.invoiceForeignId ?? null,
 	});
 	const [error, setError] = useState("");
@@ -72,7 +69,7 @@ export function OrderForm({
 						identity: { id: order.id },
 					})
 				: await create.mutateAsync(parsed.data as OrderCreateForm);
-			onSaved({ ...saved, branchForeignId: values.branchForeignId });
+			onSaved(saved);
 			setError("");
 		} catch {
 			setError("Não foi possível salvar o pedido.");
@@ -96,7 +93,6 @@ export function OrderForm({
 									["sellerForeignId", "Vendedor", sellers],
 									["clientForeignId", "Cliente", clients],
 									["operationForeignId", "Operação", operations],
-									["branchForeignId", "Filial", branches],
 								] as const
 							).map(([key, label, choices]) => (
 								<Field key={key} className="grid gap-1">

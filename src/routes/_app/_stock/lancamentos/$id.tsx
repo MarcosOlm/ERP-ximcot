@@ -1,13 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 import { InvoiceTabs } from "#/features/invoice-module/invoice/components/invoice-tabs";
-import { loadInvoiceFormData } from "#/features/invoice-module/invoice/invoice-page-loader";
 import { invoiceOptions } from "#/features/invoice-module/invoice/invoice-hook";
+import { loadInvoiceFormData } from "#/features/invoice-module/invoice/invoice-page-loader";
 export const Route = createFileRoute("/_app/_stock/lancamentos/$id")({
 	loader: async ({ context, params }) => {
-		const [invoice, data] = await Promise.all([
-			context.queryClient.ensureQueryData(invoiceOptions(params.id)),
-			loadInvoiceFormData(context.queryClient),
-		]);
+		const invoice = await context.queryClient.ensureQueryData(
+			invoiceOptions(params.id),
+		);
+		const partner = invoice.operation.isInput
+			? invoice.emitter
+			: invoice.addressee;
+		const data = canEditDetail(context.queryClient, "INVOICE")
+			? await loadInvoiceFormData(context.queryClient)
+			: {
+					operations: [invoice.operation],
+					partners: [
+						{
+							...partner,
+							partnerItems: [
+								{
+									isEnable: true,
+									partnerType: {
+										name: invoice.operation.isInput ? "MANUFACTOR" : "CLIENT",
+									},
+								},
+							],
+						},
+						{
+							...invoice.transporter,
+							partnerItems: [
+								{ isEnable: true, partnerType: { name: "TRANSPORTER" } },
+							],
+						},
+					],
+					orders: invoice.order ? [invoice.order] : [],
+					products: invoice.invoiceItems.map((item) => item.product),
+					deposits: invoice.invoiceItems.map((item) => item.deposit),
+					accounts: [],
+					users: [],
+					methods: [],
+				};
 		return { invoice, data };
 	},
 	component: RouteComponent,

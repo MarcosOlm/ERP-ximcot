@@ -1,4 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
+import { useReadOnly } from "#/components/read-only-scope";
 import {
 	Combobox,
 	ComboboxContent,
@@ -34,6 +35,7 @@ export function SelectCombobox({
 	disabled,
 	className,
 }: Props) {
+	const readOnly = useReadOnly();
 	const options = Children.toArray(children)
 		.filter(
 			(child) =>
@@ -55,6 +57,8 @@ export function SelectCombobox({
 	return (
 		<div className="relative w-full">
 			<Combobox
+				readOnly={readOnly}
+				disabled={disabled}
 				items={options
 					.filter((option) => option.value !== "")
 					.map((option) => option.value)}
@@ -63,7 +67,7 @@ export function SelectCombobox({
 					options.find((item) => item.value === option)?.label ?? option
 				}
 				onValueChange={(option) =>
-					onChange({ target: { value: option ?? "" } })
+					!readOnly && onChange({ target: { value: option ?? "" } })
 				}
 			>
 				<ComboboxInput
@@ -93,6 +97,7 @@ export function SelectCombobox({
 					className="absolute bottom-0 left-0 h-px w-px opacity-0"
 					required
 					value={String(value)}
+					readOnly={readOnly}
 					onChange={() => {}}
 				/>
 			)}

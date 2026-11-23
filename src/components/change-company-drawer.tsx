@@ -1,8 +1,12 @@
 import { BuildingsIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo, useState } from "react";
-import { useSelectBranch } from "#/features/auth-module/auth-hook";
-import { branchsOptions as branchesOptions } from "#/features/company-module/branch/branch-hook";
+import {
+	sessionOptions,
+	useSelectBranch,
+} from "#/features/auth-module/auth-hook";
+import { employmentBranches } from "#/features/auth-module/auth-mapper";
+import { getCompanyFromToken } from "#/features/auth-module/company-token";
 import { companyTokenStore } from "#/stores/company-token.store";
 import { Button } from "./ui/button";
 import {
@@ -16,50 +20,15 @@ import {
 	DrawerTrigger,
 } from "./ui/drawer";
 
-type BranchTokenPayload = {
-	id: string;
-	name: string;
-};
-
-function getBranchFromToken(
-	token: string | undefined,
-): BranchTokenPayload | null {
-	if (!token) return null;
-
-	try {
-		const payload = token.split(".")[1];
-		if (!payload) return null;
-
-		const normalizedPayload = payload
-			.replace(/-/g, "+")
-			.replace(/_/g, "/")
-			.padEnd(Math.ceil(payload.length / 4) * 4, "=");
-		const bytes = Uint8Array.from(atob(normalizedPayload), (character) =>
-			character.charCodeAt(0),
-		);
-		const decoded = JSON.parse(new TextDecoder().decode(bytes)) as {
-			id?: unknown;
-			name?: unknown;
-		};
-
-		if (typeof decoded.id !== "string" || typeof decoded.name !== "string") {
-			return null;
-		}
-
-		return { id: decoded.id, name: decoded.name };
-	} catch {
-		return null;
-	}
-}
-
 export function ChangeCompanyDrawer({ children }: { children: ReactElement }) {
 	const [open, setOpen] = useState(false);
 	const [selectionError, setSelectionError] = useState<string | null>(null);
 	const token = companyTokenStore((state) => state.token);
 	const setCompanyToken = companyTokenStore((state) => state.setToken);
-	const currentBranch = useMemo(() => getBranchFromToken(token), [token]);
+	const currentBranch = useMemo(() => getCompanyFromToken(token), [token]);
 	const branchesQuery = useQuery({
-		...branchesOptions(),
+		...sessionOptions(),
+		select: employmentBranches,
 		enabled: open,
 	});
 	const selectBranch = useSelectBranch();
@@ -193,7 +162,7 @@ export function ChangeCompanyDrawer({ children }: { children: ReactElement }) {
 													{branch.name}
 												</span>
 												<span className="mt-0.5 block truncate text-xs text-sidebar-foreground/35">
-													Filial {branch.branchOrder}
+													Filial autorizada
 												</span>
 											</span>
 											<span className="text-xs text-sidebar-foreground/35 transition-colors group-hover:text-primary">

@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 import { ProductTabs } from "#/features/product-module/product/components/product-tabs";
 import { productOptions } from "#/features/product-module/product/product-hook";
 import { loadProductFormData } from "#/features/product-module/product/product-page-loader";
 export const Route = createFileRoute("/_app/_stock/produtos/$id")({
 	loader: async ({ context, params }) => {
-		const [product, data] = await Promise.all([
-			context.queryClient.ensureQueryData(productOptions(params.id)),
-			loadProductFormData(context.queryClient),
-		]);
+		const product = await context.queryClient.ensureQueryData(
+			productOptions(params.id),
+		);
+		const data = canEditDetail(context.queryClient, "PRODUCT")
+			? await loadProductFormData(context.queryClient)
+			: { partners: [product.manufactor], types: [product.productType] };
 		return { product, data };
 	},
 	component: RouteComponent,

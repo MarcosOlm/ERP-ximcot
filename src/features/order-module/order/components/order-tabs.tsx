@@ -9,7 +9,6 @@ type Data = {
 	sellers: { id: string; name: string }[];
 	clients: { id: string; name: string }[];
 	operations: { id: string; name: string }[];
-	branches: { id: string; name: string }[];
 	products: { id: string; code: string; description: string }[];
 };
 export function OrderTabs({
@@ -80,7 +79,6 @@ export function OrderTabs({
 					sellers={data.sellers}
 					clients={data.clients}
 					operations={data.operations}
-					branches={data.branches}
 					registerSubmit={registerSubmit}
 					onFailed={() => {
 						pendingTab.current = null;

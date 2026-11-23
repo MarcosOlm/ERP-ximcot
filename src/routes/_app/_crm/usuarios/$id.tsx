@@ -3,13 +3,33 @@ import { modulesOptions } from "#/features/access-module/module/module-hook";
 import { permissionMethodsOptions } from "#/features/access-module/permission-method/permission-method-hook";
 import { UserTabs } from "#/features/access-module/user/components/user-tabs";
 import { userOptions } from "#/features/access-module/user/user-hook";
+import { canEditDetail } from "#/features/auth-module/can-edit-detail";
 export const Route = createFileRoute("/_app/_crm/usuarios/$id")({
 	loader: async ({ context, params }) => {
-		const [user, modules, methods] = await Promise.all([
-			context.queryClient.ensureQueryData(userOptions(params.id)),
-			context.queryClient.ensureQueryData(modulesOptions()),
-			context.queryClient.ensureQueryData(permissionMethodsOptions()),
-		]);
+		const user = await context.queryClient.ensureQueryData(
+			userOptions(params.id),
+		);
+		const canEdit = canEditDetail(context.queryClient, "ACCESS");
+		const [modules, methods] = canEdit
+			? await Promise.all([
+					context.queryClient.ensureQueryData(modulesOptions()),
+					context.queryClient.ensureQueryData(permissionMethodsOptions()),
+				])
+			: [
+					Array.from(
+						new Map(
+							user.permissions.map((item) => [item.module.id, item.module]),
+						).values(),
+					),
+					Array.from(
+						new Map(
+							user.permissions.map((item) => [
+								item.permissionMethod.id,
+								item.permissionMethod,
+							]),
+						).values(),
+					),
+				];
 		return { user, modules, methods };
 	},
 	component: RouteComponent,

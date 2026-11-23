@@ -1,6 +1,7 @@
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
+import { useReadOnly } from "#/components/read-only-scope";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getPayment } from "#/features/cashier-module/payment/payment-service";
 import type { Payment } from "#/features/cashier-module/payment/payment-type";
@@ -15,7 +16,6 @@ import { InvoiceItemForm } from "./invoice-item-form";
 import { InvoicePaymentForm } from "./invoice-payment-form";
 
 type Data = {
-	branches: { id: string; name: string }[];
 	operations: { id: string; name: string; isInput: boolean }[];
 	partners: {
 		id: string;
@@ -39,6 +39,7 @@ export function InvoiceTabs({
 	draft?: Partial<InvoiceCreateForm>;
 }) {
 	const [invoice, setInvoice] = useState(initialInvoice);
+	const readOnly = useReadOnly();
 	const [payment, setPayment] = useState<Payment | undefined>();
 	const [active, setActive] = useState("invoice");
 	const [waiting, setWaiting] = useState<string | null>(null);
@@ -55,7 +56,7 @@ export function InvoiceTabs({
 	async function refresh() {
 		if (!invoice) return;
 		const updated = await getInvoice(invoice.id);
-		setInvoice({ ...updated, branchForeignId: invoice.branchForeignId });
+		setInvoice(updated);
 		if (updated.payment?.id) setPayment(await getPayment(updated.payment.id));
 		await queryClient.invalidateQueries({
 			queryKey: ["invoice-module", "invoice"],
@@ -69,7 +70,12 @@ export function InvoiceTabs({
 			return;
 		}
 		if (invoice) {
-			if (next === "debit-payment" && invoice.payment?.id && !payment) {
+			if (
+				next === "debit-payment" &&
+				!readOnly &&
+				invoice.payment?.id &&
+				!payment
+			) {
 				setWaiting(next);
 				try {
 					setPayment(await getPayment(invoice.payment.id));
@@ -129,7 +135,6 @@ export function InvoiceTabs({
 					operations={data.operations}
 					partners={data.partners}
 					orders={data.orders}
-					branches={data.branches}
 					draft={draft}
 					onSaved={async (saved) => {
 						setInvoice(saved);
@@ -152,7 +157,6 @@ export function InvoiceTabs({
 										sellerForeignId: order.seller.id,
 										clientForeignId: order.client.id,
 										operationForeignId: order.operation.id,
-										branchForeignId: saved.branchForeignId,
 									},
 									{ id: order.id },
 								);
@@ -179,14 +183,48 @@ export function InvoiceTabs({
 				)}
 			</TabsContent>
 			<TabsContent value="debit-payment">
-				{invoice && (
+				{invoice && readOnly && (
+					<section className="rounded border border-border bg-card p-lg">
+						<h2 className="text-lg font-medium">Pagamento</h2>
+						{invoice.payment ? (
+							<>
+								<p>
+									Valor total:{" "}
+									{invoice.payment.totalValue.toLocaleString("pt-BR", {
+										style: "currency",
+										currency: "BRL",
+									})}
+								</p>
+								<ul className="mt-md grid gap-sm">
+									{invoice.payment.paymentItems.map((item) => (
+										<li
+											key={item.id}
+											className="rounded border border-border p-sm"
+										>
+											{item.paymentDate} ·{" "}
+											{item.installmentPrice.toLocaleString("pt-BR", {
+												style: "currency",
+												currency: "BRL",
+											})}{" "}
+											· {item.isPaid === "true" ? "Pago" : "Pendente"}
+										</li>
+									))}
+								</ul>
+							</>
+						) : (
+							<p className="text-muted-foreground">
+								Nenhum pagamento vinculado.
+							</p>
+						)}
+					</section>
+				)}
+				{invoice && !readOnly && (
 					<InvoicePaymentForm
 						invoice={invoice}
 						payment={payment}
 						accounts={data.accounts}
 						users={data.users}
 						methods={data.methods}
-						branches={data.branches}
 						onSaved={async (saved) => {
 							setPayment(saved);
 							if (
@@ -202,7 +240,6 @@ export function InvoiceTabs({
 										operationForeignId: invoice.operationForeignId,
 										partnerForeignId: invoice.partnerForeignId,
 										transporterForeignId: invoice.transporterForeignId,
-										branchForeignId: invoice.branchForeignId,
 										orderForeignId: invoice.orderForeignId,
 										paymentForeignId: saved.id,
 									},
