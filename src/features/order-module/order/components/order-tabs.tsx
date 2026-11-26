@@ -14,8 +14,10 @@ type Data = {
 export function OrderTabs({
 	initialOrder,
 	data,
+	readOnly = false,
 }: {
 	initialOrder?: Order;
+	readOnly?: boolean;
 	data: Data;
 }) {
 	const [order, setOrder] = useState(initialOrder);
@@ -74,34 +76,38 @@ export function OrderTabs({
 				</TabsTrigger>
 			</TabsList>
 			<TabsContent value="general">
-				<OrderForm
-					order={order}
-					sellers={data.sellers}
-					clients={data.clients}
-					operations={data.operations}
-					registerSubmit={registerSubmit}
-					onFailed={() => {
-						pendingTab.current = null;
-						setWaiting(false);
-					}}
-					onSaved={(saved) => {
-						setOrder(saved);
-						if (pendingTab.current) {
-							setActive(pendingTab.current);
+				<fieldset disabled={readOnly}>
+					<OrderForm
+						order={order}
+						sellers={data.sellers}
+						clients={data.clients}
+						operations={data.operations}
+						registerSubmit={registerSubmit}
+						onFailed={() => {
 							pendingTab.current = null;
 							setWaiting(false);
-						}
-					}}
-				/>
+						}}
+						onSaved={(saved) => {
+							setOrder(saved);
+							if (pendingTab.current) {
+								setActive(pendingTab.current);
+								pendingTab.current = null;
+								setWaiting(false);
+							}
+						}}
+					/>
+				</fieldset>
 			</TabsContent>
 			<TabsContent value="items">
-				{order && (
-					<OrderItemForm
-						order={order}
-						products={data.products}
-						onSaved={refresh}
-					/>
-				)}
+				<fieldset disabled={readOnly}>
+					{order && (
+						<OrderItemForm
+							order={order}
+							products={data.products}
+							onSaved={refresh}
+						/>
+					)}
+				</fieldset>
 			</TabsContent>
 		</Tabs>
 	);

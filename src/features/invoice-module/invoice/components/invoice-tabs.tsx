@@ -70,12 +70,7 @@ export function InvoiceTabs({
 			return;
 		}
 		if (invoice) {
-			if (
-				next === "debit-payment" &&
-				!readOnly &&
-				invoice.payment?.id &&
-				!payment
-			) {
+			if (next === "debit-payment" && !readOnly && invoice.payment?.id) {
 				setWaiting(next);
 				try {
 					setPayment(await getPayment(invoice.payment.id));

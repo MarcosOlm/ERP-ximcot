@@ -1,13 +1,18 @@
-import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-import type { CashierSession } from "../cashier-session-type";
-const helper = createColumnHelper<DataTableFeatures, CashierSession>();
+import type { CashierSessionListItem } from "../cashier-session-type";
+
+const helper = createColumnHelper<DataTableFeatures, CashierSessionListItem>();
 const columns = helper.columns([
+	helper.accessor((row) => row.user.username, {
+		id: "user",
+		header: "Usuário",
+	}),
 	helper.accessor("openInstant", { header: "Abertura" }),
 	helper.accessor("closeInstant", {
 		header: "Fechamento",
@@ -24,7 +29,7 @@ const columns = helper.columns([
 export function CashierSessionDataTable({
 	items,
 }: {
-	items: CashierSession[];
+	items: CashierSessionListItem[];
 }) {
 	const navigate = useNavigate();
 	return (

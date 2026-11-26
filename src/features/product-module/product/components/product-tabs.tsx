@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getProduct } from "../product-service";
 import type { Product } from "../product-type";
 import { ProductForm } from "./product-form";
+import { ProductHistoryTab } from "./product-history-tab";
 import { ProductTaxForm } from "./product-tax-form";
 
 type Data = {
@@ -73,6 +74,7 @@ export function ProductTabs({
 				>
 					Tributação
 				</TabsTrigger>
+				{initialProduct && <TabsTrigger value="history">Histórico</TabsTrigger>}
 			</TabsList>
 			<TabsContent value="product">
 				<ProductForm
@@ -104,6 +106,13 @@ export function ProductTabs({
 					/>
 				)}
 			</TabsContent>
+			{initialProduct && (
+				<TabsContent value="history">
+					{active === "history" && (
+						<ProductHistoryTab productId={initialProduct.id} />
+					)}
+				</TabsContent>
+			)}
 		</Tabs>
 	);
 }

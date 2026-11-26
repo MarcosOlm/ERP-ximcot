@@ -14,6 +14,7 @@ import { SelectCombobox } from "#/components/ui/select-combobox";
 import type { Payment } from "../../payment/payment-type";
 import {
 	useCreatePaymentItem,
+	useDeletePaymentItem,
 	useUpdatePaymentItem,
 } from "../payment-item-hook";
 import { paymentItemUpdateSchema } from "../payment-item-schema";
@@ -21,7 +22,9 @@ import {
 	type Installment,
 	makeInstallments,
 	PaymentInstallmentsTable,
+	removeInstallment,
 } from "./payment-installments-table";
+import { PaymentItemsDataTable } from "./payment-items-data-table";
 
 export function PaymentItemForm({
 	payment,
@@ -57,6 +60,20 @@ export function PaymentItemForm({
 	const [editError, setEditError] = useState("");
 	const create = useCreatePaymentItem();
 	const update = useUpdatePaymentItem();
+	const remove = useDeletePaymentItem();
+	const busy = saving || update.isPending || remove.isPending;
+	const [deleteError, setDeleteError] = useState("");
+	async function deleteItem(id: string) {
+		if (busy) return;
+		try {
+			await remove.mutateAsync(id);
+			if (editingId === id) setEditingId(null);
+			setDeleteError("");
+			await onSaved();
+		} catch {
+			setDeleteError("Não foi possível excluir a parcela. Tente novamente.");
+		}
+	}
 	useEffect(() => {
 		setCount(1);
 		setSavedItems(0);
@@ -78,6 +95,11 @@ export function PaymentItemForm({
 
 	async function createInstallments(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		if (busy) return;
+		if (!installments.length) {
+			setBatchError("Informe a quantidade para gerar parcelas.");
+			return;
+		}
 		if (installments.some((item) => !item.methodId || !item.date)) {
 			setBatchError("Informe o tipo e a data de todas as parcelas.");
 			return;
@@ -108,6 +130,7 @@ export function PaymentItemForm({
 
 	async function saveEdit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		if (busy) return;
 		if (!editingId) return;
 		const parsed = paymentItemUpdateSchema.safeParse({
 			...editValues,
@@ -135,7 +158,7 @@ export function PaymentItemForm({
 			<CardContent className="grid gap-lg">
 				{remainingCents > 0 && (
 					<form onSubmit={createInstallments} className="grid gap-md">
-						<FieldSet>
+						<FieldSet disabled={busy}>
 							<FieldLegend>Gerar parcelas</FieldLegend>
 							<FieldGroup className="grid gap-md sm:grid-cols-2">
 								<Field className="grid gap-1">
@@ -149,7 +172,7 @@ export function PaymentItemForm({
 										max={120}
 										required
 										value={count}
-										disabled={saving || savedItems > 0}
+										disabled={busy || savedItems > 0}
 										onChange={(event) =>
 											changeCount(Number(event.target.value))
 										}
@@ -161,18 +184,27 @@ export function PaymentItemForm({
 							items={installments}
 							methods={methods}
 							totalCents={remainingCents}
-							disabled={saving || savedItems > 0}
+							disabled={busy || savedItems > 0}
+							onDelete={(item) => {
+								const rows = removeInstallment(
+									installments,
+									item.id,
+									remainingCents,
+								);
+								setInstallments(rows);
+								setCount(rows.length);
+							}}
 							onChange={setInstallments}
 						/>
 						{batchError && <FieldError>{batchError}</FieldError>}
-						<Button type="submit" disabled={saving}>
+						<Button type="submit" disabled={busy}>
 							{saving ? "Salvando..." : "Gerar parcelas"}
 						</Button>
 					</form>
 				)}
 				{editingId && (
 					<form onSubmit={saveEdit} className="grid gap-md sm:grid-cols-2">
-						<FieldSet className="sm:col-span-2">
+						<FieldSet disabled={busy} className="sm:col-span-2">
 							<FieldLegend>Alterar parcela</FieldLegend>
 							<FieldGroup className="grid gap-md sm:grid-cols-2">
 								<Field className="grid gap-1">
@@ -252,7 +284,7 @@ export function PaymentItemForm({
 									<FieldError className="sm:col-span-2">{editError}</FieldError>
 								)}
 								<div className="flex gap-sm sm:col-span-2">
-									<Button type="submit" disabled={update.isPending}>
+									<Button type="submit" disabled={busy}>
 										Salvar parcela
 									</Button>
 									<Button
@@ -267,40 +299,22 @@ export function PaymentItemForm({
 						</FieldSet>
 					</form>
 				)}
-				{payment.paymentItems.length > 0 && (
-					<ul className="grid gap-sm">
-						{payment.paymentItems.map((item) => (
-							<li
-								key={item.id}
-								className="flex items-center justify-between border-b py-sm"
-							>
-								<span>
-									{item.paymentDate} ·{" "}
-									{item.installmentPrice.toLocaleString("pt-BR", {
-										style: "currency",
-										currency: "BRL",
-									})}{" "}
-									· {item.isPaid === "true" ? "Pago" : "Pendente"}
-								</span>
-								<Button
-									variant="outline"
-									type="button"
-									onClick={() => {
-										setEditingId(item.id);
-										setEditValues({
-											paymentMethodForeignId: item.paymentMethodForeignId,
-											paymentDate: item.paymentDate.slice(0, 10),
-											installmentPrice: item.installmentPrice,
-											isPaid: item.isPaid,
-										});
-									}}
-								>
-									Alterar
-								</Button>
-							</li>
-						))}
-					</ul>
-				)}
+				{deleteError && <FieldError>{deleteError}</FieldError>}
+				<PaymentItemsDataTable
+					items={payment.paymentItems}
+					methods={methods}
+					disabled={busy}
+					onDelete={(item) => void deleteItem(item.id)}
+					onEdit={(item) => {
+						setEditingId(item.id);
+						setEditValues({
+							paymentMethodForeignId: item.paymentMethodForeignId,
+							paymentDate: item.paymentDate.slice(0, 10),
+							installmentPrice: item.installmentPrice,
+							isPaid: item.isPaid,
+						});
+					}}
+				/>
 			</CardContent>
 		</Card>
 	);

@@ -1,8 +1,27 @@
-import { addDays, format, parseISO } from "date-fns";
+import {
+	editInstallmentValue,
+	type Installment,
+} from "../payment-installments";
+
+export {
+	editInstallmentValue,
+	type Installment,
+	makeInstallments,
+	removeInstallment,
+} from "../payment-installments";
+
+import { createColumnHelper } from "@tanstack/react-table";
+import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
+import { DataTable, type DataTableFeatures } from "#/components/data-table";
+import { useReadOnly } from "#/components/read-only-scope";
 import { Button } from "#/components/ui/button";
 import { Calendar } from "#/components/ui/calendar";
+import {
+	ContextMenuGroup,
+	ContextMenuItem,
+} from "#/components/ui/context-menu";
 import { Input } from "#/components/ui/input";
 import {
 	Popover,
@@ -10,109 +29,71 @@ import {
 	PopoverTrigger,
 } from "#/components/ui/popover";
 import { SelectCombobox } from "#/components/ui/select-combobox";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
 
-export type Installment = {
-	id: string;
-	value: number;
-	date: string;
-	methodId: string;
-	fixed: boolean;
-};
-
-export function makeInstallments(
-	totalCents: number,
-	count: number,
-	methodId: string,
-): Installment[] {
-	const base = Math.floor(totalCents / count);
-	return Array.from({ length: count }, (_, index) => ({
-		id: crypto.randomUUID(),
-		value: (base + (index < totalCents % count ? 1 : 0)) / 100,
-		date: format(addDays(new Date(), index * 30), "yyyy-MM-dd"),
-		methodId,
-		fixed: false,
-	}));
-}
-
-export function editInstallmentValue(
-	rows: Installment[],
-	index: number,
-	value: number,
-	totalCents: number,
-): Installment[] {
-	if (!Number.isFinite(value) || value < 0) return rows;
-	const releaseIndex =
-		rows.findIndex((row, rowIndex) => rowIndex !== index && !row.fixed) === -1
-			? index === rows.length - 1
-				? rows.length - 2
-				: rows.length - 1
-			: -1;
-	const availableRows = rows.map((row, rowIndex) =>
-		rowIndex === releaseIndex ? { ...row, fixed: false } : row,
-	);
-	const fixedOthers = availableRows.reduce(
-		(sum, row, rowIndex) =>
-			rowIndex !== index && row.fixed ? sum + Math.round(row.value * 100) : sum,
-		0,
-	);
-	const freeCount = availableRows.filter(
-		(row, rowIndex) => rowIndex !== index && !row.fixed,
-	).length;
-	const cents = freeCount
-		? Math.min(Math.round(value * 100), totalCents - fixedOthers)
-		: totalCents - fixedOthers;
-	if (cents < 0) return rows;
-	const remaining = totalCents - fixedOthers - cents;
-	const base = freeCount ? Math.floor(remaining / freeCount) : 0;
-	let freeIndex = 0;
-	return availableRows.map((row, rowIndex) => {
-		if (rowIndex === index) return { ...row, value: cents / 100, fixed: true };
-		if (row.fixed) return row;
-		const next = {
-			...row,
-			value: (base + (freeIndex < remaining % freeCount ? 1 : 0)) / 100,
-		};
-		freeIndex += 1;
-		return next;
-	});
-}
+const helper = createColumnHelper<DataTableFeatures, Installment>();
+const columns = helper.columns([
+	helper.display({ id: "number", header: "Parcela" }),
+	helper.accessor("value", { header: "Valor" }),
+	helper.accessor("date", { header: "Data" }),
+	helper.accessor("methodId", { header: "Tipo de pagamento" }),
+	helper.accessor("isPaid", { id: "isPaid", header: "Situação" }),
+]);
 
 export function PaymentInstallmentsTable({
 	items,
 	methods,
 	totalCents,
 	disabled,
+	showStatus = false,
 	onChange,
+	onDelete,
 }: {
 	items: Installment[];
 	methods: { id: string; method: string }[];
 	totalCents: number;
 	disabled?: boolean;
+	showStatus?: boolean;
 	onChange: (items: Installment[]) => void;
+	onDelete?: (item: Installment) => void;
 }) {
+	const readOnly = useReadOnly();
+	const locked = disabled || readOnly;
+	function change(id: string, values: Partial<Installment>) {
+		onChange(
+			items.map((item) => (item.id === id ? { ...item, ...values } : item)),
+		);
+	}
 	return (
-		<Table>
-			<TableHeader>
-				<TableRow>
-					<TableHead>Parcela</TableHead>
-					<TableHead>Valor</TableHead>
-					<TableHead>Data</TableHead>
-					<TableHead>Tipo de pagamento</TableHead>
-				</TableRow>
-			</TableHeader>
-			<TableBody>
-				{items.map((item, index) => (
-					<TableRow key={item.id}>
-						<TableCell>{index + 1}</TableCell>
-						<TableCell>
+		<DataTable
+			columns={
+				showStatus
+					? columns
+					: columns.filter((column) => column.id !== "isPaid")
+			}
+			data={items}
+			getRowId={(item) => item.id}
+			emptyMessage="Nenhuma parcela. Informe a quantidade para gerar parcelas."
+			renderContextMenu={(item) =>
+				!readOnly && onDelete ? (
+					<ContextMenuGroup>
+						<ContextMenuItem
+							variant="destructive"
+							disabled={locked}
+							onClick={() => onDelete(item)}
+						>
+							Excluir parcela
+						</ContextMenuItem>
+					</ContextMenuGroup>
+				) : null
+			}
+			renderCell={(cell) => {
+				const item = cell.row.original;
+				const index = cell.row.index;
+				switch (cell.column.id) {
+					case "number":
+						return index + 1;
+					case "value":
+						return (
 							<Input
 								aria-label={`Valor da parcela ${index + 1}`}
 								type="number"
@@ -121,7 +102,7 @@ export function PaymentInstallmentsTable({
 								step="0.01"
 								required
 								value={item.value}
-								disabled={disabled}
+								disabled={locked}
 								onChange={(event) =>
 									onChange(
 										editInstallmentValue(
@@ -133,16 +114,13 @@ export function PaymentInstallmentsTable({
 									)
 								}
 							/>
-						</TableCell>
-						<TableCell>
+						);
+					case "date":
+						return (
 							<Popover>
 								<PopoverTrigger
 									render={
-										<Button
-											type="button"
-											variant="outline"
-											disabled={disabled}
-										/>
+										<Button type="button" variant="outline" disabled={locked} />
 									}
 								>
 									<CalendarIcon />
@@ -155,32 +133,21 @@ export function PaymentInstallmentsTable({
 										locale={ptBR}
 										onSelect={(date) => {
 											if (date)
-												onChange(
-													items.map((row, rowIndex) =>
-														rowIndex === index
-															? { ...row, date: format(date, "yyyy-MM-dd") }
-															: row,
-													),
-												);
+												change(item.id, { date: format(date, "yyyy-MM-dd") });
 										}}
 									/>
 								</PopoverContent>
 							</Popover>
-						</TableCell>
-						<TableCell>
+						);
+					case "methodId":
+						return (
 							<SelectCombobox
 								id={`payment-method-${item.id}`}
 								required
-								disabled={disabled}
+								disabled={locked}
 								value={item.methodId}
 								onChange={(event) =>
-									onChange(
-										items.map((row, rowIndex) =>
-											rowIndex === index
-												? { ...row, methodId: event.target.value }
-												: row,
-										),
-									)
+									change(item.id, { methodId: event.target.value })
 								}
 							>
 								<option value="">Selecione</option>
@@ -190,10 +157,25 @@ export function PaymentInstallmentsTable({
 									</option>
 								))}
 							</SelectCombobox>
-						</TableCell>
-					</TableRow>
-				))}
-			</TableBody>
-		</Table>
+						);
+					case "isPaid":
+						return (
+							<SelectCombobox
+								aria-label={`Situação da parcela ${index + 1}`}
+								value={item.isPaid ?? "false"}
+								disabled={locked}
+								onChange={(event) =>
+									change(item.id, { isPaid: event.target.value })
+								}
+							>
+								<option value="false">Pendente</option>
+								<option value="true">Pago</option>
+							</SelectCombobox>
+						);
+					default:
+						return null;
+				}
+			}}
+		/>
 	);
 }

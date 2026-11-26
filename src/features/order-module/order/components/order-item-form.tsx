@@ -14,6 +14,7 @@ import { Input } from "#/components/ui/input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
 import {
 	useCreateOrderItem,
+	useDeleteOrderItem,
 	useUpdateOrderItem,
 } from "../../order-item/order-item-hook";
 import { orderItemCreateSchema } from "../../order-item/order-item-schema";
@@ -40,8 +41,31 @@ export function OrderItemForm({
 	const [error, setError] = useState("");
 	const create = useCreateOrderItem();
 	const update = useUpdateOrderItem();
+	const remove = useDeleteOrderItem();
+	const busy = create.isPending || update.isPending || remove.isPending;
+	async function deleteItem(id: string) {
+		if (busy) return;
+		try {
+			await remove.mutateAsync(id);
+			if (editingId === id) {
+				setEditingId(null);
+				setValues({
+					orderForeignId: order.id,
+					productCode: "",
+					sellingPrice: 0,
+					discount: 0,
+					quantity: 1,
+				});
+			}
+			setError("");
+			await onSaved();
+		} catch {
+			setError("Não foi possível excluir o item. Tente novamente.");
+		}
+	}
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		if (busy) return;
 		const parsed = orderItemCreateSchema.safeParse({
 			...values,
 			orderForeignId: order.id,
@@ -75,7 +99,7 @@ export function OrderItemForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-2">
-					<FieldSet className="sm:col-span-2">
+					<FieldSet disabled={busy} className="sm:col-span-2">
 						<FieldLegend>Itens do pedido</FieldLegend>
 						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
 						<FieldGroup className="grid gap-md sm:grid-cols-2">
@@ -130,10 +154,7 @@ export function OrderItemForm({
 								<FieldError className="sm:col-span-2">{error}</FieldError>
 							)}
 							<div className="sm:col-span-2">
-								<Button
-									type="submit"
-									disabled={create.isPending || update.isPending}
-								>
+								<Button type="submit" disabled={busy}>
 									{editingId ? "Salvar item" : "Adicionar item"}
 								</Button>
 							</div>
@@ -141,6 +162,10 @@ export function OrderItemForm({
 					</FieldSet>
 				</form>
 				<CreateOrderDataTable
+					disabled={busy}
+					onDelete={(item) => {
+						if (item.id) void deleteItem(item.id);
+					}}
 					items={order.orderItems}
 					onEdit={(item) => {
 						setEditingId(item.id ?? null);

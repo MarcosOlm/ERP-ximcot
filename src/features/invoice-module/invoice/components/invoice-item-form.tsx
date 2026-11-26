@@ -14,6 +14,7 @@ import { Input } from "#/components/ui/input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
 import {
 	useCreateInvoiceItem,
+	useDeleteInvoiceItem,
 	useUpdateInvoiceItem,
 } from "../../invoice-item/invoice-item-hook";
 import { invoiceItemCreateSchema } from "../../invoice-item/invoice-item-schema";
@@ -46,10 +47,35 @@ export function InvoiceItemForm({
 	const [error, setError] = useState("");
 	const create = useCreateInvoiceItem();
 	const update = useUpdateInvoiceItem();
+	const remove = useDeleteInvoiceItem();
+	const busy = create.isPending || update.isPending || remove.isPending;
 	const change = (key: keyof InvoiceItemCreateForm, value: string | number) =>
 		setValues((current) => ({ ...current, [key]: value }));
+	async function deleteItem(id: string) {
+		if (busy) return;
+		try {
+			await remove.mutateAsync(id);
+			if (editingId === id) {
+				setEditingId(null);
+				setValues({
+					invoiceForeignId: invoice.id,
+					productForeignId: "",
+					depositForeignId: "",
+					quantity: 1,
+					unitPrice: 0,
+					icms: 0,
+					ipi: 0,
+				});
+			}
+			setError("");
+			await onSaved();
+		} catch {
+			setError("Não foi possível excluir o item. Tente novamente.");
+		}
+	}
 	async function submit(event: FormEvent) {
 		event.preventDefault();
+		if (busy) return;
 		const parsed = invoiceItemCreateSchema.safeParse({
 			...values,
 			invoiceForeignId: invoice.id,
@@ -85,7 +111,7 @@ export function InvoiceItemForm({
 		<Card className="m-0 rounded">
 			<CardContent className="grid gap-lg">
 				<form onSubmit={submit} className="grid gap-md sm:grid-cols-3">
-					<FieldSet className="sm:col-span-2">
+					<FieldSet disabled={busy} className="sm:col-span-2">
 						<FieldLegend>Itens do lançamento</FieldLegend>
 						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
 						<FieldGroup className="grid gap-md sm:grid-cols-2">
@@ -148,10 +174,7 @@ export function InvoiceItemForm({
 								<FieldError className="sm:col-span-2">{error}</FieldError>
 							)}
 							<div className="sm:col-span-3">
-								<Button
-									type="submit"
-									disabled={create.isPending || update.isPending}
-								>
+								<Button type="submit" disabled={busy}>
 									{editingId ? "Salvar item" : "Adicionar item"}
 								</Button>
 							</div>
@@ -159,6 +182,10 @@ export function InvoiceItemForm({
 					</FieldSet>
 				</form>
 				<CreateInvoicesDataTable
+					disabled={busy}
+					onDelete={(item) => {
+						if (item.id) void deleteItem(item.id);
+					}}
 					items={invoice.invoiceItems}
 					onEdit={(item) => {
 						setEditingId(item.id);

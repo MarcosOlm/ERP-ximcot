@@ -8,6 +8,7 @@ import {
 	createOrder,
 	getOrder,
 	listOrders,
+	listOrdersWithoutInvoice,
 	updateOrder,
 } from "./order-service";
 import type { OrderUpdateForm, OrderUpdateRequest } from "./order-type";
@@ -15,6 +16,15 @@ export const ordersOptions = () =>
 	queryOptions({
 		queryKey: ["order-module", "order", companyTokenStore.getState().token],
 		queryFn: listOrders,
+	});
+export const ordersWithoutInvoiceOptions = () =>
+	queryOptions({
+		queryKey: [
+			"order-module",
+			"order-without-invoice",
+			companyTokenStore.getState().token,
+		],
+		queryFn: listOrdersWithoutInvoice,
 	});
 export const orderOptions = (id: string) =>
 	queryOptions({

@@ -29,3 +29,7 @@ export async function updateOrderItem(
 	);
 	return orderItemResponseMapper(data);
 }
+
+export async function deleteOrderItem(id: string): Promise<void> {
+	await api.delete(`/order-items/${encodeURIComponent(id)}`);
+}

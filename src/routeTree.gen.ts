@@ -38,7 +38,6 @@ import { Route as AppFinanceFormasPagamentoIndexRouteImport } from './routes/_ap
 import { Route as AppFinanceFormasPagamentoIdRouteImport } from './routes/_app/_finance/formas-pagamento/$id'
 import { Route as AppFinanceFormasPagamentoCadastrarRouteImport } from './routes/_app/_finance/formas-pagamento/cadastrar'
 import { Route as AppSalesFrenteCaixaIndexRouteImport } from './routes/_app/_sales/frente-caixa/index'
-import { Route as AppSalesFrenteCaixaFaturarPedidoRouteImport } from './routes/_app/_sales/frente-caixa/faturar-pedido'
 import { Route as AppSalesFrenteCaixaOperacoesCaixaRouteImport } from './routes/_app/_sales/frente-caixa/operacoes-caixa'
 import { Route as AppSalesPedidoIndexRouteImport } from './routes/_app/_sales/pedido/index'
 import { Route as AppSalesPedidoIdRouteImport } from './routes/_app/_sales/pedido/$id'
@@ -58,6 +57,7 @@ import { Route as AppStockProdutosCadastrarRouteImport } from './routes/_app/_st
 import { Route as AppStockTipoProdutoIndexRouteImport } from './routes/_app/_stock/tipo-produto/index'
 import { Route as AppStockTipoProdutoIdRouteImport } from './routes/_app/_stock/tipo-produto/$id'
 import { Route as AppStockTipoProdutoCadastrarRouteImport } from './routes/_app/_stock/tipo-produto/cadastrar'
+import { Route as AppSalesFrenteCaixaFaturarPedidoIdRouteImport } from './routes/_app/_sales/frente-caixa/faturar-pedido/$id'
 import { Route as AppSalesFrenteCaixaSessoesIndexRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/index'
 import { Route as AppSalesFrenteCaixaSessoesIdRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/$id'
 import { Route as AppSalesFrenteCaixaSessoesCadastrarRouteImport } from './routes/_app/_sales/frente-caixa/sessoes/cadastrar'
@@ -219,12 +219,6 @@ const AppSalesFrenteCaixaIndexRoute =
     path: '/frente-caixa/',
     getParentRoute: () => AppRouteRoute,
   } as any)
-const AppSalesFrenteCaixaFaturarPedidoRoute =
-  AppSalesFrenteCaixaFaturarPedidoRouteImport.update({
-    id: '/_sales/frente-caixa/faturar-pedido',
-    path: '/frente-caixa/faturar-pedido',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
 const AppSalesFrenteCaixaOperacoesCaixaRoute =
   AppSalesFrenteCaixaOperacoesCaixaRouteImport.update({
     id: '/_sales/frente-caixa/operacoes-caixa',
@@ -328,6 +322,12 @@ const AppStockTipoProdutoCadastrarRoute =
     path: '/tipo-produto/cadastrar',
     getParentRoute: () => AppRouteRoute,
   } as any)
+const AppSalesFrenteCaixaFaturarPedidoIdRoute =
+  AppSalesFrenteCaixaFaturarPedidoIdRouteImport.update({
+    id: '/_sales/frente-caixa/faturar-pedido/$id',
+    path: '/frente-caixa/faturar-pedido/$id',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
 const AppSalesFrenteCaixaSessoesIndexRoute =
   AppSalesFrenteCaixaSessoesIndexRouteImport.update({
     id: '/_sales/frente-caixa/sessoes/',
@@ -384,7 +384,6 @@ export interface FileRoutesByFullPath {
   '/vendedor/cadastrar': typeof AppCrmVendedorCadastrarRoute
   '/formas-pagamento/$id': typeof AppFinanceFormasPagamentoIdRoute
   '/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
-  '/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
   '/pedido/$id': typeof AppSalesPedidoIdRoute
   '/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
@@ -414,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/operacoes/': typeof AppStockOperacoesIndexRoute
   '/produtos/': typeof AppStockProdutosIndexRoute
   '/tipo-produto/': typeof AppStockTipoProdutoIndexRoute
+  '/frente-caixa/faturar-pedido/$id': typeof AppSalesFrenteCaixaFaturarPedidoIdRoute
   '/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -440,7 +440,6 @@ export interface FileRoutesByTo {
   '/vendedor/cadastrar': typeof AppCrmVendedorCadastrarRoute
   '/formas-pagamento/$id': typeof AppFinanceFormasPagamentoIdRoute
   '/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
-  '/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
   '/pedido/$id': typeof AppSalesPedidoIdRoute
   '/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
@@ -470,6 +469,7 @@ export interface FileRoutesByTo {
   '/operacoes': typeof AppStockOperacoesIndexRoute
   '/produtos': typeof AppStockProdutosIndexRoute
   '/tipo-produto': typeof AppStockTipoProdutoIndexRoute
+  '/frente-caixa/faturar-pedido/$id': typeof AppSalesFrenteCaixaFaturarPedidoIdRoute
   '/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -498,7 +498,6 @@ export interface FileRoutesById {
   '/_app/_crm/vendedor/cadastrar': typeof AppCrmVendedorCadastrarRoute
   '/_app/_finance/formas-pagamento/$id': typeof AppFinanceFormasPagamentoIdRoute
   '/_app/_finance/formas-pagamento/cadastrar': typeof AppFinanceFormasPagamentoCadastrarRoute
-  '/_app/_sales/frente-caixa/faturar-pedido': typeof AppSalesFrenteCaixaFaturarPedidoRoute
   '/_app/_sales/frente-caixa/operacoes-caixa': typeof AppSalesFrenteCaixaOperacoesCaixaRoute
   '/_app/_sales/pedido/$id': typeof AppSalesPedidoIdRoute
   '/_app/_sales/pedido/cadastrar': typeof AppSalesPedidoCadastrarRoute
@@ -528,6 +527,7 @@ export interface FileRoutesById {
   '/_app/_stock/operacoes/': typeof AppStockOperacoesIndexRoute
   '/_app/_stock/produtos/': typeof AppStockProdutosIndexRoute
   '/_app/_stock/tipo-produto/': typeof AppStockTipoProdutoIndexRoute
+  '/_app/_sales/frente-caixa/faturar-pedido/$id': typeof AppSalesFrenteCaixaFaturarPedidoIdRoute
   '/_app/_sales/frente-caixa/sessoes/$id': typeof AppSalesFrenteCaixaSessoesIdRoute
   '/_app/_sales/frente-caixa/sessoes/cadastrar': typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   '/_app/_sales/frente-caixa/tipos-movimentacao/$id': typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -556,7 +556,6 @@ export interface FileRouteTypes {
     | '/vendedor/cadastrar'
     | '/formas-pagamento/$id'
     | '/formas-pagamento/cadastrar'
-    | '/frente-caixa/faturar-pedido'
     | '/frente-caixa/operacoes-caixa'
     | '/pedido/$id'
     | '/pedido/cadastrar'
@@ -586,6 +585,7 @@ export interface FileRouteTypes {
     | '/operacoes/'
     | '/produtos/'
     | '/tipo-produto/'
+    | '/frente-caixa/faturar-pedido/$id'
     | '/frente-caixa/sessoes/$id'
     | '/frente-caixa/sessoes/cadastrar'
     | '/frente-caixa/tipos-movimentacao/$id'
@@ -612,7 +612,6 @@ export interface FileRouteTypes {
     | '/vendedor/cadastrar'
     | '/formas-pagamento/$id'
     | '/formas-pagamento/cadastrar'
-    | '/frente-caixa/faturar-pedido'
     | '/frente-caixa/operacoes-caixa'
     | '/pedido/$id'
     | '/pedido/cadastrar'
@@ -642,6 +641,7 @@ export interface FileRouteTypes {
     | '/operacoes'
     | '/produtos'
     | '/tipo-produto'
+    | '/frente-caixa/faturar-pedido/$id'
     | '/frente-caixa/sessoes/$id'
     | '/frente-caixa/sessoes/cadastrar'
     | '/frente-caixa/tipos-movimentacao/$id'
@@ -669,7 +669,6 @@ export interface FileRouteTypes {
     | '/_app/_crm/vendedor/cadastrar'
     | '/_app/_finance/formas-pagamento/$id'
     | '/_app/_finance/formas-pagamento/cadastrar'
-    | '/_app/_sales/frente-caixa/faturar-pedido'
     | '/_app/_sales/frente-caixa/operacoes-caixa'
     | '/_app/_sales/pedido/$id'
     | '/_app/_sales/pedido/cadastrar'
@@ -699,6 +698,7 @@ export interface FileRouteTypes {
     | '/_app/_stock/operacoes/'
     | '/_app/_stock/produtos/'
     | '/_app/_stock/tipo-produto/'
+    | '/_app/_sales/frente-caixa/faturar-pedido/$id'
     | '/_app/_sales/frente-caixa/sessoes/$id'
     | '/_app/_sales/frente-caixa/sessoes/cadastrar'
     | '/_app/_sales/frente-caixa/tipos-movimentacao/$id'
@@ -919,13 +919,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSalesFrenteCaixaIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/_sales/frente-caixa/faturar-pedido': {
-      id: '/_app/_sales/frente-caixa/faturar-pedido'
-      path: '/frente-caixa/faturar-pedido'
-      fullPath: '/frente-caixa/faturar-pedido'
-      preLoaderRoute: typeof AppSalesFrenteCaixaFaturarPedidoRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
     '/_app/_sales/frente-caixa/operacoes-caixa': {
       id: '/_app/_sales/frente-caixa/operacoes-caixa'
       path: '/frente-caixa/operacoes-caixa'
@@ -1059,6 +1052,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockTipoProdutoCadastrarRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/_sales/frente-caixa/faturar-pedido/$id': {
+      id: '/_app/_sales/frente-caixa/faturar-pedido/$id'
+      path: '/frente-caixa/faturar-pedido/$id'
+      fullPath: '/frente-caixa/faturar-pedido/$id'
+      preLoaderRoute: typeof AppSalesFrenteCaixaFaturarPedidoIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/_sales/frente-caixa/sessoes/': {
       id: '/_app/_sales/frente-caixa/sessoes/'
       path: '/frente-caixa/sessoes'
@@ -1120,7 +1120,6 @@ interface AppRouteRouteChildren {
   AppCrmVendedorCadastrarRoute: typeof AppCrmVendedorCadastrarRoute
   AppFinanceFormasPagamentoIdRoute: typeof AppFinanceFormasPagamentoIdRoute
   AppFinanceFormasPagamentoCadastrarRoute: typeof AppFinanceFormasPagamentoCadastrarRoute
-  AppSalesFrenteCaixaFaturarPedidoRoute: typeof AppSalesFrenteCaixaFaturarPedidoRoute
   AppSalesFrenteCaixaOperacoesCaixaRoute: typeof AppSalesFrenteCaixaOperacoesCaixaRoute
   AppSalesPedidoIdRoute: typeof AppSalesPedidoIdRoute
   AppSalesPedidoCadastrarRoute: typeof AppSalesPedidoCadastrarRoute
@@ -1150,6 +1149,7 @@ interface AppRouteRouteChildren {
   AppStockOperacoesIndexRoute: typeof AppStockOperacoesIndexRoute
   AppStockProdutosIndexRoute: typeof AppStockProdutosIndexRoute
   AppStockTipoProdutoIndexRoute: typeof AppStockTipoProdutoIndexRoute
+  AppSalesFrenteCaixaFaturarPedidoIdRoute: typeof AppSalesFrenteCaixaFaturarPedidoIdRoute
   AppSalesFrenteCaixaSessoesIdRoute: typeof AppSalesFrenteCaixaSessoesIdRoute
   AppSalesFrenteCaixaSessoesCadastrarRoute: typeof AppSalesFrenteCaixaSessoesCadastrarRoute
   AppSalesFrenteCaixaTiposMovimentacaoIdRoute: typeof AppSalesFrenteCaixaTiposMovimentacaoIdRoute
@@ -1175,7 +1175,6 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppFinanceFormasPagamentoIdRoute: AppFinanceFormasPagamentoIdRoute,
   AppFinanceFormasPagamentoCadastrarRoute:
     AppFinanceFormasPagamentoCadastrarRoute,
-  AppSalesFrenteCaixaFaturarPedidoRoute: AppSalesFrenteCaixaFaturarPedidoRoute,
   AppSalesFrenteCaixaOperacoesCaixaRoute:
     AppSalesFrenteCaixaOperacoesCaixaRoute,
   AppSalesPedidoIdRoute: AppSalesPedidoIdRoute,
@@ -1206,6 +1205,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppStockOperacoesIndexRoute: AppStockOperacoesIndexRoute,
   AppStockProdutosIndexRoute: AppStockProdutosIndexRoute,
   AppStockTipoProdutoIndexRoute: AppStockTipoProdutoIndexRoute,
+  AppSalesFrenteCaixaFaturarPedidoIdRoute:
+    AppSalesFrenteCaixaFaturarPedidoIdRoute,
   AppSalesFrenteCaixaSessoesIdRoute: AppSalesFrenteCaixaSessoesIdRoute,
   AppSalesFrenteCaixaSessoesCadastrarRoute:
     AppSalesFrenteCaixaSessoesCadastrarRoute,

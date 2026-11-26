@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { api } from "#/integrations/api/axios";
 import {
 	cashierSessionCreateMapper,
@@ -6,6 +7,7 @@ import {
 } from "./cashier-session-mapper";
 import type {
 	CashierSessionCreateForm,
+	CashierSessionDetail,
 	CashierSessionListResponse,
 	CashierSessionResponse,
 	CashierSessionUpdateForm,
@@ -33,11 +35,28 @@ export async function updateCashierSession(
 export async function listCashierSessions() {
 	const { data } =
 		await api.get<CashierSessionListResponse>("/cashier-sessions");
-	return data.cashierSessions.map(cashierSessionResponseMapper);
+	return data.cashierSessions.map((session) => ({
+		...cashierSessionResponseMapper(session),
+		user: session.user,
+	}));
 }
 export async function getCashierSession(id: string) {
-	const { data } = await api.get<CashierSessionResponse>(
+	const { data } = await api.get<CashierSessionDetail>(
 		`/cashier-sessions/${encodeURIComponent(id)}`,
 	);
-	return cashierSessionResponseMapper(data);
+	return data;
+}
+
+export async function getCurrentCashierSession() {
+	let session: CashierSessionResponse;
+	try {
+		const { data } = await api.get<CashierSessionResponse>(
+			"/cashier-sessions/by-user-fk",
+		);
+		session = data;
+	} catch (error) {
+		if (isAxiosError(error) && error.response?.status === 404) return null;
+		throw error;
+	}
+	return session.closeInstant ? null : getCashierSession(session.id);
 }

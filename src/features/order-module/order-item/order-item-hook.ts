@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createOrderItem, updateOrderItem } from "./order-item-service";
+import {
+	createOrderItem,
+	deleteOrderItem,
+	updateOrderItem,
+} from "./order-item-service";
 import type {
 	OrderItemUpdateForm,
 	OrderItemUpdateRequest,
@@ -24,6 +28,16 @@ export function useUpdateOrderItem() {
 			input: OrderItemUpdateForm;
 			identity: Pick<OrderItemUpdateRequest, "id">;
 		}) => updateOrderItem(input, identity),
+		onSuccess: () => {
+			void client.invalidateQueries({ queryKey: ["order-module"] });
+		},
+	});
+}
+
+export function useDeleteOrderItem() {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: deleteOrderItem,
 		onSuccess: () => {
 			void client.invalidateQueries({ queryKey: ["order-module"] });
 		},

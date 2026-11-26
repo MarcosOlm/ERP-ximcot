@@ -29,3 +29,7 @@ export async function updatePaymentItem(
 	);
 	return paymentItemResponseMapper(data);
 }
+
+export async function deletePaymentItem(id: string): Promise<void> {
+	await api.delete(`/payment-items/${encodeURIComponent(id)}`);
+}

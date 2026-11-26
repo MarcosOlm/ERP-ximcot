@@ -29,3 +29,7 @@ export async function updateInvoiceItem(
 	);
 	return invoiceItemResponseMapper(data);
 }
+
+export async function deleteInvoiceItem(id: string): Promise<void> {
+	await api.delete(`/invoice-items/${encodeURIComponent(id)}`);
+}

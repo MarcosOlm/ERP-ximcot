@@ -25,11 +25,23 @@ export type CashierSessionResponse = {
 	money: number;
 };
 export type CashierSession = CashierSessionResponse & {};
-export type CashierSessionListResponse = {
-	cashierSessions: {
+export type CashierSessionListItem = CashierSession & {
+	user: { id: string; username: string };
+};
+export type CashierSessionDetail = CashierSessionListItem & {
+	payments: { id: string; totalValue: number; invoiceForeignId: string }[];
+	cashierTransactions: {
 		id: string;
-		openInstant: string;
-		closeInstant: string | null;
-		money: number;
+		instant: string;
+		value: number;
+		transactionType: {
+			id: string;
+			name: string;
+			isIncome: boolean;
+			isNegative: boolean;
+		};
 	}[];
+};
+export type CashierSessionListResponse = {
+	cashierSessions: CashierSessionListItem[];
 };

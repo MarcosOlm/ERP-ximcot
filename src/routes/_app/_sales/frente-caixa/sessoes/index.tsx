@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
-import { CashierSessionDataTable } from "#/features/cashier-module/cashier-session/components/cashier-session-data-table";
 import { cashierSessionsOptions } from "#/features/cashier-module/cashier-session/cashier-session-hook";
+import { CashierSessionDataTable } from "#/features/cashier-module/cashier-session/components/cashier-session-data-table";
 export const Route = createFileRoute("/_app/_sales/frente-caixa/sessoes/")({
 	loader: ({ context }) =>
-		context.queryClient.ensureQueryData(cashierSessionsOptions()),
+		context.queryClient.fetchQuery(cashierSessionsOptions()),
 	component: RouteComponent,
 });
 function RouteComponent() {

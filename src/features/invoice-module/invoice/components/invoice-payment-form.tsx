@@ -1,6 +1,13 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import {
 	Field,
 	FieldError,
@@ -22,13 +29,22 @@ import {
 	type Installment,
 	makeInstallments,
 	PaymentInstallmentsTable,
+	removeInstallment,
 } from "#/features/cashier-module/payment-item/components/payment-installments-table";
-import { PaymentItemForm } from "#/features/cashier-module/payment-item/components/payment-item-form";
-import { useCreatePaymentItem } from "#/features/cashier-module/payment-item/payment-item-hook";
+import {
+	useCreatePaymentItem,
+	useDeletePaymentItem,
+	useUpdatePaymentItem,
+} from "#/features/cashier-module/payment-item/payment-item-hook";
 import type { Invoice } from "../invoice-type";
 
 type Props = {
-	invoice: Invoice;
+	invoice?: Invoice;
+	totalAmount?: number;
+	prepareInvoice?: () => Promise<string>;
+	submitLabel?: string;
+	confirmation?: string;
+	disabled?: boolean;
 	payment?: Payment;
 	accounts: { id: string; bank: string }[];
 	users: { id: string; username: string }[];
@@ -38,6 +54,11 @@ type Props = {
 
 export function InvoicePaymentForm({
 	invoice,
+	totalAmount,
+	prepareInvoice,
+	submitLabel,
+	confirmation,
+	disabled = false,
 	payment,
 	accounts,
 	methods,
@@ -45,20 +66,33 @@ export function InvoicePaymentForm({
 }: Props) {
 	const totalCents = Math.round(
 		(payment?.totalValue ??
-			invoice.invoiceItems.reduce(
+			totalAmount ??
+			invoice?.invoiceItems.reduce(
 				(sum, item) => sum + item.quantity * item.unitPrice,
 				0,
-			)) * 100,
+			) ??
+			0) * 100,
 	);
 	const totalValue = totalCents / 100;
 	const defaultPaymentMethodId = methods[0]?.id ?? "";
 	const [bankAccountForeignId, setBankAccountForeignId] = useState(
 		payment?.bankAccountForeignId ?? "",
 	);
-	const [count, setCount] = useState(1);
+	const [count, setCount] = useState(
+		Math.max(1, payment?.paymentItems.length ?? 0),
+	);
 	const [installments, setInstallments] = useState<Installment[]>(() =>
 		makeInstallments(totalCents, 1, defaultPaymentMethodId),
 	);
+	const minimumCount = Math.max(
+		1,
+		installments.filter((item) =>
+			payment?.paymentItems.some((saved) => saved.id === item.id),
+		).length,
+	);
+	const [confirmOpen, setConfirmOpen] = useState(false);
+	const savingRef = useRef(false);
+	const invoiceIdRef = useRef(invoice?.id);
 	const [error, setError] = useState("");
 	const [createdId, setCreatedId] = useState<string | null>(null);
 	const [savedItemIds, setSavedItemIds] = useState<string[]>([]);
@@ -66,93 +100,224 @@ export function InvoicePaymentForm({
 	const create = useCreatePayment();
 	const update = useUpdatePayment();
 	const createItem = useCreatePaymentItem();
+	const updateItem = useUpdatePaymentItem();
+	const removeItem = useDeletePaymentItem();
+	async function deleteInstallment(item: Installment) {
+		if (
+			savingRef.current ||
+			saving ||
+			disabled ||
+			removeItem.isPending ||
+			createdId ||
+			savedItemIds.length
+		)
+			return;
+		savingRef.current = true;
+		setSaving(true);
+		try {
+			if (payment?.paymentItems.some((saved) => saved.id === item.id)) {
+				await removeItem.mutateAsync(item.id);
+			}
+			const rows = removeInstallment(installments, item.id, totalCents);
+			setInstallments(rows);
+			setCount(rows.length);
+			setError("");
+		} catch {
+			setError("Não foi possível excluir a parcela. Tente novamente.");
+		} finally {
+			setSaving(false);
+			savingRef.current = false;
+		}
+	}
 	useEffect(() => {
+		if (payment) {
+			setBankAccountForeignId(payment.bankAccountForeignId);
+			setCreatedId(null);
+			setSavedItemIds([]);
+			const rows = payment.paymentItems.map((item) => ({
+				id: item.id,
+				value: item.installmentPrice,
+				date: item.paymentDate.slice(0, 10),
+				methodId: item.paymentMethodForeignId,
+				isPaid: item.isPaid,
+				fixed: false,
+			}));
+			const remaining =
+				totalCents -
+				rows.reduce((sum, item) => sum + Math.round(item.value * 100), 0);
+			const pending =
+				remaining > 0 || !rows.length
+					? makeInstallments(Math.max(0, remaining), 1, defaultPaymentMethodId)
+					: [];
+			setCount(rows.length + pending.length);
+			setInstallments([...rows, ...pending]);
+			return;
+		}
 		if (createdId) return;
 		setCount(1);
 		setSavedItemIds([]);
 		setInstallments(makeInstallments(totalCents, 1, defaultPaymentMethodId));
-	}, [createdId, defaultPaymentMethodId, totalCents]);
+	}, [payment, createdId, defaultPaymentMethodId, totalCents]);
 
 	function changeCount(next: number) {
-		if (!Number.isInteger(next) || next < 1 || next > 120) return;
+		if (!Number.isInteger(next) || next < minimumCount || next > 120) return;
 		setCount(next);
+		const rows = makeInstallments(
+			totalCents,
+			next,
+			installments[0]?.methodId ?? defaultPaymentMethodId,
+		);
 		setInstallments(
-			makeInstallments(
-				totalCents,
-				next,
-				installments[0]?.methodId ?? defaultPaymentMethodId,
-			),
+			rows.map((row, index) => {
+				const existing = installments[index];
+				return existing &&
+					payment?.paymentItems.some((item) => item.id === existing.id)
+					? { ...existing, value: row.value, fixed: false }
+					: row;
+			}),
 		);
 	}
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		await save(Boolean(confirmation));
+	}
+	async function save(confirmFirst = false) {
+		if (savingRef.current || disabled) return;
 		const parsed = paymentCreateSchema.safeParse({
 			totalValue,
 			bankAccountForeignId,
 			cashierSessionForeignId: payment?.cashierSessionForeignId ?? null,
-			invoiceForeignId: invoice.id,
+			invoiceForeignId:
+				invoiceIdRef.current ?? (prepareInvoice ? "pending" : ""),
 		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			return;
 		}
-		if (!payment && installments.some((item) => !item.methodId || !item.date)) {
+		if (!installments.length) {
+			setError("Informe a quantidade para gerar parcelas.");
+			return;
+		}
+		if (installments.some((item) => !item.methodId || !item.date)) {
 			setError("Informe o tipo e a data de todas as parcelas.");
 			return;
 		}
+		if (
+			installments.some(
+				(item) => !Number.isFinite(item.value) || item.value < 0,
+			) ||
+			installments.reduce(
+				(sum, item) => sum + Math.round(item.value * 100),
+				0,
+			) !== totalCents
+		) {
+			setError("A soma das parcelas deve corresponder ao total.");
+			return;
+		}
+		if (confirmFirst) {
+			setError("");
+			setConfirmOpen(true);
+			return;
+		}
+		setConfirmOpen(false);
+		savingRef.current = true;
 		setSaving(true);
 		try {
+			if (!invoiceIdRef.current && prepareInvoice)
+				invoiceIdRef.current = await prepareInvoice();
+			parsed.data.invoiceForeignId =
+				invoiceIdRef.current ?? parsed.data.invoiceForeignId;
+			let id = payment?.id ?? createdId;
 			if (payment) {
 				await update.mutateAsync({
 					input: parsed.data,
 					identity: { id: payment.id },
 				});
-				await onSaved(await getPayment(payment.id));
-			} else {
-				const id = createdId ?? (await create.mutateAsync(parsed.data)).id;
+			} else if (!id) {
+				id = (await create.mutateAsync(parsed.data)).id;
 				setCreatedId(id);
-				const pendingItems = installments.filter(
-					(item) => !savedItemIds.includes(item.id),
-				);
-				const results = await Promise.allSettled(
-					pendingItems.map((item) =>
-						createItem.mutateAsync({
-							paymentForeignId: id,
-							paymentMethodForeignId: item.methodId,
-							paymentDate: item.date,
-							installmentPrice: item.value,
-							isPaid: "false",
-						}),
-					),
-				);
-				const succeededIds = pendingItems
-					.filter((_, index) => results[index].status === "fulfilled")
-					.map((item) => item.id);
-				if (succeededIds.length)
-					setSavedItemIds((current) => [...current, ...succeededIds]);
-				if (results.some((result) => result.status === "rejected")) {
-					setError(
-						"Algumas parcelas não foram salvas. Tente novamente para enviar somente as pendentes.",
-					);
-					return;
-				}
-				await onSaved(await getPayment(id));
 			}
+			if (!id) return;
+			const paymentId = id;
+			const pendingItems = installments.filter(
+				(item) => !savedItemIds.includes(item.id),
+			);
+			const results = await Promise.allSettled(
+				pendingItems.map((item) => {
+					const input = {
+						paymentForeignId: paymentId,
+						paymentMethodForeignId: item.methodId,
+						paymentDate: item.date,
+						installmentPrice: item.value,
+						isPaid: item.isPaid ?? "false",
+					};
+					return payment?.paymentItems.some((saved) => saved.id === item.id)
+						? updateItem.mutateAsync({ input, identity: { id: item.id } })
+						: createItem.mutateAsync(input);
+				}),
+			);
+			const succeededIds = pendingItems
+				.filter((_, index) => results[index].status === "fulfilled")
+				.map((item) => item.id);
+			if (succeededIds.length)
+				setSavedItemIds((current) => [...current, ...succeededIds]);
+			if (results.some((result) => result.status === "rejected")) {
+				setError(
+					"Algumas parcelas não foram salvas. Tente novamente para enviar somente as pendentes.",
+				);
+				return;
+			}
+			await onSaved(await getPayment(paymentId));
 			setError("");
 		} catch {
-			setError("Não foi possível salvar o pagamento. Tente novamente.");
+			setError(
+				prepareInvoice && invoiceIdRef.current
+					? "Nota criada. Não foi possível concluir o pagamento. Tente novamente para continuar."
+					: prepareInvoice
+						? "Não foi possível faturar. Confira se há um caixa aberto e tente novamente."
+						: "Não foi possível salvar o pagamento. Tente novamente.",
+			);
 		} finally {
 			setSaving(false);
+			savingRef.current = false;
 		}
 	}
 
 	return (
 		<section className="grid gap-lg">
+			<Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+				<DialogContent className="max-w-2xl">
+					<DialogTitle className="min-w-0 break-words text-lg font-medium">
+						Confirmar faturamento
+					</DialogTitle>
+					<DialogDescription className="min-w-0 break-words [overflow-wrap:anywhere]">
+						{confirmation}
+					</DialogDescription>
+					<DialogFooter>
+						<Button
+							type="button"
+							variant="outline"
+							className="min-w-0 whitespace-normal"
+							onClick={() => setConfirmOpen(false)}
+						>
+							Cancelar
+						</Button>
+						<Button
+							type="button"
+							className="min-w-0 whitespace-normal"
+							disabled={saving || disabled}
+							onClick={() => void save()}
+						>
+							Confirmar e faturar
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 			<Card className="m-0 rounded">
 				<CardContent>
 					<form onSubmit={submit} className="grid gap-md">
-						<FieldSet>
+						<FieldSet disabled={saving || disabled}>
 							<FieldLegend>Pagamento</FieldLegend>
 							<FieldGroup className="grid gap-md sm:grid-cols-3">
 								<Field className="grid gap-1">
@@ -162,7 +327,7 @@ export function InvoicePaymentForm({
 									<SelectCombobox
 										id="payment-account"
 										required
-										disabled={Boolean(createdId)}
+										disabled={Boolean(createdId) || savedItemIds.length > 0}
 										value={bankAccountForeignId}
 										onChange={(e) => setBankAccountForeignId(e.target.value)}
 									>
@@ -182,50 +347,46 @@ export function InvoicePaymentForm({
 										readOnly
 									/>
 								</Field>
-								{!payment && (
-									<Field className="grid gap-1">
-										<FieldLabel htmlFor="payment-count">Parcelas</FieldLabel>
-										<Input
-											id="payment-count"
-											type="number"
-											min={1}
-											max={120}
-											required
-											value={count}
-											disabled={Boolean(createdId)}
-											onChange={(e) => changeCount(Number(e.target.value))}
-										/>
-									</Field>
-								)}
+								<Field className="grid gap-1">
+									<FieldLabel htmlFor="payment-count">Parcelas</FieldLabel>
+									<Input
+										id="payment-count"
+										type="number"
+										min={minimumCount}
+										max={120}
+										required
+										value={count}
+										disabled={Boolean(createdId) || savedItemIds.length > 0}
+										onChange={(e) => changeCount(Number(e.target.value))}
+									/>
+								</Field>
 							</FieldGroup>
 						</FieldSet>
-						{!payment && (
-							<PaymentInstallmentsTable
-								items={installments}
-								methods={methods}
-								totalCents={totalCents}
-								disabled={saving || Boolean(createdId)}
-								onChange={setInstallments}
-							/>
-						)}
+						<PaymentInstallmentsTable
+							items={installments}
+							methods={methods}
+							totalCents={totalCents}
+							disabled={
+								saving ||
+								disabled ||
+								Boolean(createdId) ||
+								savedItemIds.length > 0
+							}
+							showStatus={Boolean(payment)}
+							onDelete={(item) => void deleteInstallment(item)}
+							onChange={setInstallments}
+						/>
 						{error && <FieldError>{error}</FieldError>}
-						<Button type="submit" disabled={saving}>
+						<Button type="submit" disabled={saving || disabled}>
 							{saving
 								? "Salvando..."
 								: payment
 									? "Salvar pagamento"
-									: "Cadastrar pagamento"}
+									: (submitLabel ?? "Cadastrar pagamento")}
 						</Button>
 					</form>
 				</CardContent>
 			</Card>
-			{payment && (
-				<PaymentItemForm
-					payment={payment}
-					methods={methods}
-					onSaved={async () => onSaved(await getPayment(payment.id))}
-				/>
-			)}
 		</section>
 	);
 }

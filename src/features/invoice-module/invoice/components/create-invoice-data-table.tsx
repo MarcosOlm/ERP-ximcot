@@ -1,5 +1,6 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
+import { useReadOnly } from "#/components/read-only-scope";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
@@ -32,22 +33,40 @@ const columns = helper.columns([
 export function CreateInvoicesDataTable({
 	items,
 	onEdit,
+	onDelete,
+	disabled = false,
 }: {
 	items: Item[];
 	onEdit: (item: Item) => void;
+	onDelete?: (item: Item) => void;
+	disabled?: boolean;
 }) {
+	const readOnly = useReadOnly();
 	return (
 		<DataTable
 			columns={columns}
 			data={items}
 			getRowId={(item) => item.id}
-			renderContextMenu={(item) => (
-				<ContextMenuGroup>
-					<ContextMenuItem onClick={() => onEdit(item)}>
-						Alterar item
-					</ContextMenuItem>
-				</ContextMenuGroup>
-			)}
+			renderContextMenu={(item) =>
+				!readOnly && (onEdit || onDelete) ? (
+					<ContextMenuGroup>
+						{onEdit && (
+							<ContextMenuItem disabled={disabled} onClick={() => onEdit(item)}>
+								Alterar item
+							</ContextMenuItem>
+						)}
+						{onDelete && (
+							<ContextMenuItem
+								variant="destructive"
+								disabled={disabled || !item.id}
+								onClick={() => onDelete(item)}
+							>
+								Excluir item
+							</ContextMenuItem>
+						)}
+					</ContextMenuGroup>
+				) : null
+			}
 		/>
 	);
 }

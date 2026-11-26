@@ -7,6 +7,7 @@ import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createCashierSession,
 	getCashierSession,
+	getCurrentCashierSession,
 	listCashierSessions,
 	updateCashierSession,
 } from "./cashier-session-service";
@@ -33,6 +34,17 @@ export const cashierSessionOptions = (id: string) =>
 		],
 		queryFn: () => getCashierSession(id),
 		enabled: !!id,
+	});
+export const currentCashierSessionOptions = (username: string) =>
+	queryOptions({
+		queryKey: [
+			"cashier-module",
+			"cashier-session",
+			companyTokenStore.getState().token,
+			"current",
+			username,
+		],
+		queryFn: getCurrentCashierSession,
 	});
 export function useCreateCashierSession() {
 	const client = useQueryClient();

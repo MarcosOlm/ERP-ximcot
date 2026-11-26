@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createPaymentItem, updatePaymentItem } from "./payment-item-service";
+import {
+	createPaymentItem,
+	deletePaymentItem,
+	updatePaymentItem,
+} from "./payment-item-service";
 import type {
 	PaymentItemUpdateForm,
 	PaymentItemUpdateRequest,
@@ -26,6 +30,17 @@ export function useUpdatePaymentItem() {
 		}) => updatePaymentItem(input, identity),
 		onSuccess: () => {
 			void client.invalidateQueries({ queryKey: ["cashier-module"] });
+		},
+	});
+}
+
+export function useDeletePaymentItem() {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: deletePaymentItem,
+		onSuccess: () => {
+			void client.invalidateQueries({ queryKey: ["cashier-module"] });
+			void client.invalidateQueries({ queryKey: ["invoice-module"] });
 		},
 	});
 }

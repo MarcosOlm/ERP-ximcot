@@ -40,3 +40,12 @@ export async function getInvoice(id: string) {
 	);
 	return invoiceResponseMapper(data);
 }
+
+export async function createInvoiceByOrder(input: {
+	freight_type: string;
+	transporterForeignId: string;
+	orderForeignId: string;
+}) {
+	const { data } = await api.post<InvoiceResponse>("/invoices/by-order", input);
+	return invoiceResponseMapper(data);
+}

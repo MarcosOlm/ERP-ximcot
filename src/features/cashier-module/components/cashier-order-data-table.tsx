@@ -48,8 +48,8 @@ export function CashierOrderDataTable({ items }: { items: Order[] }) {
 						<ContextMenuItem
 							onClick={() =>
 								navigate({
-									to: "/frente-caixa/faturar-pedido",
-									search: { orderId: item.id },
+									to: "/frente-caixa/faturar-pedido/$id",
+									params: { id: item.id },
 								})
 							}
 						>

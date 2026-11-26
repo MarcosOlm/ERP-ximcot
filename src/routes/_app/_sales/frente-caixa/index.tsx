@@ -1,11 +1,12 @@
-import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { CashierOrderDataTable } from "#/features/cashier-module/components/cashier-order-data-table";
-import { ordersOptions } from "#/features/order-module/order/order-hook";
+import { ordersWithoutInvoiceOptions } from "#/features/order-module/order/order-hook";
 export const Route = createFileRoute("/_app/_sales/frente-caixa/")({
-	loader: ({ context }) => context.queryClient.ensureQueryData(ordersOptions()),
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(ordersWithoutInvoiceOptions()),
 	component: RouteComponent,
 });
 function RouteComponent() {

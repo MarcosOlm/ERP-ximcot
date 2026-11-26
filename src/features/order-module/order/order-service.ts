@@ -34,6 +34,10 @@ export async function listOrders() {
 	const { data } = await api.get<OrderListResponse>("/orders");
 	return data.orders.map(orderResponseMapper);
 }
+export async function listOrdersWithoutInvoice() {
+	const { data } = await api.get<OrderListResponse>("/orders/without-invoice");
+	return data.orders.map(orderResponseMapper);
+}
 export async function getOrder(id: string) {
 	const { data } = await api.get<OrderResponse>(
 		`/orders/${encodeURIComponent(id)}`,
