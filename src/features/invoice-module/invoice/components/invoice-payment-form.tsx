@@ -36,6 +36,7 @@ import {
 	useDeletePaymentItem,
 	useUpdatePaymentItem,
 } from "#/features/cashier-module/payment-item/payment-item-hook";
+import { dateSchema } from "#/lib/field-validation";
 import type { Invoice } from "../invoice-type";
 
 type Props = {
@@ -199,7 +200,11 @@ export function InvoicePaymentForm({
 			setError("Informe a quantidade para gerar parcelas.");
 			return;
 		}
-		if (installments.some((item) => !item.methodId || !item.date)) {
+		if (
+			installments.some(
+				(item) => !item.methodId || !dateSchema.safeParse(item.date).success,
+			)
+		) {
 			setError("Informe o tipo e a data de todas as parcelas.");
 			return;
 		}

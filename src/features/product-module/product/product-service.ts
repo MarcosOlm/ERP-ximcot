@@ -1,4 +1,6 @@
 import { api } from "#/integrations/api/axios";
+import type { ProductFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	productCreateMapper,
 	productResponseMapper,
@@ -30,9 +32,13 @@ export async function updateProduct(
 	);
 	return productResponseMapper(data);
 }
-export async function listProducts() {
-	const { data } = await api.get<ProductListResponse>("/products");
-	return data.products.map(productResponseMapper);
+export async function listProducts(filters: ProductFilters = {}) {
+	const items = await fetchList<ProductListResponse["products"][number]>(
+		"/products",
+		"products",
+		filters,
+	);
+	return items.map(productResponseMapper);
 }
 export async function getProduct(id: string) {
 	const { data } = await api.get<ProductResponse>(

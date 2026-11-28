@@ -38,11 +38,13 @@ export function BranchForm({
 			? {
 					name: item.name,
 					branchOrder: item.branchOrder,
+					document: item.document ?? "",
 					companyForeignId: item.companyForeignId,
 				}
 			: {
 					name: "",
 					branchOrder: "",
+					document: "",
 					companyForeignId: "",
 				},
 	);
@@ -102,6 +104,22 @@ export function BranchForm({
 										setValues((current) => ({
 											...current,
 											branchOrder: e.target.value,
+										}))
+									}
+								/>
+							</Field>
+							<Field className="grid gap-1">
+								<FieldLabel htmlFor="branch-document">CNPJ</FieldLabel>
+								<Input
+									id="branch-document"
+									mask="cnpj"
+									required
+									inputMode="numeric"
+									value={String(values.document ?? "")}
+									onChange={(event) =>
+										setValues((current) => ({
+											...current,
+											document: event.target.value,
 										}))
 									}
 								/>

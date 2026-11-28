@@ -83,9 +83,10 @@ export function CompanyForm({ item }: { item?: Company }) {
 								/>
 							</Field>
 							<Field className="grid gap-1">
-								<FieldLabel htmlFor="company-root">Documento</FieldLabel>
+								<FieldLabel htmlFor="company-root">Raiz do CNPJ</FieldLabel>
 								<Input
 									id="company-root"
+									mask="cnpjRoot"
 									type="text"
 									required
 									value={String(values.root ?? "")}

@@ -1,5 +1,7 @@
 import { isAxiosError } from "axios";
 import { api } from "#/integrations/api/axios";
+import type { CashierSessionFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	cashierSessionCreateMapper,
 	cashierSessionResponseMapper,
@@ -32,10 +34,11 @@ export async function updateCashierSession(
 	);
 	return cashierSessionResponseMapper(data);
 }
-export async function listCashierSessions() {
-	const { data } =
-		await api.get<CashierSessionListResponse>("/cashier-sessions");
-	return data.cashierSessions.map((session) => ({
+export async function listCashierSessions(filters: CashierSessionFilters = {}) {
+	const items = await fetchList<
+		CashierSessionListResponse["cashierSessions"][number]
+	>("/cashier-sessions", "cashierSessions", filters);
+	return items.map((session) => ({
 		...cashierSessionResponseMapper(session),
 		user: session.user,
 	}));

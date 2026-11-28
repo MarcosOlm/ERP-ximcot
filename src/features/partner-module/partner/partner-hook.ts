@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { PartnerFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createPartner,
@@ -11,10 +12,15 @@ import {
 	updatePartner,
 } from "./partner-service";
 import type { PartnerUpdateForm, PartnerUpdateRequest } from "./partner-type";
-export const partnersOptions = () =>
+export const partnersOptions = (filters: PartnerFilters = {}) =>
 	queryOptions({
-		queryKey: ["partner-module", "partner", companyTokenStore.getState().token],
-		queryFn: listPartners,
+		queryKey: [
+			"partner-module",
+			"partner",
+			companyTokenStore.getState().token,
+			filters,
+		],
+		queryFn: () => listPartners(filters),
 	});
 export const partnerOptions = (id: string) =>
 	queryOptions({

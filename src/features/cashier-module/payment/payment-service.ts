@@ -1,4 +1,6 @@
 import { api } from "#/integrations/api/axios";
+import type { PaymentFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	paymentCreateMapper,
 	paymentResponseMapper,
@@ -30,9 +32,13 @@ export async function updatePayment(
 	);
 	return paymentResponseMapper(data);
 }
-export async function listPayments() {
-	const { data } = await api.get<PaymentListResponse>("/payments");
-	return data.payments.map(paymentResponseMapper);
+export async function listPayments(filters: PaymentFilters = {}) {
+	const items = await fetchList<PaymentListResponse["payments"][number]>(
+		"/payments",
+		"payments",
+		filters,
+	);
+	return items.map(paymentResponseMapper);
 }
 export async function getPayment(id: string) {
 	const { data } = await api.get<PaymentResponse>(

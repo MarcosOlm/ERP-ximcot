@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { dateSchema } from "#/lib/field-validation";
 export const paymentItemCreateSchema = z.object({
 	paymentForeignId: z.string().min(1, "Campo obrigatório"),
 	paymentMethodForeignId: z.string().min(1, "Campo obrigatório"),
-	paymentDate: z.string().min(1, "Campo obrigatório"),
+	paymentDate: dateSchema,
 	installmentPrice: z
 		.number()
 		.finite()
@@ -12,7 +13,7 @@ export const paymentItemCreateSchema = z.object({
 export const paymentItemUpdateSchema = z.object({
 	paymentForeignId: z.string().min(1, "Campo obrigatório"),
 	paymentMethodForeignId: z.string().min(1, "Campo obrigatório"),
-	paymentDate: z.string().min(1, "Campo obrigatório"),
+	paymentDate: dateSchema,
 	installmentPrice: z
 		.number()
 		.finite()

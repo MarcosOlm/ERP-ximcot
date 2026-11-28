@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { OrderFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createOrder,
@@ -12,10 +13,15 @@ import {
 	updateOrder,
 } from "./order-service";
 import type { OrderUpdateForm, OrderUpdateRequest } from "./order-type";
-export const ordersOptions = () =>
+export const ordersOptions = (filters: OrderFilters = {}) =>
 	queryOptions({
-		queryKey: ["order-module", "order", companyTokenStore.getState().token],
-		queryFn: listOrders,
+		queryKey: [
+			"order-module",
+			"order",
+			companyTokenStore.getState().token,
+			filters,
+		],
+		queryFn: () => listOrders(filters),
 	});
 export const ordersWithoutInvoiceOptions = () =>
 	queryOptions({

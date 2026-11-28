@@ -1,8 +1,18 @@
+import {
+	ArchiveIcon,
+	ReceiptIcon,
+	ShoppingCartIcon,
+	UsersIcon,
+	WalletIcon,
+} from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Card, CardContent } from "#/components/ui/card";
 import {
 	Carousel,
 	CarouselContent,
 	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
 } from "#/components/ui/carousel";
 
 export const Route = createFileRoute("/_app/home")({
@@ -11,183 +21,148 @@ export const Route = createFileRoute("/_app/home")({
 
 const highlights = [
 	{
-		eyebrow: "Destaques do mês",
-		title: "Crescimento que você pode acompanhar.",
+		eyebrow: "Lançamentos",
+		title: "Entradas e saídas organizadas.",
 		description:
-			"Vendas, receita e produtos em destaque reunidos em uma visão clara.",
-		metric: "+18,4%",
-		metricLabel: "em receita",
-		visual: "growth",
+			"Registre os lançamentos de entrada e saída, informe parceiros e produtos e acompanhe as movimentações do estoque por depósito.",
+		icon: ReceiptIcon,
+		steps: [
+			"Defina a operação e o parceiro",
+			"Informe os produtos e o depósito",
+			"Consulte os itens do lançamento",
+		],
 	},
 	{
-		eyebrow: "Operação em foco",
-		title: "Sua operação fluindo melhor com IA.",
+		eyebrow: "Pedidos",
+		title: "Da negociação ao lançamento.",
 		description:
-			"Acompanhe os processos essenciais e tome decisões com mais agilidade.",
-		metric: "96%",
-		metricLabel: "dos pedidos no prazo",
-		visual: "operation",
+			"Organize os pedidos por cliente e vendedor, ajuste quantidades, preços e descontos e gere o lançamento a partir do pedido.",
+		icon: ShoppingCartIcon,
+		steps: [
+			"Selecione o cliente e o vendedor",
+			"Adicione produtos e condições",
+			"Gere o lançamento do pedido",
+		],
 	},
 	{
-		eyebrow: "Visão do negócio",
-		title: "Dados que apontam o próximo passo.",
+		eyebrow: "Fluxo de caixa",
+		title: "Cada movimentação no seu lugar.",
 		description:
-			"Enxergue o desempenho do negócio e identifique novas oportunidades.",
-		metric: "R$ 48,2 mil",
-		metricLabel: "em vendas no mês",
-		visual: "overview",
+			"Abra e encerre sessões de caixa, registre entradas e saídas e acompanhe pagamentos e recebimentos para manter a operação financeira organizada.",
+		icon: WalletIcon,
+		steps: [
+			"Abra a sessão de caixa",
+			"Registre as movimentações",
+			"Confira e encerre a sessão",
+		],
 	},
 ] as const;
 
-const overviewCards = [
-	{ label: "Mais vendido", value: "Café Premium" },
-	{ label: "Itens vendidos", value: "1.248" },
-	{ label: "Receita", value: "R$ 48,2 mil" },
-];
-
-const salesRanking = [
-	{ product: "Café Premium", amount: "312" },
-	{ product: "Kit Escritório", amount: "274" },
-	{ product: "Copo Térmico", amount: "221" },
-	{ product: "Mouse Sem Fio", amount: "187" },
-];
-
-type HighlightVisual = (typeof highlights)[number]["visual"];
-
-function HeroArtwork({ visual }: { visual: HighlightVisual }) {
-	if (visual === "growth") {
-		return (
-			<div className="absolute inset-0" aria-hidden="true">
-				<span className="absolute top-[17%] right-[22%] h-[48%] w-[42%] rotate-12 rounded-xl bg-primary-foreground/20 shadow-xl" />
-				<span className="absolute right-[14%] bottom-[16%] size-[32%] rounded-full bg-primary-foreground/35 shadow-xl" />
-			</div>
-		);
-	}
-
-	if (visual === "operation") {
-		return (
-			<div className="absolute inset-0" aria-hidden="true">
-				<span className="absolute top-[18%] right-[17%] h-1/2 w-[44%] -rotate-12 rounded-xl bg-primary-foreground/20 shadow-xl" />
-				<span className="absolute right-[31%] bottom-[13%] size-[34%] rounded-full bg-primary-foreground/35 shadow-xl" />
-			</div>
-		);
-	}
-
-	return (
-		<div className="absolute inset-0" aria-hidden="true">
-			<span className="absolute top-[14%] right-[24%] h-[52%] w-[40%] rotate-[18deg] rounded-xl bg-primary-foreground/20 shadow-xl" />
-			<span className="absolute right-[12%] bottom-[18%] size-[35%] rounded-full bg-primary-foreground/35 shadow-xl" />
-		</div>
-	);
-}
+const modules = [
+	{
+		title: "CRM",
+		description:
+			"Centralize os cadastros de colaboradores, vendedores, empresas e filiais para organizar os relacionamentos do negócio.",
+		icon: UsersIcon,
+	},
+	{
+		title: "Estoque",
+		description:
+			"Cadastre produtos, tipos e depósitos. Registre lançamentos e consulte o histórico de entradas e saídas.",
+		icon: ArchiveIcon,
+	},
+	{
+		title: "Vendas",
+		description:
+			"Crie pedidos, vincule clientes e vendedores e acompanhe o atendimento na frente de caixa.",
+		icon: ShoppingCartIcon,
+	},
+	{
+		title: "Financeiro",
+		description:
+			"Organize contas a pagar e a receber, formas de pagamento e parcelas, com controle das movimentações de caixa.",
+		icon: WalletIcon,
+	},
+] as const;
 
 function RouteComponent() {
 	return (
-		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background shadow-[-24px_0_38px_rgba(24,24,22,0.035)]">
-			<div className="mx-auto w-full flex flex-col gap-5 px-sm pt-xl pb-[calc(var(--space-xl)*2)] sm:px-md lg:px-[calc(var(--space-xl)*2)] lg:pt-[calc(var(--space-xl)*1.75)] xl:px-[calc(var(--space-xl)*2.5)]">
-				<header className="flex items-start gap-sm">
-					<div>
-						<h1 className="text-xl-display">Visão geral</h1>
-						<p className="text-sm-body text-muted-foreground/60">
-							Operação em foco.
-						</p>
-					</div>
+		<main className="min-h-svh min-w-0 flex-1 overflow-x-hidden bg-background">
+			<div className="mx-auto flex w-full flex-col gap-xl px-lg pt-xl pb-xl sm:px-xl lg:px-[calc(var(--space-xl)*2)]">
+				<header>
+					<h1 className="text-xl-display">Visão geral</h1>
+					<p className="mt-sm text-sm-body text-muted-foreground">
+						Conheça os recursos que conectam a sua operação.
+					</p>
 				</header>
-
-				<section
-					aria-label="Destaques da visão geral"
-				>
-					<Carousel
-						className="h-fit w-full"
-						opts={{ align: "start", loop: true }}
-					>
-						<CarouselContent className="ml-0 h-full w-full">
-							{highlights.map((highlight, index) => (
-								<CarouselItem
-									className="h-full w-full basis-full pl-0"
-									key={highlight.eyebrow}
-								>
-									<article className="relative h-full w-full overflow-hidden rounded-xl border border-border p-5">
-										<div className="absolute inset-x-0 bottom-0 h-[42%] bg-primary md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-1/2" />
-										<div className="absolute inset-x-0 bottom-0 h-[42%] overflow-hidden md:inset-y-0 md:right-0 md:left-auto md:h-auto md:w-1/2">
-											<HeroArtwork visual={highlight.visual} />
+				<section aria-label="Recursos do Multi ERP">
+					<Carousel opts={{ align: "start", loop: true }}>
+						<CarouselContent className="ml-0">
+							{highlights.map((highlight) => (
+								<CarouselItem className="pl-0" key={highlight.eyebrow}>
+									<article className="grid h-full overflow-hidden rounded border border-border md:grid-cols-2">
+										<div className="flex flex-col justify-center p-lg sm:p-xl">
+											<p className="text-sm-body font-medium tracking-[0.08em] text-primary uppercase">
+												{highlight.eyebrow}
+											</p>
+											<h2 className="mt-sm text-lg-display">
+												{highlight.title}
+											</h2>
+											<p className="mt-md max-w-[30rem] text-sm-body text-muted-foreground">
+												{highlight.description}
+											</p>
 										</div>
-
-										<div className="relative z-10 flex h-[58%] w-full items-center px-xl md:h-full md:w-1/2 lg:px-[calc(var(--space-xl)*1.5)]">
-											<div className="max-w-[27rem] md:pr-md">
-												<p className="text-sm-body font-medium tracking-[0.08em] text-primary uppercase">
-													{highlight.eyebrow}
-												</p>
-												<h2 className="mt-sm text-md-display tracking-[-0.02em] text-foreground sm:text-lg-display">
-													{highlight.title}
-												</h2>
-												<p className="mt-sm max-w-[24rem] text-sm-body text-muted-foreground sm:mt-md">
-													{highlight.description}
-												</p>
-												<div className="mt-md flex items-baseline gap-sm border-l-2 border-primary pl-md">
-													<p className="text-md-body font-semibold tabular-nums text-foreground">
-														{highlight.metric}
-													</p>
-													<p className="text-sm-body text-muted-foreground">
-														{highlight.metricLabel}
-													</p>
-												</div>
-											</div>
+										<div className="flex flex-col justify-center gap-lg bg-primary p-lg text-primary-foreground sm:p-xl">
+											<highlight.icon
+												className="size-8"
+												weight="duotone"
+												aria-hidden="true"
+											/>
+											<ol className="grid gap-md text-sm-body">
+												{highlight.steps.map((step, index) => (
+													<li key={step} className="flex items-center gap-md">
+														<span className="flex size-6 shrink-0 items-center justify-center rounded border border-primary-foreground/30 text-xs">
+															{index + 1}
+														</span>
+														{step}
+													</li>
+												))}
+											</ol>
 										</div>
-
-										<p className="absolute right-lg bottom-md z-20 text-sm-body font-medium tabular-nums text-primary-foreground/70">
-											0{index + 1} / 0{highlights.length}
-										</p>
 									</article>
 								</CarouselItem>
 							))}
 						</CarouselContent>
+						<div className="mt-md flex justify-end gap-sm">
+							<CarouselPrevious
+								className="static"
+								aria-label="Recurso anterior"
+							/>
+							<CarouselNext className="static" aria-label="Próximo recurso" />
+						</div>
 					</Carousel>
 				</section>
-
-				<section aria-labelledby="best-sellers-title">
-					<div>
-						<h2 className="text-md-display" id="best-sellers-title">
-							Produtos mais vendidos
-						</h2>
-						<p className="mt-sm text-sm-body text-muted-foreground/70">
-							Últimos 30 dias
-						</p>
-					</div>
-
-					<div className="mt-md grid max-w-[48.25rem] gap-md sm:grid-cols-3">
-						{overviewCards.map((card) => (
-							<article
-								className="min-h-[6.875rem] rounded-xl border border-border bg-transparent p-lg"
-								key={card.label}
-							>
-								<p className="text-sm-body text-muted-foreground/75">
-									{card.label}
-								</p>
-								<p className="mt-sm text-md-body font-semibold tracking-[-0.01em] text-foreground">
-									{card.value}
-								</p>
-							</article>
+				<section aria-labelledby="modules-title">
+					<h2 className="text-md-display" id="modules-title">
+						Um sistema para toda a operação
+					</h2>
+					<div className="mt-md grid gap-md sm:grid-cols-2 xl:grid-cols-4">
+						{modules.map((module) => (
+							<Card className="rounded shadow-none" key={module.title}>
+								<CardContent className="grid gap-md">
+									<module.icon
+										className="size-6 text-primary"
+										weight="duotone"
+										aria-hidden="true"
+									/>
+									<h3 className="text-md-display">{module.title}</h3>
+									<p className="text-sm-body text-muted-foreground">
+										{module.description}
+									</p>
+								</CardContent>
+							</Card>
 						))}
 					</div>
-
-					<article className="mt-md min-h-[12.875rem] rounded-xl border border-border bg-transparent p-lg">
-						<h3 className="font-sans text-md-body font-medium tracking-[-0.01em]">
-							Ranking de vendas
-						</h3>
-						<ol className="mt-sm space-y-[calc(var(--space-sm)/2)]">
-							{salesRanking.map((item) => (
-								<li
-									className="flex items-center gap-sm text-sm text-muted-foreground"
-									key={item.product}
-								>
-									<span>{item.product}</span>
-									<span aria-hidden="true">·</span>
-									<span className="tabular-nums">{item.amount}</span>
-								</li>
-							))}
-						</ol>
-					</article>
 				</section>
 			</div>
 		</main>

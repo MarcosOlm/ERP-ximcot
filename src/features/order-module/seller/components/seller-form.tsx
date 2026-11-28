@@ -93,6 +93,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-document">Documento</FieldLabel>
 								<Input
 									id="seller-document"
+									mask="document"
 									type="text"
 									required
 									value={String(values.document ?? "")}
@@ -122,6 +123,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-telephone">Telefone</FieldLabel>
 								<Input
 									id="seller-telephone"
+									mask="telephone"
 									type="text"
 									value={String(values.telephone ?? "")}
 									onChange={(e) =>

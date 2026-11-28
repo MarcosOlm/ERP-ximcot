@@ -11,6 +11,7 @@ import {
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { dateSchema } from "#/lib/field-validation";
 import type { Payment } from "../../payment/payment-type";
 import {
 	useCreatePaymentItem,
@@ -100,7 +101,11 @@ export function PaymentItemForm({
 			setBatchError("Informe a quantidade para gerar parcelas.");
 			return;
 		}
-		if (installments.some((item) => !item.methodId || !item.date)) {
+		if (
+			installments.some(
+				(item) => !item.methodId || !dateSchema.safeParse(item.date).success,
+			)
+		) {
 			setBatchError("Informe o tipo e a data de todas as parcelas.");
 			return;
 		}

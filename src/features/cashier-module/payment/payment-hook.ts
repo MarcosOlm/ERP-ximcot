@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { PaymentFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createPayment,
@@ -11,10 +12,15 @@ import {
 	updatePayment,
 } from "./payment-service";
 import type { PaymentUpdateForm, PaymentUpdateRequest } from "./payment-type";
-export const paymentsOptions = () =>
+export const paymentsOptions = (filters: PaymentFilters = {}) =>
 	queryOptions({
-		queryKey: ["cashier-module", "payment", companyTokenStore.getState().token],
-		queryFn: listPayments,
+		queryKey: [
+			"cashier-module",
+			"payment",
+			companyTokenStore.getState().token,
+			filters,
+		],
+		queryFn: () => listPayments(filters),
 	});
 export const paymentOptions = (id: string) =>
 	queryOptions({

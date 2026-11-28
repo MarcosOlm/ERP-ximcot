@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { CashierSessionFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createCashierSession,
@@ -15,14 +16,15 @@ import type {
 	CashierSessionUpdateForm,
 	CashierSessionUpdateRequest,
 } from "./cashier-session-type";
-export const cashierSessionsOptions = () =>
+export const cashierSessionsOptions = (filters: CashierSessionFilters = {}) =>
 	queryOptions({
 		queryKey: [
 			"cashier-module",
 			"cashier-session",
 			companyTokenStore.getState().token,
+			filters,
 		],
-		queryFn: listCashierSessions,
+		queryFn: () => listCashierSessions(filters),
 	});
 export const cashierSessionOptions = (id: string) =>
 	queryOptions({

@@ -122,6 +122,7 @@ export function PartnerForm({
 									<Input
 										id={`partner-${key}`}
 										required
+										mask={key === "document" ? "document" : undefined}
 										value={values[key]}
 										onChange={(e) => change(key, e.target.value)}
 									/>
@@ -133,6 +134,7 @@ export function PartnerForm({
 									<Input
 										id={`partner-${key}`}
 										type={key === "email" ? "email" : "text"}
+										mask={key === "telephone" ? "telephone" : undefined}
 										value={values[key] ?? ""}
 										onChange={(e) => change(key, e.target.value || null)}
 									/>

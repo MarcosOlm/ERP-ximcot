@@ -32,3 +32,7 @@ export const selectBranch = async (
 
 	return selectBranchResponseMapper(response);
 };
+
+export async function logout() {
+	await api.post("/logout");
+}

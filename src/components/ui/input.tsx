@@ -2,8 +2,21 @@ import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "cn";
 import type * as React from "react";
 import { useReadOnly } from "#/components/read-only-scope";
+import {
+	formatInput,
+	type InputMask,
+	maskEdit,
+	maskPatterns,
+} from "#/lib/input-mask";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+	className,
+	type,
+	mask,
+	onChange,
+	value,
+	...props
+}: React.ComponentProps<"input"> & { mask?: InputMask }) {
 	const readOnly = useReadOnly();
 	return (
 		<InputPrimitive
@@ -14,6 +27,37 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
 				className,
 			)}
 			{...props}
+			value={mask && value != null ? formatInput(String(value), mask) : value}
+			inputMode={mask ? "numeric" : props.inputMode}
+			pattern={mask ? maskPatterns[mask] : props.pattern}
+			title={
+				mask
+					? {
+							document: "Informe um CPF com 11 dígitos ou CNPJ com 14 dígitos",
+							telephone: "Informe DDD e telefone com 10 ou 11 dígitos",
+							cnpj: "Informe um CNPJ com 14 dígitos",
+							cnpjRoot: "Informe a raiz do CNPJ com 8 dígitos",
+						}[mask]
+					: props.title
+			}
+			onChange={(event) => {
+				if (mask) {
+					const input = event.currentTarget;
+					const edit = maskEdit(
+						formatInput(String(value ?? ""), mask),
+						input.value,
+						input.selectionStart ?? input.value.length,
+						(event.nativeEvent as InputEvent).inputType ?? "",
+						mask,
+					);
+					input.value = edit.value;
+					requestAnimationFrame(() => {
+						if (document.activeElement === input)
+							input.setSelectionRange(edit.cursor, edit.cursor);
+					});
+				}
+				onChange?.(event);
+			}}
 			readOnly={readOnly || props.readOnly}
 			disabled={
 				props.disabled ||

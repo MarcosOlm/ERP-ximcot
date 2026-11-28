@@ -112,6 +112,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-document">Documento</FieldLabel>
 								<Input
 									id="user-document"
+									mask="document"
 									type="text"
 									required
 									value={String(values.document ?? "")}
@@ -142,6 +143,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-telephone">Telefone</FieldLabel>
 								<Input
 									id="user-telephone"
+									mask="telephone"
 									type="text"
 									required
 									value={String(values.telephone ?? "")}

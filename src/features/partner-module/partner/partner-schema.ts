@@ -1,10 +1,15 @@
 import { z } from "zod";
+import {
+	documentSchema,
+	optionalEmailSchema,
+	optionalTelephoneSchema,
+} from "#/lib/field-validation";
 export const partnerCreateSchema = z.object({
 	name: z.string().min(1, "Campo obrigatório"),
 	companyName: z.string().min(1, "Campo obrigatório"),
-	document: z.string().min(1, "Campo obrigatório"),
-	email: z.union([z.email("E-mail inválido"), z.literal("")]).nullable(),
-	telephone: z.string().nullable(),
+	document: documentSchema,
+	email: optionalEmailSchema,
+	telephone: optionalTelephoneSchema,
 	cepCode: z.string().min(1, "Campo obrigatório"),
 	street: z.string().min(1, "Campo obrigatório"),
 	homeNumber: z.string().min(1, "Campo obrigatório"),
@@ -18,9 +23,9 @@ export const partnerCreateSchema = z.object({
 export const partnerUpdateSchema = z.object({
 	name: z.string().min(1, "Campo obrigatório"),
 	companyName: z.string().min(1, "Campo obrigatório"),
-	document: z.string().min(1, "Campo obrigatório"),
-	email: z.union([z.email("E-mail inválido"), z.literal("")]).nullable(),
-	telephone: z.string().nullable(),
+	document: documentSchema,
+	email: optionalEmailSchema,
+	telephone: optionalTelephoneSchema,
 	cepCode: z.string().min(1, "Campo obrigatório"),
 	street: z.string().min(1, "Campo obrigatório"),
 	homeNumber: z.string().min(1, "Campo obrigatório"),

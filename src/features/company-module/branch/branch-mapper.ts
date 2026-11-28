@@ -11,6 +11,7 @@ export const branchCreateMapper = (
 ): BranchCreateRequest => ({
 	name: input.name,
 	branchOrder: input.branchOrder,
+	document: input.document,
 	companyForeignId: input.companyForeignId,
 });
 export const branchUpdateMapper = (
@@ -20,11 +21,13 @@ export const branchUpdateMapper = (
 	id: identity.id,
 	name: input.name,
 	branchOrder: input.branchOrder,
+	document: input.document,
 	companyForeignId: input.companyForeignId,
 });
 export const branchResponseMapper = (input: BranchResponse): Branch => ({
 	id: input.id,
 	name: input.name,
 	branchOrder: input.branchOrder,
+	document: input.document,
 	companyForeignId: input.companyForeignId,
 });

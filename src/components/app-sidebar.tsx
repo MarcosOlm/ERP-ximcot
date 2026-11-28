@@ -1,6 +1,7 @@
-import { BuildingsIcon, UserIcon } from "@phosphor-icons/react";
+import { BuildingsIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link, type ToOptions } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useLogout } from "#/features/auth-module/auth-hook";
 import { canViewRoute } from "#/features/auth-module/auth-permissions";
 import type { UserSession } from "#/features/auth-module/auth-type";
 import { getCompanyFromToken } from "#/features/auth-module/company-token";
@@ -155,6 +156,7 @@ const navigation: SidebarNavigationGroup[] = [
 ];
 
 export function AppSidebar({ session }: { session: UserSession }) {
+	const logout = useLogout();
 	const token = companyTokenStore((state) => state.token);
 	const currentCompany = useMemo(() => getCompanyFromToken(token), [token]);
 	const visibleNavigation = navigation
@@ -168,7 +170,15 @@ export function AppSidebar({ session }: { session: UserSession }) {
 	return (
 		<Sidebar className="border-0" collapsible="offcanvas">
 			<SidebarHeader className="px-xl pt-[calc(var(--space-xl)*1.5)] pb-0">
-				<h1 className="text-lg-display text-sidebar-foreground">Multi ERP</h1>
+				<h1 className="text-lg-display text-sidebar-foreground">
+					<Link
+						to="/home"
+						className="rounded focus-visible:outline focus-visible:outline-ring"
+						aria-label="Multi ERP — início"
+					>
+						Multi ERP
+					</Link>
+				</h1>
 			</SidebarHeader>
 
 			<SidebarContent className="pt-md">
@@ -199,7 +209,7 @@ export function AppSidebar({ session }: { session: UserSession }) {
 			<SidebarFooter className="border-t border-sidebar-border p-md">
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<div className="flex items-center h-auto min-h-xl gap-md p-0 pr-xl hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground">
+						<div className="flex items-center h-auto min-h-xl gap-md p-0 pr-[calc(var(--space-xl)*2)] hover:bg-transparent data-active:bg-transparent data-active:text-sidebar-foreground">
 							<span className="flex size-xl shrink-0 items-center justify-center bg-sidebar-accent text-sidebar-foreground rounded">
 								<UserIcon className="size-md" weight="duotone" />
 							</span>
@@ -215,13 +225,27 @@ export function AppSidebar({ session }: { session: UserSession }) {
 						<ChangeCompanyDrawer>
 							<SidebarMenuAction
 								aria-label="Trocar empresa"
-								className="top-1/2 right-0 size-xl w-xl -translate-y-1/2 rounded text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+								className="top-1/2 right-xl size-xl w-xl -translate-y-1/2 rounded text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
 							>
 								<BuildingsIcon className="w-2xs h-2xs" weight="duotone" />
 							</SidebarMenuAction>
 						</ChangeCompanyDrawer>
+						<SidebarMenuAction
+							aria-label="Sair"
+							title="Sair"
+							disabled={logout.isPending}
+							onClick={() => logout.mutate()}
+							className="top-1/2 right-0 size-xl w-xl -translate-y-1/2 rounded text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+						>
+							<SignOutIcon className="size-md" weight="duotone" />
+						</SidebarMenuAction>
 					</SidebarMenuItem>
 				</SidebarMenu>
+				{logout.isError && (
+					<p role="alert" className="text-xs text-destructive">
+						Não foi possível sair. Tente novamente.
+					</p>
+				)}
 			</SidebarFooter>
 		</Sidebar>
 	);

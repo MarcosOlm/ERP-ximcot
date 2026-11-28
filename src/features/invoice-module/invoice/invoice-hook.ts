@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { InvoiceFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createInvoice,
@@ -11,10 +12,15 @@ import {
 	updateInvoice,
 } from "./invoice-service";
 import type { InvoiceUpdateForm, InvoiceUpdateRequest } from "./invoice-type";
-export const invoicesOptions = () =>
+export const invoicesOptions = (filters: InvoiceFilters = {}) =>
 	queryOptions({
-		queryKey: ["invoice-module", "invoice", companyTokenStore.getState().token],
-		queryFn: listInvoices,
+		queryKey: [
+			"invoice-module",
+			"invoice",
+			companyTokenStore.getState().token,
+			filters,
+		],
+		queryFn: () => listInvoices(filters),
 	});
 export const invoiceOptions = (id: string) =>
 	queryOptions({

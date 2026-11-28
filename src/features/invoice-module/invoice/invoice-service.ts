@@ -1,4 +1,6 @@
 import { api } from "#/integrations/api/axios";
+import type { InvoiceFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	invoiceCreateMapper,
 	invoiceResponseMapper,
@@ -30,9 +32,13 @@ export async function updateInvoice(
 	);
 	return invoiceResponseMapper(data);
 }
-export async function listInvoices() {
-	const { data } = await api.get<InvoiceListResponse>("/invoices");
-	return data.invoices.map(invoiceResponseMapper);
+export async function listInvoices(filters: InvoiceFilters = {}) {
+	const items = await fetchList<InvoiceListResponse["invoices"][number]>(
+		"/invoices",
+		"invoices",
+		filters,
+	);
+	return items.map(invoiceResponseMapper);
 }
 export async function getInvoice(id: string) {
 	const { data } = await api.get<InvoiceResponse>(

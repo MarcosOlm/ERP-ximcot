@@ -1,4 +1,6 @@
 import { api } from "#/integrations/api/axios";
+import type { OrderFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	orderCreateMapper,
 	orderResponseMapper,
@@ -30,9 +32,13 @@ export async function updateOrder(
 	);
 	return orderResponseMapper(data);
 }
-export async function listOrders() {
-	const { data } = await api.get<OrderListResponse>("/orders");
-	return data.orders.map(orderResponseMapper);
+export async function listOrders(filters: OrderFilters = {}) {
+	const items = await fetchList<OrderListResponse["orders"][number]>(
+		"/orders",
+		"orders",
+		filters,
+	);
+	return items.map(orderResponseMapper);
 }
 export async function listOrdersWithoutInvoice() {
 	const { data } = await api.get<OrderListResponse>("/orders/without-invoice");

@@ -3,6 +3,7 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { ProductFilters } from "#/lib/list-query";
 import { companyTokenStore } from "#/stores/company-token.store";
 import {
 	createProduct,
@@ -11,10 +12,15 @@ import {
 	updateProduct,
 } from "./product-service";
 import type { ProductUpdateForm, ProductUpdateRequest } from "./product-type";
-export const productsOptions = () =>
+export const productsOptions = (filters: ProductFilters = {}) =>
 	queryOptions({
-		queryKey: ["product-module", "product", companyTokenStore.getState().token],
-		queryFn: listProducts,
+		queryKey: [
+			"product-module",
+			"product",
+			companyTokenStore.getState().token,
+			filters,
+		],
+		queryFn: () => listProducts(filters),
 	});
 export const productOptions = (id: string) =>
 	queryOptions({

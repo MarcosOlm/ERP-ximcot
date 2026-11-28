@@ -4,7 +4,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { companyTokenStore } from "#/stores/company-token.store";
-import { getSession, selectBranch, signIn } from "./auth-service";
+import { getSession, logout, selectBranch, signIn } from "./auth-service";
 import type {
 	SelectBranchRequestInputDto,
 	SignInRequestInputDto,
@@ -31,5 +31,18 @@ export function useSignIn() {
 export function useSelectBranch() {
 	return useMutation({
 		mutationFn: (data: SelectBranchRequestInputDto) => selectBranch(data),
+	});
+}
+
+export function useLogout() {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: logout,
+		onSuccess: async () => {
+			await client.cancelQueries();
+			companyTokenStore.setState({ token: undefined });
+			client.clear();
+			window.location.replace("/login");
+		},
 	});
 }

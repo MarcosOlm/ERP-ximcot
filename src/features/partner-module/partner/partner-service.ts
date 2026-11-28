@@ -1,4 +1,6 @@
 import { api } from "#/integrations/api/axios";
+import type { PartnerFilters } from "#/lib/list-query";
+import { fetchList } from "#/lib/list-service";
 import {
 	partnerCreateMapper,
 	partnerResponseMapper,
@@ -30,9 +32,13 @@ export async function updatePartner(
 	);
 	return partnerResponseMapper(data);
 }
-export async function listPartners() {
-	const { data } = await api.get<PartnerListResponse>("/partners");
-	return data.partners.map(partnerResponseMapper);
+export async function listPartners(filters: PartnerFilters = {}) {
+	const items = await fetchList<PartnerListResponse["partners"][number]>(
+		"/partners",
+		"partners",
+		filters,
+	);
+	return items.map(partnerResponseMapper);
 }
 export async function getPartner(id: string) {
 	const { data } = await api.get<PartnerResponse>(
