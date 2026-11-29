@@ -2,7 +2,7 @@ import { create } from "axios";
 import { companyTokenStore } from "#/stores/company-token.store";
 
 export const api = create({
-	baseURL: "http://localhost:5000",
+	baseURL: "/api",
 	withCredentials: true,
 });
 

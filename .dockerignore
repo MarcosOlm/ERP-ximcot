@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+.output
+.nitro
+.tanstack
+dist
+dist-ssr
+coverage
+npm-debug.log*
+Dockerfile*
+README*
