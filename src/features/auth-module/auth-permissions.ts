@@ -7,7 +7,8 @@ export type PermissionModule =
 	| "PRODUCT"
 	| "INVOICE"
 	| "ORDER"
-	| "CASHIER";
+	| "CASHIER"
+	| "IA";
 
 // Modules match the entities and permission checks in the backend.
 const routeModules: Record<string, PermissionModule> = {
