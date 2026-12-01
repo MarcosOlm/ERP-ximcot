@@ -7,6 +7,13 @@ import {
 } from "#/components/ui/context-menu";
 import type { Partner } from "../partner-type";
 
+const partnerTypeNames: Record<string, string> = {
+	CLIENT: "Cliente",
+	MANUFACTOR: "Fabricante",
+	TRANSPORTER: "Transportadora",
+	SUPPLIER: "Fornecedor",
+};
+
 const helper = createColumnHelper<DataTableFeatures, Partner>();
 const columns = helper.columns([
 	helper.accessor("name", { header: "Nome" }),
@@ -15,7 +22,11 @@ const columns = helper.columns([
 		(row) =>
 			row.partnerItems
 				.filter((item) => item.isEnable)
-				.map((item) => item.partnerType.name)
+				.map(
+					(item) =>
+						partnerTypeNames[item.partnerType.name.toUpperCase()] ??
+						item.partnerType.name,
+				)
 				.join(", "),
 		{ id: "types", header: "Tipos" },
 	),
