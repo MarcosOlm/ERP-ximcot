@@ -1,11 +1,12 @@
-import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "@tanstack/react-router";
+import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
 import type { Invoice } from "../invoice-type";
+
 const helper = createColumnHelper<DataTableFeatures, Invoice>();
 const columns = helper.columns([
 	helper.accessor("invoiceNumber", { header: "Número" }),
@@ -13,14 +14,21 @@ const columns = helper.columns([
 		id: "operation",
 		header: "Operação",
 	}),
-	helper.accessor((row) => row.emitter.name, {
-		id: "emitter",
-		header: "Emitente",
+	helper.accessor((row) => row.operation?.isInput, {
+		id: "direction",
+		header: "Movimento",
+		cell: (info) => (info.getValue() ? "Entrada" : "Saída"),
 	}),
-	helper.accessor((row) => row.addressee.name, {
-		id: "addressee",
-		header: "Destinatário",
-	}),
+	helper.accessor(
+		(row) =>
+			row.partner?.name ??
+			(row.operation?.isInput ? row.emitter?.name : row.addressee?.name) ??
+			"—",
+		{
+			id: "partner",
+			header: "Cliente/Fornecedor",
+		},
+	),
 	helper.accessor((row) => row.transporter?.name ?? "—", {
 		id: "transporter",
 		header: "Transportadora",

@@ -3,11 +3,13 @@ import type { orderCreateSchema, orderUpdateSchema } from "./order-schema";
 export type OrderCreateForm = z.infer<typeof orderCreateSchema>;
 export type OrderUpdateForm = z.infer<typeof orderUpdateSchema>;
 export type OrderCreateRequest = {
+	depositForeignId: string;
 	sellerForeignId: string;
 	clientForeignId: string;
 	operationForeignId: string;
 };
 export type OrderUpdateRequest = {
+	depositForeignId: string;
 	id: string;
 	invoiceForeignId: string | null;
 	sellerForeignId: string;
@@ -15,6 +17,7 @@ export type OrderUpdateRequest = {
 	operationForeignId: string;
 };
 export type OrderResponse = {
+	deposit?: { id: string; name: string };
 	id: string;
 	branchForeignId?: string;
 	orderNumber: number;
@@ -84,6 +87,7 @@ export type OrderResponse = {
 	}[];
 };
 export type Order = OrderResponse & {
+	depositForeignId: string;
 	branchForeignId: string;
 	sellerForeignId: string;
 	clientForeignId: string;

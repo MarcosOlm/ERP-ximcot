@@ -8,6 +8,7 @@ import { ProductHistoryTab } from "./product-history-tab";
 import { ProductTaxForm } from "./product-tax-form";
 
 type Data = {
+	initialCode?: string;
 	partners: { id: string; name: string }[];
 	types: { id: string; type: string }[];
 };
@@ -80,6 +81,7 @@ export function ProductTabs({
 				<ProductForm
 					key={product?.id ?? "new"}
 					product={product}
+					initialCode={data.initialCode}
 					partners={data.partners}
 					types={data.types}
 					registerSubmit={registerSubmit}

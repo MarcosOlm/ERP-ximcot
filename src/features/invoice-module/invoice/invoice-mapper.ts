@@ -10,10 +10,10 @@ export const invoiceCreateMapper = (
 	input: InvoiceCreateForm,
 ): InvoiceCreateRequest => ({
 	invoiceNumber: input.invoiceNumber,
-	freight_type: input.freight_type,
+	freight_type: input.freight_type || null,
 	operationForeignId: input.operationForeignId,
 	partnerForeignId: input.partnerForeignId,
-	transporterForeignId: input.transporterForeignId,
+	transporterForeignId: input.transporterForeignId || null,
 	orderForeignId: input.orderForeignId || null,
 	paymentForeignId: input.paymentForeignId || null,
 });
@@ -23,10 +23,10 @@ export const invoiceUpdateMapper = (
 ): InvoiceUpdateRequest => ({
 	id: identity.id,
 	invoiceNumber: input.invoiceNumber,
-	freight_type: input.freight_type,
+	freight_type: input.freight_type || null,
 	operationForeignId: input.operationForeignId,
 	partnerForeignId: input.partnerForeignId,
-	transporterForeignId: input.transporterForeignId,
+	transporterForeignId: input.transporterForeignId || null,
 	orderForeignId: input.orderForeignId || null,
 	paymentForeignId: input.paymentForeignId || null,
 });
@@ -37,6 +37,7 @@ export const invoiceResponseMapper = (input: InvoiceResponse): Invoice => ({
 	operation: input.operation,
 	emitter: input.emitter,
 	addressee: input.addressee,
+	partner: input.partner,
 	transporter: input.transporter,
 	invoiceItems: input.invoiceItems,
 	order: input.order,
@@ -46,7 +47,7 @@ export const invoiceResponseMapper = (input: InvoiceResponse): Invoice => ({
 	partnerForeignId: input.operation.isInput
 		? input.emitter.id
 		: input.addressee.id,
-	transporterForeignId: input.transporter?.id,
+	transporterForeignId: input.transporter?.id ?? null,
 	branchForeignId:
 		input.branchForeignId ??
 		(input.operation.isInput ? input.addressee.id : input.emitter.id),

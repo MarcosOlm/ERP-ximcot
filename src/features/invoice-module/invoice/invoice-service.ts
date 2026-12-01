@@ -48,8 +48,8 @@ export async function getInvoice(id: string) {
 }
 
 export async function createInvoiceByOrder(input: {
-	freight_type: string;
-	transporterForeignId: string;
+	freight_type: string | null;
+	transporterForeignId: string | null;
 	orderForeignId: string;
 }) {
 	const { data } = await api.post<InvoiceResponse>("/invoices/by-order", input);

@@ -9,6 +9,7 @@ import type {
 export const orderCreateMapper = (
 	input: OrderCreateForm,
 ): OrderCreateRequest => ({
+	depositForeignId: input.depositForeignId,
 	sellerForeignId: input.sellerForeignId,
 	clientForeignId: input.clientForeignId,
 	operationForeignId: input.operationForeignId,
@@ -17,6 +18,7 @@ export const orderUpdateMapper = (
 	input: OrderUpdateForm,
 	identity: Pick<OrderUpdateRequest, "id">,
 ): OrderUpdateRequest => ({
+	depositForeignId: input.depositForeignId,
 	id: identity.id,
 	invoiceForeignId: input.invoiceForeignId || null,
 	sellerForeignId: input.sellerForeignId,
@@ -24,6 +26,8 @@ export const orderUpdateMapper = (
 	operationForeignId: input.operationForeignId,
 });
 export const orderResponseMapper = (input: OrderResponse): Order => ({
+	deposit: input.deposit,
+	depositForeignId: input.deposit?.id ?? "",
 	id: input.id,
 	orderNumber: input.orderNumber,
 	invoiceForeignId: input.invoiceForeignId,

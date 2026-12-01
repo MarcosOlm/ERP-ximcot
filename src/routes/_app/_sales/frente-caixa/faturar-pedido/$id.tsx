@@ -110,6 +110,7 @@ function OrderBilling({
 			<OrderTabs
 				initialOrder={order}
 				data={{
+					deposits: order.deposit ? [order.deposit] : [],
 					sellers: [order.seller],
 					clients: [order.client],
 					operations: [order.operation],
@@ -134,7 +135,9 @@ function OrderBilling({
 					>
 						<legend className="mb-md text-lg font-medium">Frete</legend>
 						<Field>
-							<FieldLabel htmlFor="billing-freight">Tipo do frete</FieldLabel>
+							<FieldLabel htmlFor="billing-freight">
+								Tipo do frete (opcional)
+							</FieldLabel>
 							<Input
 								id="billing-freight"
 								maxLength={30}
@@ -144,14 +147,14 @@ function OrderBilling({
 						</Field>
 						<Field>
 							<FieldLabel htmlFor="billing-transporter">
-								Transportadora
+								Transportadora (opcional)
 							</FieldLabel>
 							<SelectCombobox
 								id="billing-transporter"
 								value={transporter}
 								onChange={(e) => setTransporter(e.target.value)}
 							>
-								<option value="">Selecione</option>
+								<option value="">Nenhuma</option>
 								{transporters.map((item) => (
 									<option key={item.id} value={item.id}>
 										{item.name}
@@ -168,12 +171,7 @@ function OrderBilling({
 							accounts={billingData.accounts}
 							users={[]}
 							methods={billingData.methods}
-							disabled={
-								!freight.trim() ||
-								!transporter ||
-								!order.orderItems.length ||
-								total < 0
-							}
+							disabled={!order.orderItems.length || total < 0}
 							submitLabel="Faturar"
 							confirmation={`Faturar o pedido #${order.orderNumber} e cadastrar o pagamento de ${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}?`}
 							prepareInvoice={async () => {
@@ -181,8 +179,8 @@ function OrderBilling({
 								setLocked(true);
 								try {
 									const invoice = await createInvoice.mutateAsync({
-										freight_type: freight.trim(),
-										transporterForeignId: transporter,
+										freight_type: freight.trim() || null,
+										transporterForeignId: transporter || null,
 										orderForeignId: order.id,
 									});
 									invoiceId.current = invoice.id;

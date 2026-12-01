@@ -7,20 +7,20 @@ export type InvoiceCreateForm = z.infer<typeof invoiceCreateSchema>;
 export type InvoiceUpdateForm = z.infer<typeof invoiceUpdateSchema>;
 export type InvoiceCreateRequest = {
 	invoiceNumber: number;
-	freight_type: string;
+	freight_type: string | null;
 	operationForeignId: string;
 	partnerForeignId: string;
-	transporterForeignId: string;
+	transporterForeignId: string | null;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;
 };
 export type InvoiceUpdateRequest = {
 	id: string;
 	invoiceNumber: number;
-	freight_type: string;
+	freight_type: string | null;
 	operationForeignId: string;
 	partnerForeignId: string;
-	transporterForeignId: string;
+	transporterForeignId: string | null;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;
 };
@@ -28,14 +28,15 @@ export type InvoiceResponse = {
 	id: string;
 	branchForeignId?: string;
 	invoiceNumber: number;
-	freight_type: string;
+	freight_type: string | null;
 	operation: {
 		id: string;
 		name: string;
 		isInput: boolean;
 	};
 	emitter: { id: string; name: string };
-	addressee: { id: string; name: string };
+  addressee: { id: string; name: string };
+  partner: { id: string; name: string };
 	transporter: {
 		id: string;
 		name: string;
@@ -51,7 +52,7 @@ export type InvoiceResponse = {
 		neighborhood: string;
 		addressComplementInfo: string | null;
 		additionalAddressInfo: string | null;
-	};
+	} | null;
 	invoiceItems: {
 		id: string;
 		invoiceForeignId: string;
@@ -139,7 +140,7 @@ export type InvoiceResponse = {
 export type Invoice = InvoiceResponse & {
 	operationForeignId: string;
 	partnerForeignId: string;
-	transporterForeignId: string;
+	transporterForeignId: string | null;
 	branchForeignId: string;
 	orderForeignId: string | null;
 	paymentForeignId: string | null;

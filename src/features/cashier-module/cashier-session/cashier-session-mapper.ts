@@ -16,8 +16,7 @@ export const cashierSessionUpdateMapper = (
 	identity: Pick<CashierSessionUpdateRequest, "id">,
 ): CashierSessionUpdateRequest => ({
 	id: identity.id,
-	openInstant: input.openInstant,
-	closeInstant: input.closeInstant || null,
+	addCloseInstat: input.addCloseInstat,
 	money: input.money,
 });
 export const cashierSessionResponseMapper = (

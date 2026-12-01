@@ -23,6 +23,7 @@ import type {
 
 type Choice = { id: string; name: string };
 type Props = {
+	initialCode?: string;
 	product?: Product;
 	partners: Choice[];
 	types: { id: string; type: string }[];
@@ -32,6 +33,7 @@ type Props = {
 };
 export function ProductForm({
 	product,
+	initialCode,
 	partners,
 	types,
 	onSaved,
@@ -52,7 +54,7 @@ export function ProductForm({
 	const create = useCreateProduct();
 	const update = useUpdateProduct();
 	const [values, setValues] = useState<ProductUpdateForm>(() => ({
-		code: product?.code ?? "",
+		code: product?.code ?? initialCode ?? "",
 		description: product?.description ?? "",
 		manufactorCode: product?.manufactorCode ?? "",
 		brand: product?.brand ?? null,

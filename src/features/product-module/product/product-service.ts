@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { api } from "#/integrations/api/axios";
 import type { ProductFilters } from "#/lib/list-query";
 import { fetchList } from "#/lib/list-service";
@@ -45,4 +46,16 @@ export async function getProduct(id: string) {
 		`/products/${encodeURIComponent(id)}`,
 	);
 	return productResponseMapper(data);
+}
+
+export async function getLastProductCode(): Promise<string> {
+	try {
+		const { data } = await api.get<{ lastProductCode: string }>(
+			"/products/last-code",
+		);
+		return data.lastProductCode;
+	} catch (error) {
+		if (isAxiosError(error) && error.response?.status === 404) return "0";
+		throw error;
+	}
 }

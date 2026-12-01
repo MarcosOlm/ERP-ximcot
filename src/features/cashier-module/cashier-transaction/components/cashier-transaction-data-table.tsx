@@ -5,9 +5,13 @@ import {
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
 import type { CashierTransaction } from "../cashier-transaction-type";
+import { formatInstant } from "#/lib/format-instant";
 const helper = createColumnHelper<DataTableFeatures, CashierTransaction>();
 const columns = helper.columns([
-	helper.accessor("instant", { header: "Data" }),
+	helper.accessor("instant", {
+		header: "Data",
+		cell: (info) => formatInstant(info.getValue()),
+	}),
 	helper.accessor("value", {
 		header: "Valor",
 		cell: (info) =>

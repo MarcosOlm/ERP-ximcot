@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import { Checkbox } from "#/components/ui/checkbox";
+import { formatInstant } from "#/lib/format-instant";
 import {
 	Field,
 	FieldDescription,
@@ -30,8 +32,7 @@ export function CashierSessionForm({ session }: { session?: CashierSession }) {
 	const create = useCreateCashierSession();
 	const update = useUpdateCashierSession();
 	const [values, setValues] = useState<CashierSessionUpdateForm>({
-		openInstant: session?.openInstant ?? new Date().toISOString().slice(0, 10),
-		closeInstant: session?.closeInstant ?? null,
+		addCloseInstat: false,
 		money: session?.money ?? 0,
 	});
 	const [error, setError] = useState("");
@@ -89,29 +90,38 @@ export function CashierSessionForm({ session }: { session?: CashierSession }) {
 										<FieldLabel htmlFor="session-open">Abertura</FieldLabel>
 										<Input
 											id="session-open"
-											required
-											value={values.openInstant}
-											onChange={(e) =>
-												setValues((current) => ({
-													...current,
-													openInstant: e.target.value,
-												}))
-											}
+											readOnly
+											value={formatInstant(session.openInstant)}
 										/>
 									</Field>
-									<Field className="grid gap-1">
-										<FieldLabel htmlFor="session-close">Fechamento</FieldLabel>
-										<Input
-											id="session-close"
-											value={values.closeInstant ?? ""}
-											onChange={(e) =>
-												setValues((current) => ({
-													...current,
-													closeInstant: e.target.value || null,
-												}))
-											}
-										/>
-									</Field>
+									{session.closeInstant ? (
+										<Field className="grid gap-1">
+											<FieldLabel htmlFor="session-close">
+												Fechamento
+											</FieldLabel>
+											<Input
+												id="session-close"
+												readOnly
+												value={formatInstant(session.closeInstant)}
+											/>
+										</Field>
+									) : (
+										<Field orientation="horizontal" className="self-end">
+											<Checkbox
+												id="session-close"
+												checked={values.addCloseInstat}
+												onCheckedChange={(checked) =>
+													setValues((current) => ({
+														...current,
+														addCloseInstat: checked,
+													}))
+												}
+											/>
+											<FieldLabel htmlFor="session-close">
+												Fechar caixa ao salvar
+											</FieldLabel>
+										</Field>
+									)}
 								</>
 							)}
 							{error && (

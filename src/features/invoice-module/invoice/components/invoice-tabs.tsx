@@ -152,6 +152,7 @@ export function InvoiceTabs({
 										sellerForeignId: order.seller.id,
 										clientForeignId: order.client.id,
 										operationForeignId: order.operation.id,
+										depositForeignId: order.depositForeignId,
 									},
 									{ id: order.id },
 								);

@@ -11,6 +11,8 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { SelectCombobox } from "#/components/ui/select-combobox";
+import { brazilianStates } from "#/lib/brazilian-states";
 import { Switch } from "#/components/ui/switch";
 import { useCreatePartner, useUpdatePartner } from "../partner-hook";
 import { partnerCreateSchema, partnerUpdateSchema } from "../partner-schema";
@@ -20,7 +22,10 @@ import type {
 	PartnerUpdateForm,
 } from "../partner-type";
 
-type FormValues = PartnerUpdateForm & { partnerTypeForeignId: string[] };
+type FormValues = Omit<PartnerUpdateForm, "state"> & {
+	state: string;
+	partnerTypeForeignId: string[];
+};
 const fields = [
 	["name", "Nome"],
 	["companyName", "Nome fantasia"],
@@ -119,13 +124,29 @@ export function PartnerForm({
 							{fields.map(([key, label]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`partner-${key}`}>{label}</FieldLabel>
-									<Input
-										id={`partner-${key}`}
-										required
-										mask={key === "document" ? "document" : undefined}
-										value={values[key]}
-										onChange={(e) => change(key, e.target.value)}
-									/>
+									{key === "state" ? (
+										<SelectCombobox
+											id="partner-state"
+											required
+											value={values.state}
+											onChange={(e) => change("state", e.target.value)}
+										>
+											<option value="">Selecione a UF</option>
+											{brazilianStates.map((state) => (
+												<option key={state} value={state}>
+													{state}
+												</option>
+											))}
+										</SelectCombobox>
+									) : (
+										<Input
+											id={`partner-${key}`}
+											required
+											mask={key === "document" ? "document" : undefined}
+											value={values[key]}
+											onChange={(e) => change(key, e.target.value)}
+										/>
+									)}
 								</Field>
 							))}
 							{optional.map(([key, label]) => (

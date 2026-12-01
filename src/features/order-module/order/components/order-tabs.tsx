@@ -6,6 +6,7 @@ import { OrderForm } from "./order-form";
 import { OrderItemForm } from "./order-item-form";
 
 type Data = {
+	deposits: { id: string; name: string }[];
 	sellers: { id: string; name: string }[];
 	clients: { id: string; name: string }[];
 	operations: { id: string; name: string }[];
@@ -82,6 +83,7 @@ export function OrderTabs({
 						sellers={data.sellers}
 						clients={data.clients}
 						operations={data.operations}
+						deposits={data.deposits}
 						registerSubmit={registerSubmit}
 						onFailed={() => {
 							pendingTab.current = null;

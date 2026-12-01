@@ -14,8 +14,7 @@ export type CashierSessionCreateRequest = {
 };
 export type CashierSessionUpdateRequest = {
 	id: string;
-	openInstant: string;
-	closeInstant: string | null;
+	addCloseInstat: boolean;
 	money: number;
 };
 export type CashierSessionResponse = {

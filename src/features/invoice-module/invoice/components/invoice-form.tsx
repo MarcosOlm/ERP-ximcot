@@ -31,10 +31,10 @@ type Props = {
 };
 const initial: InvoiceCreateForm = {
 	invoiceNumber: 0,
-	freight_type: "",
+	freight_type: null,
 	operationForeignId: "",
 	partnerForeignId: "",
-	transporterForeignId: "",
+	transporterForeignId: null,
 	orderForeignId: null,
 	paymentForeignId: null,
 };
@@ -188,26 +188,30 @@ export function InvoiceForm({
 								</SelectCombobox>
 							</Field>
 							<Field className="grid gap-1">
-								<FieldLabel htmlFor="invoice-freight">Tipo do frete</FieldLabel>
+								<FieldLabel htmlFor="invoice-freight">
+									Tipo do frete (opcional)
+								</FieldLabel>
 								<Input
 									id="invoice-freight"
-									required
-									value={values.freight_type}
-									onChange={(e) => change("freight_type", e.target.value)}
+									value={values.freight_type ?? ""}
+									onChange={(e) =>
+										change("freight_type", e.target.value || null)
+									}
 								/>
 							</Field>
 							<Field className="grid gap-1">
-								<FieldLabel htmlFor="invoice-form-3">Transportadora</FieldLabel>
+								<FieldLabel htmlFor="invoice-form-3">
+									Transportadora (opcional)
+								</FieldLabel>
 								<SelectCombobox
 									id="invoice-form-3"
 									className="border-input bg-background h-9 rounded border px-3"
-									required
-									value={values.transporterForeignId}
+									value={values.transporterForeignId ?? ""}
 									onChange={(e) =>
-										change("transporterForeignId", e.target.value)
+										change("transporterForeignId", e.target.value || null)
 									}
 								>
-									<option value="">Selecione</option>
+									<option value="">Nenhuma</option>
 									{transporters.map((item) => (
 										<option key={item.id} value={item.id}>
 											{item.name}

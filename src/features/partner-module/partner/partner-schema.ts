@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stateSchema } from "#/lib/brazilian-states";
 import {
 	documentSchema,
 	optionalEmailSchema,
@@ -13,7 +14,7 @@ export const partnerCreateSchema = z.object({
 	cepCode: z.string().min(1, "Campo obrigatório"),
 	street: z.string().min(1, "Campo obrigatório"),
 	homeNumber: z.string().min(1, "Campo obrigatório"),
-	state: z.string().min(1, "Campo obrigatório"),
+	state: stateSchema,
 	city: z.string().min(1, "Campo obrigatório"),
 	neighborhood: z.string().min(1, "Campo obrigatório"),
 	addressComplementInfo: z.string().nullable(),
@@ -29,7 +30,7 @@ export const partnerUpdateSchema = z.object({
 	cepCode: z.string().min(1, "Campo obrigatório"),
 	street: z.string().min(1, "Campo obrigatório"),
 	homeNumber: z.string().min(1, "Campo obrigatório"),
-	state: z.string().min(1, "Campo obrigatório"),
+	state: stateSchema,
 	city: z.string().min(1, "Campo obrigatório"),
 	neighborhood: z.string().min(1, "Campo obrigatório"),
 	addressComplementInfo: z.string().nullable(),

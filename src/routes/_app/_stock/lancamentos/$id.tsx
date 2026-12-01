@@ -27,12 +27,19 @@ export const Route = createFileRoute("/_app/_stock/lancamentos/$id")({
 								},
 							],
 						},
-						{
-							...invoice.transporter,
-							partnerItems: [
-								{ isEnable: true, partnerType: { name: "TRANSPORTER" } },
-							],
-						},
+						...(invoice.transporter
+							? [
+									{
+										...invoice.transporter,
+										partnerItems: [
+											{
+												isEnable: true,
+												partnerType: { name: "TRANSPORTER" },
+											},
+										],
+									},
+								]
+							: []),
 					],
 					orders: invoice.order ? [invoice.order] : [],
 					products: invoice.invoiceItems.map((item) => item.product),

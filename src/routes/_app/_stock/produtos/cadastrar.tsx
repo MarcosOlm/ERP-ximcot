@@ -1,8 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProductTabs } from "#/features/product-module/product/components/product-tabs";
 import { loadProductFormData } from "#/features/product-module/product/product-page-loader";
+import { getLastProductCode } from "#/features/product-module/product/product-service";
 export const Route = createFileRoute("/_app/_stock/produtos/cadastrar")({
-	loader: ({ context }) => loadProductFormData(context.queryClient),
+	loader: async ({ context }) => {
+		const [data, lastProductCode] = await Promise.all([
+			loadProductFormData(context.queryClient),
+			getLastProductCode(),
+		]);
+		const nextCode = Number(lastProductCode) + 1;
+		return {
+			...data,
+			initialCode:
+				Number.isSafeInteger(nextCode) && nextCode > 0 ? String(nextCode) : "",
+		};
+	},
 	component: RouteComponent,
 });
 function RouteComponent() {

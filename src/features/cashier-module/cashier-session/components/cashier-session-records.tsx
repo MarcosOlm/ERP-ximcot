@@ -1,6 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import type { CashierSessionDetail } from "../cashier-session-type";
+import { formatInstant } from "#/lib/format-instant";
 
 const currency = (value: number) =>
 	value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -9,7 +10,10 @@ const transaction = createColumnHelper<
 	CashierSessionDetail["cashierTransactions"][number]
 >();
 const transactionColumns = transaction.columns([
-	transaction.accessor("instant", { header: "Data" }),
+	transaction.accessor("instant", {
+		header: "Data",
+		cell: (info) => formatInstant(info.getValue()),
+	}),
 	transaction.accessor((row) => row.transactionType.name, {
 		id: "type",
 		header: "Tipo",

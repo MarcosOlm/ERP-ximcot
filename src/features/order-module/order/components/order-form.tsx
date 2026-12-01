@@ -21,6 +21,7 @@ type Props = {
 	sellers: Choice[];
 	clients: Choice[];
 	operations: Choice[];
+	deposits: Choice[];
 	onSaved: (order: Order) => void;
 	registerSubmit: (submit: (() => Promise<void>) | null) => void;
 	onFailed: () => void;
@@ -30,6 +31,7 @@ export function OrderForm({
 	sellers,
 	clients,
 	operations,
+	deposits,
 	onSaved,
 	registerSubmit,
 	onFailed,
@@ -44,6 +46,7 @@ export function OrderForm({
 		return () => registerSubmit(null);
 	}, [registerSubmit]);
 	const [values, setValues] = useState<OrderUpdateForm>({
+		depositForeignId: order?.depositForeignId ?? "",
 		sellerForeignId: order?.sellerForeignId ?? "",
 		clientForeignId: order?.clientForeignId ?? "",
 		operationForeignId: order?.operationForeignId ?? "",
@@ -93,6 +96,7 @@ export function OrderForm({
 									["sellerForeignId", "Vendedor", sellers],
 									["clientForeignId", "Cliente", clients],
 									["operationForeignId", "Operação", operations],
+									["depositForeignId", "Depósito", deposits],
 								] as const
 							).map(([key, label, choices]) => (
 								<Field key={key} className="grid gap-1">

@@ -6,6 +6,7 @@ import {
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
 import type { CashierSessionListItem } from "../cashier-session-type";
+import { formatInstant } from "#/lib/format-instant";
 
 const helper = createColumnHelper<DataTableFeatures, CashierSessionListItem>();
 const columns = helper.columns([
@@ -13,10 +14,14 @@ const columns = helper.columns([
 		id: "user",
 		header: "Usuário",
 	}),
-	helper.accessor("openInstant", { header: "Abertura" }),
+	helper.accessor("openInstant", {
+		header: "Abertura",
+		cell: (info) => formatInstant(info.getValue()),
+	}),
 	helper.accessor("closeInstant", {
 		header: "Fechamento",
-		cell: (info) => info.getValue() ?? "Em aberto",
+		cell: (info) =>
+			info.getValue() ? formatInstant(info.getValue()) : "Em aberto",
 	}),
 	helper.accessor("money", {
 		header: "Valor",

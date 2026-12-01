@@ -11,6 +11,7 @@ export const Route = createFileRoute("/_app/_sales/pedido/$id")({
 		const data = canEditDetail(context.queryClient, "ORDER")
 			? await loadOrderFormData(context.queryClient)
 			: {
+					deposits: order.deposit ? [order.deposit] : [],
 					sellers: [order.seller],
 					clients: [order.client],
 					operations: [order.operation],
