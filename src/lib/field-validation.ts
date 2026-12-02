@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+export function parseNumericInput(value: string) {
+	if (value === "") return undefined;
+	if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value)) return NaN;
+	return Number(value.replace(",", "."));
+}
+
 // Accept the same formatted numeric fields as the backend, then send digits only.
 export const digitsSchema = z
 	.string()

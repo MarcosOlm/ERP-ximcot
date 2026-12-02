@@ -77,6 +77,7 @@ export function PaymentMethodForm({ item }: { item?: PaymentMethod }) {
 								<FieldLabel htmlFor="payment-method-method">Nome</FieldLabel>
 								<Input
 									id="payment-method-method"
+									placeholder="Ex.: Pix"
 									type="text"
 									required
 									value={String(values.method ?? "")}

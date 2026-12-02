@@ -45,7 +45,11 @@ function RouteComponent() {
 							control={control}
 							fields={[
 								{ name: "name", label: "Nome" },
-								{ name: "document", label: "Documento" },
+								{
+									name: "document",
+									label: "Documento",
+									placeholder: "CPF ou CNPJ",
+								},
 								{ name: "isEnable", label: "Ativo", type: "boolean" },
 								{
 									name: "partnerTypeForeignId",

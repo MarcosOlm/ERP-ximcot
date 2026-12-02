@@ -82,6 +82,7 @@ export function TransactionMethodForm({ item }: { item?: TransactionMethod }) {
 								<FieldLabel htmlFor="transaction-method-name">Nome</FieldLabel>
 								<Input
 									id="transaction-method-name"
+									placeholder="Ex.: Sangria"
 									type="text"
 									required
 									value={String(values.name ?? "")}

@@ -10,15 +10,15 @@ import {
 	FieldLegend,
 	FieldSet,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { parseNumericInput } from "#/lib/field-validation";
 import {
 	useCreateOrderItem,
 	useDeleteOrderItem,
 	useUpdateOrderItem,
 } from "../../order-item/order-item-hook";
 import { orderItemCreateSchema } from "../../order-item/order-item-schema";
-import type { OrderItemCreateForm } from "../../order-item/order-item-type";
 import type { Order } from "../order-type";
 import { CreateOrderDataTable } from "./order-items-data-table";
 export function OrderItemForm({
@@ -30,13 +30,13 @@ export function OrderItemForm({
 	products: { id: string; code: string; description: string }[];
 	onSaved: () => Promise<void>;
 }) {
-	const [values, setValues] = useState<OrderItemCreateForm>({
-		orderForeignId: order.id,
+	const initial = {
 		productCode: "",
-		sellingPrice: 0,
-		discount: 0,
-		quantity: 1,
-	});
+		sellingPrice: "",
+		discount: "",
+		quantity: "",
+	};
+	const [values, setValues] = useState(initial);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [error, setError] = useState("");
 	const create = useCreateOrderItem();
@@ -49,13 +49,7 @@ export function OrderItemForm({
 			await remove.mutateAsync(id);
 			if (editingId === id) {
 				setEditingId(null);
-				setValues({
-					orderForeignId: order.id,
-					productCode: "",
-					sellingPrice: 0,
-					discount: 0,
-					quantity: 1,
-				});
+				setValues(initial);
 			}
 			setError("");
 			await onSaved();
@@ -69,6 +63,9 @@ export function OrderItemForm({
 		const parsed = orderItemCreateSchema.safeParse({
 			...values,
 			orderForeignId: order.id,
+			sellingPrice: parseNumericInput(values.sellingPrice),
+			discount: parseNumericInput(values.discount),
+			quantity: parseNumericInput(values.quantity),
 		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
@@ -81,13 +78,7 @@ export function OrderItemForm({
 					identity: { id: editingId },
 				});
 			else await create.mutateAsync(parsed.data);
-			setValues({
-				orderForeignId: order.id,
-				productCode: "",
-				sellingPrice: 0,
-				discount: 0,
-				quantity: 1,
-			});
+			setValues(initial);
 			setEditingId(null);
 			setError("");
 			await onSaved();
@@ -127,24 +118,23 @@ export function OrderItemForm({
 							</Field>
 							{(
 								[
-									["sellingPrice", "Preço de venda"],
-									["discount", "Desconto"],
-									["quantity", "Quantidade"],
+									["sellingPrice", "Preço de venda", "Ex.: 29,90"],
+									["discount", "Desconto", "Ex.: 0,00"],
+									["quantity", "Quantidade", "Ex.: 1"],
 								] as const
-							).map(([key, label]) => (
+							).map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`order-item-${key}`}>{label}</FieldLabel>
-									<Input
+									<NumericInput
 										id={`order-item-${key}`}
-										type="number"
-										step="0.01"
-										min="0"
+										placeholder={placeholder}
+										decimal
 										required
 										value={values[key]}
 										onChange={(e) =>
 											setValues((current) => ({
 												...current,
-												[key]: Number(e.target.value),
+												[key]: e.target.value,
 											}))
 										}
 									/>
@@ -170,11 +160,10 @@ export function OrderItemForm({
 					onEdit={(item) => {
 						setEditingId(item.id ?? null);
 						setValues({
-							orderForeignId: order.id,
 							productCode: item.product.code,
-							sellingPrice: item.sellingPrice,
-							discount: item.discount,
-							quantity: item.quantity,
+							sellingPrice: String(item.sellingPrice),
+							discount: String(item.discount),
+							quantity: String(item.quantity),
 						});
 					}}
 				/>

@@ -3,7 +3,6 @@ import { type FormEvent, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Checkbox } from "#/components/ui/checkbox";
-import { formatInstant } from "#/lib/format-instant";
 import {
 	Field,
 	FieldDescription,
@@ -14,6 +13,9 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
+import { parseNumericInput } from "#/lib/field-validation";
+import { formatInstant } from "#/lib/format-instant";
 import {
 	useCreateCashierSession,
 	useUpdateCashierSession,
@@ -31,16 +33,16 @@ export function CashierSessionForm({ session }: { session?: CashierSession }) {
 	const navigate = useNavigate();
 	const create = useCreateCashierSession();
 	const update = useUpdateCashierSession();
-	const [values, setValues] = useState<CashierSessionUpdateForm>({
+	const [values, setValues] = useState({
 		addCloseInstat: false,
-		money: session?.money ?? 0,
+		money: String(session?.money ?? ""),
 	});
 	const [error, setError] = useState("");
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const parsed = (
 			session ? cashierSessionUpdateSchema : cashierSessionCreateSchema
-		).safeParse(values);
+		).safeParse({ ...values, money: parseNumericInput(values.money) });
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			return;
@@ -69,17 +71,16 @@ export function CashierSessionForm({ session }: { session?: CashierSession }) {
 						<FieldGroup className="grid gap-md sm:grid-cols-2">
 							<Field className="grid gap-1">
 								<FieldLabel htmlFor="session-money">Valor inicial</FieldLabel>
-								<Input
+								<NumericInput
 									id="session-money"
-									type="number"
-									step="0.01"
-									min="0"
+									placeholder="Ex.: 100,00"
+									decimal
 									required
 									value={values.money}
 									onChange={(e) =>
 										setValues((current) => ({
 											...current,
-											money: Number(e.target.value),
+											money: e.target.value,
 										}))
 									}
 								/>

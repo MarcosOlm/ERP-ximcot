@@ -71,6 +71,7 @@ export function CompanyForm({ item }: { item?: Company }) {
 								<FieldLabel htmlFor="company-name">Nome</FieldLabel>
 								<Input
 									id="company-name"
+									placeholder="Nome da empresa"
 									type="text"
 									required
 									value={String(values.name ?? "")}
@@ -86,6 +87,7 @@ export function CompanyForm({ item }: { item?: Company }) {
 								<FieldLabel htmlFor="company-root">Raiz do CNPJ</FieldLabel>
 								<Input
 									id="company-root"
+									placeholder="00.000.000"
 									mask="cnpjRoot"
 									type="text"
 									required

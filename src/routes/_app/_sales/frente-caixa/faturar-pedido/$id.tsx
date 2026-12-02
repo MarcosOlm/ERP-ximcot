@@ -140,6 +140,7 @@ function OrderBilling({
 							</FieldLabel>
 							<Input
 								id="billing-freight"
+								placeholder="Ex.: CIF ou FOB"
 								maxLength={30}
 								value={freight}
 								onChange={(e) => setFreight(e.target.value)}

@@ -113,16 +113,21 @@ export function ProductForm({
 						<FieldGroup className="grid gap-md sm:grid-cols-2">
 							{(
 								[
-									["code", "Código"],
-									["description", "Descrição"],
-									["manufactorCode", "Referência do fabricante"],
-									["ncm", "NCM"],
+									["code", "Código", "Código interno do produto"],
+									["description", "Descrição", "Nome ou descrição do produto"],
+									[
+										"manufactorCode",
+										"Referência do fabricante",
+										"Código do fabricante",
+									],
+									["ncm", "NCM", "Ex.: 84713012"],
 								] as const
-							).map(([key, label]) => (
+							).map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`product-${key}`}>{label}</FieldLabel>
 									<Input
 										id={`product-${key}`}
+										placeholder={placeholder}
 										required
 										value={values[key]}
 										onChange={(e) => change(key, e.target.value)}
@@ -131,14 +136,15 @@ export function ProductForm({
 							))}
 							{(
 								[
-									["brand", "Marca"],
-									["observation", "Observação"],
+									["brand", "Marca", "Marca do produto"],
+									["observation", "Observação", "Informações adicionais"],
 								] as const
-							).map(([key, label]) => (
+							).map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`product-${key}`}>{label}</FieldLabel>
 									<Input
 										id={`product-${key}`}
+										placeholder={placeholder}
 										value={values[key] ?? ""}
 										onChange={(e) => change(key, e.target.value || null)}
 									/>

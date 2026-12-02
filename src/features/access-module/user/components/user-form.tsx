@@ -97,6 +97,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-username">Usuário</FieldLabel>
 								<Input
 									id="user-username"
+									placeholder="Nome de usuário"
 									type="text"
 									required
 									value={String(values.username ?? "")}
@@ -112,6 +113,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-document">Documento</FieldLabel>
 								<Input
 									id="user-document"
+									placeholder="CPF ou CNPJ"
 									mask="document"
 									type="text"
 									required
@@ -128,6 +130,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-email">E-mail</FieldLabel>
 								<Input
 									id="user-email"
+									placeholder="nome@empresa.com.br"
 									type="email"
 									required
 									value={String(values.email ?? "")}
@@ -143,6 +146,7 @@ export function UserForm({
 								<FieldLabel htmlFor="user-telephone">Telefone</FieldLabel>
 								<Input
 									id="user-telephone"
+									placeholder="(81) 91234-5678"
 									mask="telephone"
 									type="text"
 									required
@@ -159,6 +163,9 @@ export function UserForm({
 								<FieldLabel htmlFor="user-password">Senha</FieldLabel>
 								<Input
 									id="user-password"
+									placeholder={
+										item ? "Nova senha (opcional)" : "Digite uma senha"
+									}
 									type="password"
 									required={!item}
 									value={String(values.password ?? "")}

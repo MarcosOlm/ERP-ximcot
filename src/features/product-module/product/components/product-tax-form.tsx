@@ -11,6 +11,8 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
+import { parseNumericInput } from "#/lib/field-validation";
 import { useCreateTax, useUpdateTax } from "../../tax/tax-hook";
 import { taxCreateSchema } from "../../tax/tax-schema";
 import type { Product } from "../product-type";
@@ -23,8 +25,8 @@ export function ProductTaxForm({
 	onSaved: () => Promise<void>;
 }) {
 	const [values, setValues] = useState(() => ({
-		aliquotaIcms: product.tax?.aliquotaIcms ?? 0,
-		aliquotaIpi: product.tax?.aliquotaIpi ?? 0,
+		aliquotaIcms: String(product.tax?.aliquotaIcms ?? ""),
+		aliquotaIpi: String(product.tax?.aliquotaIpi ?? ""),
 		productOrigin: product.tax?.productOrigin.trim() ?? "",
 		taxConfiguration: product.tax?.taxConfiguration.trim() ?? "",
 		productForeignId: product.id,
@@ -36,6 +38,8 @@ export function ProductTaxForm({
 		event.preventDefault();
 		const parsed = taxCreateSchema.safeParse({
 			...values,
+			aliquotaIcms: parseNumericInput(values.aliquotaIcms),
+			aliquotaIpi: parseNumericInput(values.aliquotaIpi),
 			productForeignId: product.id,
 		});
 		if (!parsed.success) {
@@ -76,17 +80,16 @@ export function ProductTaxForm({
 									<FieldLabel htmlFor={`product-tax-${key}`}>
 										{label}
 									</FieldLabel>
-									<Input
+									<NumericInput
 										id={`product-tax-${key}`}
-										type="number"
-										min="0"
-										step="0.01"
+										placeholder="Ex.: 0,00"
+										decimal
 										required
 										value={values[key]}
 										onChange={(event) =>
 											setValues((current) => ({
 												...current,
-												[key]: Number(event.target.value),
+												[key]: event.target.value,
 											}))
 										}
 									/>
@@ -94,16 +97,17 @@ export function ProductTaxForm({
 							))}
 							{(
 								[
-									["productOrigin", "Origem"],
-									["taxConfiguration", "Configuração"],
+									["productOrigin", "Origem", "Ex.: 0"],
+									["taxConfiguration", "Configuração", "Ex.: 00"],
 								] as const
-							).map(([key, label]) => (
+							).map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`product-tax-${key}`}>
 										{label}
 									</FieldLabel>
 									<Input
 										id={`product-tax-${key}`}
+										placeholder={placeholder}
 										required
 										maxLength={key === "productOrigin" ? 1 : 2}
 										value={values[key]}

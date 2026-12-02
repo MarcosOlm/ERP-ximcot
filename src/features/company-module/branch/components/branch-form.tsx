@@ -82,6 +82,7 @@ export function BranchForm({
 								<FieldLabel htmlFor="branch-name">Nome</FieldLabel>
 								<Input
 									id="branch-name"
+									placeholder="Ex.: Filial Recife"
 									type="text"
 									required
 									value={String(values.name ?? "")}
@@ -97,6 +98,7 @@ export function BranchForm({
 								<FieldLabel htmlFor="branch-branchOrder">Ordem</FieldLabel>
 								<Input
 									id="branch-branchOrder"
+									placeholder="Ex.: 0001"
 									type="text"
 									required
 									value={String(values.branchOrder ?? "")}
@@ -112,6 +114,7 @@ export function BranchForm({
 								<FieldLabel htmlFor="branch-document">CNPJ</FieldLabel>
 								<Input
 									id="branch-document"
+									placeholder="00.000.000/0000-00"
 									mask="cnpj"
 									required
 									inputMode="numeric"

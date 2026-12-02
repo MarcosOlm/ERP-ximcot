@@ -69,6 +69,7 @@ export function DepositForm({ item }: { item?: Deposit }) {
 								<FieldLabel htmlFor="deposit-name">Nome</FieldLabel>
 								<Input
 									id="deposit-name"
+									placeholder="Ex.: Depósito principal"
 									type="text"
 									required
 									value={String(values.name ?? "")}

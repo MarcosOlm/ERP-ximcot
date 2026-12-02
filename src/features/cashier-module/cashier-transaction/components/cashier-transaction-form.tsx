@@ -11,7 +11,9 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { parseNumericInput } from "#/lib/field-validation";
 import { useCreateCashierTransaction } from "../cashier-transaction-hook";
 import { cashierTransactionCreateSchema } from "../cashier-transaction-schema";
 import type { CashierTransaction } from "../cashier-transaction-type";
@@ -24,14 +26,17 @@ export function CashierTransactionForm({
 }) {
 	const [values, setValues] = useState({
 		instant: new Date().toISOString().slice(0, 10),
-		value: 0,
+		value: "",
 		transactionMethodForeignId: "",
 	});
 	const [error, setError] = useState("");
 	const create = useCreateCashierTransaction();
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		const parsed = cashierTransactionCreateSchema.safeParse(values);
+		const parsed = cashierTransactionCreateSchema.safeParse({
+			...values,
+			value: parseNumericInput(values.value),
+		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			return;
@@ -69,17 +74,16 @@ export function CashierTransactionForm({
 							</Field>
 							<Field className="grid gap-1">
 								<FieldLabel htmlFor="transaction-value">Valor</FieldLabel>
-								<Input
+								<NumericInput
 									id="transaction-value"
-									type="number"
-									min="0"
-									step="0.01"
+									placeholder="Ex.: 50,00"
+									decimal
 									required
 									value={values.value}
 									onChange={(e) =>
 										setValues((current) => ({
 											...current,
-											value: Number(e.target.value),
+											value: e.target.value,
 										}))
 									}
 								/>

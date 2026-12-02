@@ -11,7 +11,9 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { parseNumericInput } from "#/lib/field-validation";
 import { useCreateInvoice, useUpdateInvoice } from "../invoice-hook";
 import { invoiceCreateSchema } from "../invoice-schema";
 import type { Invoice, InvoiceCreateForm } from "../invoice-type";
@@ -29,8 +31,11 @@ type Props = {
 	registerSubmit: (submit: (() => Promise<void>) | null) => void;
 	onFailed: () => void;
 };
-const initial: InvoiceCreateForm = {
-	invoiceNumber: 0,
+type FormValues = Omit<InvoiceCreateForm, "invoiceNumber"> & {
+	invoiceNumber: string;
+};
+const initial: FormValues = {
+	invoiceNumber: "",
 	freight_type: null,
 	operationForeignId: "",
 	partnerForeignId: "",
@@ -58,10 +63,10 @@ export function InvoiceForm({
 		});
 		return () => registerSubmit(null);
 	}, [registerSubmit]);
-	const [values, setValues] = useState<InvoiceCreateForm>(() =>
+	const [values, setValues] = useState<FormValues>(() =>
 		invoice
 			? {
-					invoiceNumber: invoice.invoiceNumber,
+					invoiceNumber: String(invoice.invoiceNumber),
 					freight_type: invoice.freight_type,
 					operationForeignId: invoice.operationForeignId,
 					partnerForeignId: invoice.partnerForeignId,
@@ -69,7 +74,11 @@ export function InvoiceForm({
 					orderForeignId: invoice.orderForeignId,
 					paymentForeignId: invoice.paymentForeignId,
 				}
-			: { ...initial, ...draft },
+			: {
+					...initial,
+					...draft,
+					invoiceNumber: String(draft?.invoiceNumber ?? ""),
+				},
 	);
 	const selectedOperation = operations.find(
 		(item) => item.id === values.operationForeignId,
@@ -91,13 +100,14 @@ export function InvoiceForm({
 	const create = useCreateInvoice();
 	const update = useUpdateInvoice();
 	const pending = create.isPending || update.isPending;
-	const change = (
-		key: keyof InvoiceCreateForm,
-		value: string | number | null,
-	) => setValues((current) => ({ ...current, [key]: value }));
+	const change = (key: keyof FormValues, value: string | null) =>
+		setValues((current) => ({ ...current, [key]: value }));
 	async function submit(event: FormEvent) {
 		event.preventDefault();
-		const parsed = invoiceCreateSchema.safeParse(values);
+		const parsed = invoiceCreateSchema.safeParse({
+			...values,
+			invoiceNumber: parseNumericInput(values.invoiceNumber),
+		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
 			onFailed();
@@ -133,15 +143,12 @@ export function InvoiceForm({
 								<FieldLabel htmlFor="invoice-number">
 									Número do documento
 								</FieldLabel>
-								<Input
+								<NumericInput
 									id="invoice-number"
-									type="number"
-									min="0"
+									placeholder="Ex.: 12345"
 									required
 									value={values.invoiceNumber}
-									onChange={(e) =>
-										change("invoiceNumber", Number(e.target.value))
-									}
+									onChange={(e) => change("invoiceNumber", e.target.value)}
 								/>
 							</Field>
 							<Field className="grid gap-1">
@@ -193,6 +200,7 @@ export function InvoiceForm({
 								</FieldLabel>
 								<Input
 									id="invoice-freight"
+									placeholder="Ex.: CIF ou FOB"
 									value={values.freight_type ?? ""}
 									onChange={(e) =>
 										change("freight_type", e.target.value || null)

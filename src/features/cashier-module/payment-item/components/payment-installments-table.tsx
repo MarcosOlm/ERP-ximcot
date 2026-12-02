@@ -14,6 +14,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
+import { useState } from "react";
 import { DataTable, type DataTableFeatures } from "#/components/data-table";
 import { useReadOnly } from "#/components/read-only-scope";
 import { Button } from "#/components/ui/button";
@@ -22,13 +23,14 @@ import {
 	ContextMenuGroup,
 	ContextMenuItem,
 } from "#/components/ui/context-menu";
-import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "#/components/ui/popover";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { parseNumericInput } from "#/lib/field-validation";
 
 const helper = createColumnHelper<DataTableFeatures, Installment>();
 const columns = helper.columns([
@@ -38,6 +40,40 @@ const columns = helper.columns([
 	helper.accessor("methodId", { header: "Tipo de pagamento" }),
 	helper.accessor("isPaid", { id: "isPaid", header: "Situação" }),
 ]);
+
+function InstallmentValueInput({
+	index,
+	value,
+	disabled,
+	onValueChange,
+}: {
+	index: number;
+	value: number;
+	disabled?: boolean;
+	onValueChange: (value: number) => void;
+}) {
+	const [draft, setDraft] = useState<{ text: string; value: number }>();
+	return (
+		<NumericInput
+			aria-label={`Valor da parcela ${index + 1}`}
+			placeholder="Ex.: 50,00"
+			decimal
+			required
+			value={draft?.value === value && !disabled ? draft.text : value}
+			disabled={disabled}
+			onChange={(event) => {
+				const text = event.currentTarget.value;
+				const next = parseNumericInput(text);
+				if (next === undefined || !Number.isFinite(next)) {
+					setDraft({ text, value });
+					return;
+				}
+				setDraft({ text, value: next });
+				onValueChange(next);
+			}}
+		/>
+	);
+}
 
 export function PaymentInstallmentsTable({
 	items,
@@ -94,23 +130,13 @@ export function PaymentInstallmentsTable({
 						return index + 1;
 					case "value":
 						return (
-							<Input
-								aria-label={`Valor da parcela ${index + 1}`}
-								type="number"
-								min={0}
-								max={totalCents / 100}
-								step="0.01"
-								required
+							<InstallmentValueInput
+								index={index}
 								value={item.value}
 								disabled={locked}
-								onChange={(event) =>
+								onValueChange={(value) =>
 									onChange(
-										editInstallmentValue(
-											items,
-											index,
-											Number(event.target.value),
-											totalCents,
-										),
+										editInstallmentValue(items, index, value, totalCents),
 									)
 								}
 							/>

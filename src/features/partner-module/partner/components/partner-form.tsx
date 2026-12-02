@@ -12,8 +12,8 @@ import {
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
-import { brazilianStates } from "#/lib/brazilian-states";
 import { Switch } from "#/components/ui/switch";
+import { brazilianStates } from "#/lib/brazilian-states";
 import { useCreatePartner, useUpdatePartner } from "../partner-hook";
 import { partnerCreateSchema, partnerUpdateSchema } from "../partner-schema";
 import type {
@@ -27,21 +27,21 @@ type FormValues = Omit<PartnerUpdateForm, "state"> & {
 	partnerTypeForeignId: string[];
 };
 const fields = [
-	["name", "Nome"],
-	["companyName", "Nome fantasia"],
-	["document", "Documento"],
-	["cepCode", "CEP"],
-	["street", "Rua"],
-	["homeNumber", "Número"],
-	["neighborhood", "Bairro"],
-	["city", "Cidade"],
+	["name", "Nome", "Nome completo ou razão social"],
+	["companyName", "Nome fantasia", "Nome comercial"],
+	["document", "Documento", "CPF ou CNPJ"],
+	["cepCode", "CEP", "00000-000"],
+	["street", "Rua", "Ex.: Rua da Aurora"],
+	["homeNumber", "Número", "Ex.: 123"],
+	["neighborhood", "Bairro", "Ex.: Boa Vista"],
+	["city", "Cidade", "Ex.: Recife"],
 	["state", "Estado"],
 ] as const;
 const optional = [
-	["email", "E-mail"],
-	["telephone", "Telefone"],
-	["addressComplementInfo", "Complemento"],
-	["additionalAddressInfo", "Referência"],
+	["email", "E-mail", "nome@empresa.com.br"],
+	["telephone", "Telefone", "(81) 91234-5678"],
+	["addressComplementInfo", "Complemento", "Ex.: Sala 201"],
+	["additionalAddressInfo", "Referência", "Ex.: Próximo à praça"],
 ] as const;
 export function PartnerForm({
 	partner,
@@ -121,7 +121,7 @@ export function PartnerForm({
 						<FieldLegend>Dados do parceiro</FieldLegend>
 						<FieldDescription>Preencha os campos para salvar.</FieldDescription>
 						<FieldGroup className="grid gap-md sm:grid-cols-2">
-							{fields.map(([key, label]) => (
+							{fields.map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`partner-${key}`}>{label}</FieldLabel>
 									{key === "state" ? (
@@ -141,6 +141,7 @@ export function PartnerForm({
 									) : (
 										<Input
 											id={`partner-${key}`}
+											placeholder={placeholder}
 											required
 											mask={key === "document" ? "document" : undefined}
 											value={values[key]}
@@ -149,11 +150,12 @@ export function PartnerForm({
 									)}
 								</Field>
 							))}
-							{optional.map(([key, label]) => (
+							{optional.map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`partner-${key}`}>{label}</FieldLabel>
 									<Input
 										id={`partner-${key}`}
+										placeholder={placeholder}
 										type={key === "email" ? "email" : "text"}
 										mask={key === "telephone" ? "telephone" : undefined}
 										value={values[key] ?? ""}

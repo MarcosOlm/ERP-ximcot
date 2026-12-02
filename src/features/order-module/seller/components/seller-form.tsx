@@ -78,6 +78,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-name">Nome</FieldLabel>
 								<Input
 									id="seller-name"
+									placeholder="Nome do vendedor"
 									type="text"
 									required
 									value={String(values.name ?? "")}
@@ -93,6 +94,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-document">Documento</FieldLabel>
 								<Input
 									id="seller-document"
+									placeholder="CPF ou CNPJ"
 									mask="document"
 									type="text"
 									required
@@ -109,6 +111,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-email">E-mail</FieldLabel>
 								<Input
 									id="seller-email"
+									placeholder="nome@empresa.com.br"
 									type="email"
 									value={String(values.email ?? "")}
 									onChange={(e) =>
@@ -123,6 +126,7 @@ export function SellerForm({ item }: { item?: Seller }) {
 								<FieldLabel htmlFor="seller-telephone">Telefone</FieldLabel>
 								<Input
 									id="seller-telephone"
+									placeholder="(81) 91234-5678"
 									mask="telephone"
 									type="text"
 									value={String(values.telephone ?? "")}

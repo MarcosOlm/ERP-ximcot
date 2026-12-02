@@ -17,6 +17,7 @@ import {
 	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
 import {
 	useCreatePayment,
@@ -80,7 +81,7 @@ export function InvoicePaymentForm({
 		payment?.bankAccountForeignId ?? "",
 	);
 	const [count, setCount] = useState(
-		Math.max(1, payment?.paymentItems.length ?? 0),
+		payment ? String(Math.max(1, payment.paymentItems.length)) : "",
 	);
 	const [installments, setInstallments] = useState<Installment[]>(() =>
 		makeInstallments(totalCents, 1, defaultPaymentMethodId),
@@ -121,7 +122,7 @@ export function InvoicePaymentForm({
 			}
 			const rows = removeInstallment(installments, item.id, totalCents);
 			setInstallments(rows);
-			setCount(rows.length);
+			setCount(rows.length ? String(rows.length) : "");
 			setError("");
 		} catch {
 			setError("Não foi possível excluir a parcela. Tente novamente.");
@@ -150,19 +151,20 @@ export function InvoicePaymentForm({
 				remaining > 0 || !rows.length
 					? makeInstallments(Math.max(0, remaining), 1, defaultPaymentMethodId)
 					: [];
-			setCount(rows.length + pending.length);
+			setCount(String(rows.length + pending.length));
 			setInstallments([...rows, ...pending]);
 			return;
 		}
 		if (createdId) return;
-		setCount(1);
+		setCount("");
 		setSavedItemIds([]);
 		setInstallments(makeInstallments(totalCents, 1, defaultPaymentMethodId));
 	}, [payment, createdId, defaultPaymentMethodId, totalCents]);
 
-	function changeCount(next: number) {
+	function changeCount(value: string) {
+		setCount(value);
+		const next = Number(value);
 		if (!Number.isInteger(next) || next < minimumCount || next > 120) return;
-		setCount(next);
 		const rows = makeInstallments(
 			totalCents,
 			next,
@@ -354,15 +356,19 @@ export function InvoicePaymentForm({
 								</Field>
 								<Field className="grid gap-1">
 									<FieldLabel htmlFor="payment-count">Parcelas</FieldLabel>
-									<Input
+									<NumericInput
 										id="payment-count"
-										type="number"
 										min={minimumCount}
 										max={120}
-										required
+										placeholder={
+											installments.length
+												? `Atual: ${installments.length}`
+												: "Ex.: 2"
+										}
+										required={!installments.length}
 										value={count}
 										disabled={Boolean(createdId) || savedItemIds.length > 0}
-										onChange={(e) => changeCount(Number(e.target.value))}
+										onChange={(e) => changeCount(e.target.value)}
 									/>
 								</Field>
 							</FieldGroup>

@@ -75,6 +75,7 @@ export function OperationForm({ item }: { item?: Operation }) {
 								<FieldLabel htmlFor="operation-name">Nome</FieldLabel>
 								<Input
 									id="operation-name"
+									placeholder="Ex.: Entrada de mercadoria"
 									type="text"
 									required
 									value={String(values.name ?? "")}

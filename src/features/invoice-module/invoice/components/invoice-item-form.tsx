@@ -10,15 +10,15 @@ import {
 	FieldLegend,
 	FieldSet,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import { SelectCombobox } from "#/components/ui/select-combobox";
+import { parseNumericInput } from "#/lib/field-validation";
 import {
 	useCreateInvoiceItem,
 	useDeleteInvoiceItem,
 	useUpdateInvoiceItem,
 } from "../../invoice-item/invoice-item-hook";
 import { invoiceItemCreateSchema } from "../../invoice-item/invoice-item-schema";
-import type { InvoiceItemCreateForm } from "../../invoice-item/invoice-item-type";
 import type { Invoice } from "../invoice-type";
 import { CreateInvoicesDataTable } from "./create-invoice-data-table";
 
@@ -34,22 +34,22 @@ export function InvoiceItemForm({
 	deposits,
 	onSaved,
 }: Props) {
-	const [values, setValues] = useState<InvoiceItemCreateForm>({
-		invoiceForeignId: invoice.id,
+	const initial = {
 		productForeignId: "",
 		depositForeignId: "",
-		quantity: 1,
-		unitPrice: 0,
-		icms: 0,
-		ipi: 0,
-	});
+		quantity: "",
+		unitPrice: "",
+		icms: "",
+		ipi: "",
+	};
+	const [values, setValues] = useState(initial);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [error, setError] = useState("");
 	const create = useCreateInvoiceItem();
 	const update = useUpdateInvoiceItem();
 	const remove = useDeleteInvoiceItem();
 	const busy = create.isPending || update.isPending || remove.isPending;
-	const change = (key: keyof InvoiceItemCreateForm, value: string | number) =>
+	const change = (key: keyof typeof values, value: string) =>
 		setValues((current) => ({ ...current, [key]: value }));
 	async function deleteItem(id: string) {
 		if (busy) return;
@@ -57,15 +57,7 @@ export function InvoiceItemForm({
 			await remove.mutateAsync(id);
 			if (editingId === id) {
 				setEditingId(null);
-				setValues({
-					invoiceForeignId: invoice.id,
-					productForeignId: "",
-					depositForeignId: "",
-					quantity: 1,
-					unitPrice: 0,
-					icms: 0,
-					ipi: 0,
-				});
+				setValues(initial);
 			}
 			setError("");
 			await onSaved();
@@ -79,6 +71,10 @@ export function InvoiceItemForm({
 		const parsed = invoiceItemCreateSchema.safeParse({
 			...values,
 			invoiceForeignId: invoice.id,
+			quantity: parseNumericInput(values.quantity),
+			unitPrice: parseNumericInput(values.unitPrice),
+			icms: parseNumericInput(values.icms),
+			ipi: parseNumericInput(values.ipi),
 		});
 		if (!parsed.success) {
 			setError(parsed.error.issues[0]?.message ?? "Confira os campos.");
@@ -92,15 +88,7 @@ export function InvoiceItemForm({
 				});
 			else await create.mutateAsync(parsed.data);
 			setEditingId(null);
-			setValues({
-				invoiceForeignId: invoice.id,
-				productForeignId: "",
-				depositForeignId: "",
-				quantity: 1,
-				unitPrice: 0,
-				icms: 0,
-				ipi: 0,
-			});
+			setValues(initial);
 			setError("");
 			await onSaved();
 		} catch {
@@ -151,22 +139,21 @@ export function InvoiceItemForm({
 							</Field>
 							{(
 								[
-									["quantity", "Quantidade"],
-									["unitPrice", "Preço unitário"],
-									["icms", "ICMS"],
-									["ipi", "IPI"],
+									["quantity", "Quantidade", "Ex.: 1"],
+									["unitPrice", "Preço unitário", "Ex.: 29,90"],
+									["icms", "ICMS", "Ex.: 0,00"],
+									["ipi", "IPI", "Ex.: 0,00"],
 								] as const
-							).map(([key, label]) => (
+							).map(([key, label, placeholder]) => (
 								<Field key={key} className="grid gap-1">
 									<FieldLabel htmlFor={`item-${key}`}>{label}</FieldLabel>
-									<Input
+									<NumericInput
 										id={`item-${key}`}
-										type="number"
-										step="0.01"
-										min="0"
+										placeholder={placeholder}
+										decimal
 										required
 										value={values[key]}
-										onChange={(e) => change(key, Number(e.target.value))}
+										onChange={(e) => change(key, e.target.value)}
 									/>
 								</Field>
 							))}
@@ -190,13 +177,12 @@ export function InvoiceItemForm({
 					onEdit={(item) => {
 						setEditingId(item.id);
 						setValues({
-							invoiceForeignId: invoice.id,
 							productForeignId: item.product.id,
 							depositForeignId: item.deposit.id,
-							quantity: item.quantity,
-							unitPrice: item.unitPrice,
-							icms: item.icms,
-							ipi: item.ipi,
+							quantity: String(item.quantity),
+							unitPrice: String(item.unitPrice),
+							icms: String(item.icms),
+							ipi: String(item.ipi),
 						});
 					}}
 				/>

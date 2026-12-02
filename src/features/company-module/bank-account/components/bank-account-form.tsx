@@ -77,6 +77,7 @@ export function BankAccountForm({ item }: { item?: BankAccount }) {
 								<FieldLabel htmlFor="bank-account-bank">Banco</FieldLabel>
 								<Input
 									id="bank-account-bank"
+									placeholder="Ex.: Banco do Brasil"
 									type="text"
 									required
 									value={String(values.bank ?? "")}

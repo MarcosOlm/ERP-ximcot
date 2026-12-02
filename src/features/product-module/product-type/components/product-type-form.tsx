@@ -80,6 +80,7 @@ export function ProductTypeForm({ item }: { item?: ProductType }) {
 								<FieldLabel htmlFor="product-type-type">Tipo</FieldLabel>
 								<Input
 									id="product-type-type"
+									placeholder="Ex.: Mercadoria para revenda"
 									type="text"
 									required
 									value={String(values.type ?? "")}

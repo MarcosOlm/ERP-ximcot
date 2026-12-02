@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { useId, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { NumericInput } from "#/components/ui/numeric-input";
 import {
 	Popover,
 	PopoverContent,
@@ -15,6 +16,7 @@ import type { ListQuery } from "#/lib/list-query";
 type FilterField = {
 	name: string;
 	label: string;
+	placeholder?: string;
 	type?: "boolean" | "number" | "date";
 	options?: { value: string; label: string }[];
 };
@@ -42,6 +44,8 @@ export function ListFilters({
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState<Record<string, string>>({});
 	const [error, setError] = useState("");
+	const change = (name: string, value: string) =>
+		setDraft((current) => ({ ...current, [name]: value }));
 	const active = fields.filter(
 		(field) => control.params[field.name] !== undefined,
 	).length;
@@ -94,12 +98,21 @@ export function ListFilters({
 								setError("Informe uma data válida.");
 								return;
 							}
-							next[field.name] =
-								field.type === "boolean"
-									? value === "true"
-									: field.type === "number"
-										? Number(value)
-										: value;
+							if (field.type === "number") {
+								const number = Number(value);
+								if (
+									!/^\d+$/.test(value) ||
+									!Number.isSafeInteger(number) ||
+									number < 1
+								) {
+									setError("Informe um número inteiro maior que zero.");
+									return;
+								}
+								next[field.name] = number;
+							} else {
+								next[field.name] =
+									field.type === "boolean" ? value === "true" : value;
+							}
 						}
 						if (
 							next.dateFrom &&
@@ -132,12 +145,7 @@ export function ListFilters({
 								<SelectCombobox
 									id={`${id}-${field.name}`}
 									value={draft[field.name] ?? ""}
-									onChange={(event) =>
-										setDraft((current) => ({
-											...current,
-											[field.name]: event.target.value,
-										}))
-									}
+									onChange={(event) => change(field.name, event.target.value)}
 								>
 									<option value="">Todos</option>
 									{(
@@ -151,19 +159,21 @@ export function ListFilters({
 										</option>
 									))}
 								</SelectCombobox>
+							) : field.type === "number" ? (
+								<NumericInput
+									id={`${id}-${field.name}`}
+									min={1}
+									placeholder={field.placeholder ?? "Ex.: 12345"}
+									value={draft[field.name] ?? ""}
+									onChange={(event) => change(field.name, event.target.value)}
+								/>
 							) : (
 								<Input
 									id={`${id}-${field.name}`}
 									type={field.type ?? "text"}
-									min={field.type === "number" ? 1 : undefined}
-									step={field.type === "number" ? 1 : undefined}
+									placeholder={field.placeholder}
 									value={draft[field.name] ?? ""}
-									onChange={(event) =>
-										setDraft((current) => ({
-											...current,
-											[field.name]: event.target.value,
-										}))
-									}
+									onChange={(event) => change(field.name, event.target.value)}
 								/>
 							)}
 						</label>
